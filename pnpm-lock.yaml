@@ -346,8 +346,8 @@ catalogs:
       specifier: ^7.2.4
       version: 7.2.5
     undici:
-      specifier: 8.11.2
-      version: 8.11.2
+      specifier: 8.14.1
+      version: 8.14.1
     use-sync-external-store:
       specifier: 1.6.0
       version: 1.6.0
@@ -807,7 +807,7 @@ importers:
         version: 1.11.0
       '@deepseek-ai/dsh':
         specifier: 0.4.0-rc.2
-        version: 0.4.0-rc.2(b21c130156dc8601b0dd7c80756fd4f9)
+        version: 0.4.0-rc.2(ba8b90f5a43eca660c97abec39472f80)
       '@deepseek-ai/dsh-agent':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(2e4a15058afbd5df6564fac7472b08fa)
@@ -1482,7 +1482,7 @@ importers:
         version: 6.0.3
       undici:
         specifier: 'catalog:'
-        version: 8.11.2
+        version: 8.14.1
       use-sync-external-store:
         specifier: 'catalog:'
         version: 1.6.0(react@19.3.1)
@@ -1668,7 +1668,7 @@ importers:
         version: 4.3.0(@deepseek-ai/cordis-plugin-include@1.3.0)(@deepseek-ai/cordis-plugin-loader@1.3.0)
       '@deepseek-ai/dsh':
         specifier: 0.4.0-rc.2
-        version: 0.4.0-rc.2(b21c130156dc8601b0dd7c80756fd4f9)
+        version: 0.4.0-rc.2(ba8b90f5a43eca660c97abec39472f80)
       '@dsh-extensions/api-memory-controller':
         specifier: workspace:*
         version: link:../api-memory-controller
@@ -3857,7 +3857,7 @@ importers:
         version: link:../security-proxy
       undici:
         specifier: 'catalog:'
-        version: 8.11.2
+        version: 8.14.1
       zod:
         specifier: 'catalog:'
         version: 4.6.6
@@ -11505,10 +11505,6 @@ packages:
   undici-types@7.24.6:
     resolution: {integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==}
 
-  undici@8.11.2:
-    resolution: {integrity: sha512-u4UB2/IrKdU6lFxumHmmo1a3fCQO5tzQllRorfoRS63txhrB7xTpSn1PftwC4qEHkOaqP95fCWW4lJzwErwzhQ==}
-    engines: {node: '>=22.19.0'}
-
   undici@8.12.4:
     resolution: {integrity: sha512-8Mx+uNKKER2bA4AdtedkqRbwUCIJFr2nJckXRe5yrDqzePqwLP7VNcctN8/XdmDSbF7mS+jJKIszlL+vbam1VA==}
     engines: {node: '>=22.19.0'}
@@ -12530,7 +12526,7 @@ snapshots:
       '@deepseek-ai/dsh-llm': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
       '@deepseek-ai/schemastery': 3.21.0
 
-  '@deepseek-ai/dsh-base@0.4.0-rc.2(b4108d7c9f6e6813c4447a5c890529a2)':
+  '@deepseek-ai/dsh-base@0.4.0-rc.2(e9689753ad416cebce2ff63f0995ef92)':
     dependencies:
       '@deepseek-ai/cordis': 4.3.0(@deepseek-ai/cordis-plugin-include@1.3.0)(@deepseek-ai/cordis-plugin-loader@1.3.0)
       '@deepseek-ai/cordis-plugin-timer': 1.4.0(@deepseek-ai/cordis@4.3.0)
@@ -12569,7 +12565,7 @@ snapshots:
       '@deepseek-ai/dsh-llm': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
       '@deepseek-ai/dsh-llm-deepseek-account': 0.4.0-rc.2(fdfeacf254e2675eda4ac129cb62329c)
       '@deepseek-ai/dsh-llm-deepseek-api-key': 0.4.0-rc.2(@deepseek-ai/cordis-plugin-loader@1.3.0)(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-credentials@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-launch-environment@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-deepseek-auth@0.4.0-rc.2(c082c9956f201f6429ae00b6481d61e7))(@deepseek-ai/dsh-launch-environment@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))(@deepseek-ai/dsh-llm-deepseek@0.4.0-rc.2(08336ea3d38ddce615738c5e00de8fd1))(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))
-      '@deepseek-ai/dsh-llm-pi-ai': 0.4.0-rc.2(bf31e650a5a2349e6c0aa03d222f48f7)
+      '@deepseek-ai/dsh-llm-pi-ai': 0.4.0-rc.2(c8ca1fbcbc094e965ff71a94b601ba44)
       '@deepseek-ai/dsh-llm-retry': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-agent@0.4.0-rc.2(2e4a15058afbd5df6564fac7472b08fa))(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-session-projection@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-session-data@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-session@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))))(@deepseek-ai/dsh-session@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))))(@deepseek-ai/dsh-session@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))))(@deepseek-ai/dsh-timeout@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
       '@deepseek-ai/dsh-mcp-resources': 0.4.0-rc.2(8a8b25fbf4de11af536faace93837f83)
       '@deepseek-ai/dsh-otel': 0.4.0-rc.2(e2d69455852f497bf9be000bc7d4826c)
@@ -14385,7 +14381,7 @@ snapshots:
     optionalDependencies:
       '@deepseek-ai/cordis-plugin-loader': 1.3.0(@deepseek-ai/cordis@4.3.0)(node-addon-require-builtin@0.1.10)
 
-  '@deepseek-ai/dsh-llm-pi-ai@0.4.0-rc.2(bf31e650a5a2349e6c0aa03d222f48f7)':
+  '@deepseek-ai/dsh-llm-pi-ai@0.4.0-rc.2(c8ca1fbcbc094e965ff71a94b601ba44)':
     dependencies:
       '@deepseek-ai/cordis': 4.3.0(@deepseek-ai/cordis-plugin-include@1.3.0)(@deepseek-ai/cordis-plugin-loader@1.3.0)
       '@deepseek-ai/dsh-attachment': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
@@ -14398,7 +14394,7 @@ snapshots:
       '@deepseek-ai/dsh-timeout': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@deepseek-ai/dsh-util-values': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@deepseek-ai/schemastery': 3.21.0
-      '@earendil-works/pi-ai': 1.12.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.11.2)(ws@8.23.4)(zod@4.6.6)
+      '@earendil-works/pi-ai': 1.12.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.6)
     optionalDependencies:
       '@deepseek-ai/cordis-plugin-loader': 1.3.0(@deepseek-ai/cordis@4.3.0)(node-addon-require-builtin@0.1.10)
     transitivePeerDependencies:
@@ -16649,7 +16645,7 @@ snapshots:
       p-limit: 7.3.3
       zod: 4.6.6
 
-  '@deepseek-ai/dsh@0.4.0-rc.2(b21c130156dc8601b0dd7c80756fd4f9)':
+  '@deepseek-ai/dsh@0.4.0-rc.2(ba8b90f5a43eca660c97abec39472f80)':
     dependencies:
       '@deepseek-ai/cordis': 4.3.0(@deepseek-ai/cordis-plugin-include@1.3.0)(@deepseek-ai/cordis-plugin-loader@1.3.0)
       '@deepseek-ai/cordis-plugin-include': 1.3.0(@deepseek-ai/cordis-plugin-loader@1.3.0)(@deepseek-ai/cordis@4.3.0)
@@ -16660,7 +16656,7 @@ snapshots:
       '@deepseek-ai/dsh-agent-preset': 0.4.0-rc.2(@deepseek-ai/cordis-plugin-loader@1.3.0)(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-agent-preset-registry@0.4.0-rc.2(49bfe621b0368a644a122980701bee0e))
       '@deepseek-ai/dsh-app-boot': 0.4.0-rc.2(@deepseek-ai/cordis-plugin-group@1.3.0(@deepseek-ai/cordis-plugin-loader@1.3.0)(@deepseek-ai/cordis@4.3.0))(@deepseek-ai/cordis-plugin-include@1.3.0)(@deepseek-ai/cordis-plugin-loader@1.3.0)(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))(@deepseek-ai/dsh-home-paths@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))(@deepseek-ai/dsh-launch-environment@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
       '@deepseek-ai/dsh-atomic-write': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
-      '@deepseek-ai/dsh-base': 0.4.0-rc.2(b4108d7c9f6e6813c4447a5c890529a2)
+      '@deepseek-ai/dsh-base': 0.4.0-rc.2(e9689753ad416cebce2ff63f0995ef92)
       '@deepseek-ai/dsh-client-ui-agent-preset': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@deepseek-ai/dsh-client-ui-connectors': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-credentials@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-launch-environment@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))(@deepseek-ai/dsh-mcp-manager@0.4.0-rc.2(@deepseek-ai/cordis-plugin-loader@1.3.0)(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-credentials@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-launch-environment@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-mcp-client@0.4.0-rc.2(6444a3470b6b0520e05f47e6a0cc9432))(@deepseek-ai/dsh-tools@0.4.0-rc.2(2bd84152111edd266fc063e424ec975d))(@deepseek-ai/dsh-typert-protocol@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-util-values@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))
       '@deepseek-ai/dsh-client-ui-cordis': 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
@@ -16903,7 +16899,7 @@ snapshots:
     optionalDependencies:
       eslint: 10.17.0(jiti@2.7.0)
 
-  '@earendil-works/pi-ai@1.12.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.11.2)(ws@8.23.4)(zod@4.6.6)':
+  '@earendil-works/pi-ai@1.12.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.6)':
     dependencies:
       '@anthropic-ai/sdk': 0.129.0(zod@4.6.6)
       '@aws-sdk/client-bedrock-runtime': 3.1127.0
@@ -16914,7 +16910,7 @@ snapshots:
       '@smithy/node-http-handler': 4.12.1
       http-proxy-agent: 9.1.0
       https-proxy-agent: 9.1.0
-      openai: 7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.11.2)(ws@8.23.4)(zod@4.6.6)
+      openai: 7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.6)
       partial-json: 0.1.7
     transitivePeerDependencies:
       - '@modelcontextprotocol/sdk'
@@ -19840,12 +19836,12 @@ snapshots:
       powershell-utils: 0.2.1
       wsl-utils: 1.0.1
 
-  openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.11.2)(ws@8.23.4)(zod@4.6.6):
+  openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.6):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.82
       '@smithy/signature-v4': 5.7.6
       google-auth-library: 10.9.1
-      undici: 8.11.2
+      undici: 8.14.1
       ws: 8.23.4
       zod: 4.6.6
 
@@ -20450,8 +20446,6 @@ snapshots:
       quansync: 1.0.0
 
   undici-types@7.24.6: {}
-
-  undici@8.11.2: {}
 
   undici@8.12.4: {}
 
