@@ -1,1 +1,2 @@
 * text=auto eol=lf
+packages/skill-payloads-knowledge/assets/** -text whitespace=cr-at-eol

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { globSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { dirname, join, normalize } from 'node:path'
 import ts from 'typescript'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
@@ -68,7 +68,7 @@ it('registers complete baseline dictionaries or the reviewed regional Chinese pa
       if (ts.isCallExpression(node) && node.expression.getText(ast).endsWith('.locale.register')) {
         const argument = node.arguments[1]
         // The language-pack API adds a regional locale; its baseline remains owned by the official plugins.
-        if (file === 'packages/client-ui-locale-zh/src/client/index.ts') {
+        if (file === normalize('packages/client-ui-locale-zh/src/client/index.ts')) {
           expect(argument !== undefined && ts.isStringLiteral(argument) && argument.text === 'zh-CN').toBe(true)
           expect(node.arguments).toHaveLength(3)
         }

@@ -1,8 +1,10 @@
 import type { RtkConfig } from '../src/types.ts'
 import { Buffer } from 'node:buffer'
+import { spawnSync } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import process from 'node:process'
 import { Context } from '@deepseek-ai/cordis'
 import AgentLoop from '@deepseek-ai/dsh-agent-loop'
 import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -21,7 +23,7 @@ const config: RtkConfig = {
   maxInputBytes: 1048576,
   filterTimeoutMs: 1500,
   maxConcurrent: 2,
-  rtkPath: '/opt/homebrew/bin/rtk',
+  rtkPath: process.env.DSH_RTK_PATH ?? 'rtk',
 }
 const raw = `${'a long dependency progress line for this RTK adapter fixture\n'.repeat(100)}finished\n`
 function value(stdout = raw) {
@@ -202,16 +204,14 @@ it('retains errors and accepts only the documented successful native RTK formats
   expect(compactMaven('mvn test', maven)).toContain('[WARNING] keep')
   expect(compactMaven('mvn test', maven.replace('BUILD SUCCESS', 'BUILD FAILURE'))).toContain('Downloading')
 })
-it('executes real RTK pipe over captured text and drains helper cancellation', async () => {
+it.skipIf(spawnSync(config.rtkPath, ['--version'], { timeout: 5000 }).status !== 0)('executes real RTK pipe over captured text', async () => {
   const input = Array.from({ length: 30 }, (_, i) => `commit ${i.toString(16).padStart(40, '0')}\nAuthor: Fixture <fixture@example.invalid>\nDate:   Tue Dec 29 00:00:00 2026 +0000\n\n    Fixture message ${i}\n`).join('\n')
   const filtered = await pipeFilter('git-log', input, config, new AbortController().signal)
   expect(filtered?.length).toBeLessThan(input.length)
-  const root = await mkdtemp(join(tmpdir(), 'rtk-helper-'))
-  cleanup.push(async () => rm(root, { recursive: true }))
-  const helper = join(root, 'helper')
-  await writeFile(helper, '#!/usr/bin/env node\nsetTimeout(() => {}, 10000)\n', { mode: 0o700 })
+})
+it('drains helper cancellation without requiring an installed RTK executable', async () => {
   const controller = new AbortController()
-  const operation = pipeFilter('git-log', input, { ...config, rtkPath: helper }, controller.signal)
+  const operation = pipeFilter('git-log', 'captured text', { ...config, rtkPath: process.execPath }, controller.signal)
   controller.abort()
   await expect(operation).resolves.toBeUndefined()
 })

@@ -79,6 +79,10 @@ Installed-profile and native-resource tests remain explicit additional checks. P
 `pnpm check:full` before distributing a runtime-enabled build. CI does not publish npm packages, create GitHub releases
 or push tags.
 
+The real RTK pipe test runs when `rtk` is available on PATH, or at `DSH_RTK_PATH`; otherwise it reports a skip.
+Process cancellation remains covered without RTK. Imported knowledge assets retain their original bytes through Git
+checkout so their source-lock digests are identical on each platform.
+
 The collection version is declared in root `package.json`. After review, commit the intended source files, tag that
 commit as `v<version>`, and push the commit and tag to the intended repository. The first remote CI run verifies the
 hosted platform matrix; local macOS results do not establish Linux or Windows success.
