@@ -200,9 +200,9 @@ it('loads the full extension bundle in original dsh and restores the profile aft
         nativeSearch: true,
       },
       changedMode: 'reverse',
-      prediction: ' continue',
-      followup: 'continue',
-      predictionRecords: 4,
+      prediction: '',
+      followup: 'Please continue.',
+      predictionRecords: 2,
     })
     expect(report).toHaveProperty('standardModules', expect.arrayContaining(['@dsh-extensions/tool-bash', '@dsh-extensions/tool-web', '@dsh-extensions/memory/agent']))
     const html = await page(active.url)

@@ -285,6 +285,8 @@ export default class InteractionController extends TypertRemoteService {
   private async predict(request: Extract<InteractionRequest, { kind: 'predict' }>, signal: AbortSignal): Promise<InteractionResult> {
     if (Buffer.byteLength(request.draft) > this.config.predictionDraftBytes)
       throw new RemoteError('extension-interactions/refused', 'Draft exceeds prediction limit', { reason: 'draft-limit' })
+    if (request.draft !== '')
+      return { sessionId: request.sessionId, revision: request.revision, suggestion: '' }
     return this.predictions.run(request.sessionId, AbortSignal.any([
       signal,
       AbortSignal.timeout(this.config.predictionTimeoutMs),
@@ -307,7 +309,7 @@ export default class InteractionController extends TypertRemoteService {
       const parent = agent.session.header.parentSession ?? agent.id
       this.authorize(parent)
       using source = await this.ctx.sessionQuery.observeSession(parent)
-      const context = predictionContext(surface, completedPredictionEvents(source.events), parent, agent.status, this.config.predictionContextBytes)
+      const context = predictionContext(surface, completedPredictionEvents(source.events), agent.status, this.config.predictionContextBytes)
       const suggestion = await requestPrediction({
         session: agent.session,
         surface,

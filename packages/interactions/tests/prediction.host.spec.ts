@@ -33,7 +33,8 @@ async function fixture() {
   return {
     session,
     surface: 'main' as const,
-    draft: 'Please',
+    draft: '',
+    locale: 'en' as const,
     revision: 7,
     context: 'completed context',
     provider: 'fixture',
@@ -51,11 +52,11 @@ it('uses a different instruction for the main composer, a side question, and a b
   expect(predictionInstruction('btw')).toContain('进度如何')
   expect(predictionInstruction('main')).not.toContain('进度如何')
   expect(predictionSurface(parent, undefined, '/btwhatever')).toBe('main')
-  expect(predictionContext('btw', [], parent, 'running', 8192)).toBe('Interaction status: running')
-  expect(predictionContext('side', [], parent, 'idle', 8192)).not.toContain('Interaction status')
+  expect(predictionContext('btw', [], 'running', 8192)).toBe('Interaction status: running')
+  expect(predictionContext('side', [], 'idle', 8192)).not.toContain('Interaction status')
 })
 
-it('logs the exact request and result while preserving the joining space of an English suffix', async () => {
+it('logs the exact request and the complete next message without submitting it', async () => {
   const input = await fixture()
   const requests: GenerateOptions[] = []
   const suggestion = await requestPrediction({
@@ -63,7 +64,11 @@ it('logs the exact request and result while preserving the joining space of an E
     async* stream(options) {
       requests.push(options)
       expect(input.session.snapshotEvents().at(-1)?.type).toBe('plugin:input/prediction')
-      yield { type: 'text-delta', index: 0, text: ' continue\nextra line' }
+      yield {
+        type: 'text-delta',
+        index: 0,
+        text: JSON.stringify({ suggestion: 'Please continue.' }),
+      }
       yield {
         type: 'usage',
         usage: { inputTokens: 5, outputTokens: 2 },
@@ -74,7 +79,7 @@ it('logs the exact request and result while preserving the joining space of an E
       }
     },
   })
-  expect(suggestion).toBe(' continue')
+  expect(suggestion).toBe('Please continue.')
   const records = input.session.snapshotEvents().filter(event => event.type === 'plugin:input/prediction').map(event => event.data)
   expect(records).toHaveLength(2)
   expect(records[0]?.request).toMatchObject({
@@ -86,7 +91,7 @@ it('logs the exact request and result while preserving the joining space of an E
   expect(records[1]).toMatchObject({
     phase: 'result',
     outcome: 'completed',
-    suggestion: ' continue',
+    suggestion: 'Please continue.',
     requestId: records[0]?.requestId,
   })
   expect(input.session.snapshotEvents().filter(event => event.type === 'user/message')).toHaveLength(1)
@@ -110,15 +115,21 @@ it('logs the exact request and result while preserving the joining space of an E
   expect(normalized).toEqual(expected.auditEvents)
 })
 
-it.each([
-  ['配色可以', '配色可以更柔和吗？', '更柔和吗？'],
-  ['Please', 'Please continue', ' continue'],
-  ['/btw ', '/btw 进展如何？', '进展如何？'],
-])('does not duplicate the draft %s when the model returns a full completion', async (draft, response, expected) => {
+it.each(['为什么针对', 'Please', '/btw '])('never calls the model while the user is typing %s', async (draft) => {
   const input = await fixture()
-  const suggestion = await requestPrediction({
+  const stream = vi.fn(async function* (): AsyncGenerator<StreamChunk> {
+    yield { type: 'text-delta', index: 0, text: '{"suggestion":"Ignored."}' }
+  })
+  await expect(requestPrediction({ ...input, draft, stream })).resolves.toBe('')
+  expect(stream).not.toHaveBeenCalled()
+  expect(input.session.snapshotEvents().filter(event => event.type === 'plugin:input/prediction')).toHaveLength(0)
+})
+
+it('keeps malformed output in the audit and silently suppresses it rather than splicing or truncating it', async () => {
+  const input = await fixture()
+  const response = JSON.stringify({ suggestion: '为什么针对不同的' })
+  await expect(requestPrediction({
     ...input,
-    draft,
     async* stream() {
       yield { type: 'text-delta', index: 0, text: response }
       yield {
@@ -126,9 +137,14 @@ it.each([
         reason: { kind: 'stop' },
       }
     },
+  })).resolves.toBe('')
+  expect(input.session.snapshotEvents().at(-1)?.data).toMatchObject({
+    response,
+    outcome: 'suppressed',
+    suppression: 'unfinished',
+    suggestion: '',
+    mode: 'next-message',
   })
-  expect(suggestion).toBe(expected)
-  expect(input.session.snapshotEvents().at(-1)?.data).toMatchObject({ suggestion: expected })
 })
 
 it.each(['error', 'missing-finish', 'oversized'] as const)('logs and rejects %s prediction output without keeping partial suggestions', async (failure) => {
@@ -138,7 +154,7 @@ it.each(['error', 'missing-finish', 'oversized'] as const)('logs and rejects %s 
       type: 'text-delta',
       index: 0,
       text: failure === 'oversized'
-        ? 'x'.repeat(1025)
+        ? 'x'.repeat(2048)
         : ' partial',
     }
     if (failure === 'error') {
@@ -216,12 +232,16 @@ it.each(interactionLocales)('persists the exact %s language guidance before gene
   await requestPrediction({
     ...input,
     locale,
-    draft: '…',
+    draft: '',
     async* stream(options) {
       expect(options.messages[0]?.content.some(block => block.type === 'text' && block.text.includes(instruction))).toBe(true)
       const logged = input.session.snapshotEvents().filter(event => event.type === 'plugin:input/prediction')
       expect(logged[0]?.data.instruction).toContain(instruction)
-      yield { type: 'text-delta', index: 0, text: ' next' }
+      yield {
+        type: 'text-delta',
+        index: 0,
+        text: JSON.stringify({ suggestion: null }),
+      }
       yield {
         type: 'finish',
         reason: { kind: 'stop' },
@@ -312,7 +332,11 @@ it('logs the empty-draft follow-up instruction, completed boundary and full ques
       expect(options.messages[0]?.content.flatMap(block => block.type === 'text'
         ? [block.text]
         : []).join('\n')).toContain('Suggest one short follow-up question')
-      yield { type: 'text-delta', index: 0, text: ' 可以列一下这次修改的文件吗？' }
+      yield {
+        type: 'text-delta',
+        index: 0,
+        text: JSON.stringify({ suggestion: ' 可以列一下这次修改的文件吗？' }),
+      }
       yield {
         type: 'finish',
         reason: { kind: 'stop' },

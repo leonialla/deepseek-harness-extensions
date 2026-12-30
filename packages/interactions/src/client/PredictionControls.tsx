@@ -1,4 +1,4 @@
-/** Inline, model-generated suffixes over the public composer overlay seat. */
+/** Complete next-message suggestions over the public composer overlay seat. */
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { CSSProperties, ReactNode } from 'react'
 import type { InteractionLocale } from '../prediction-language.ts'
@@ -24,7 +24,6 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
   current.current = input
   const anchor = useRef<HTMLSpanElement>(null)
   const composing = useRef(false)
-  const [ready, setReady] = useState(false)
   const [available, setAvailable] = useState(false)
   const [feedback, setFeedback] = useState<PredictionFeedback | null>(null)
   const latest = useRef(feedback)
@@ -33,10 +32,8 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
   const [layout, setLayout] = useState<{ clip: CSSProperties, text: CSSProperties }>()
   const empty = input.draft === ''
   const followup = empty && typeof completedSeq === 'number' && !blocked && input.queue.length === 0
-  const eligible = available && input.phase === 'plain' && (empty
-    ? followup
-    : ready && Boolean(input.draft.trim()))
-  && !input.draft.trimStart().startsWith('/') && input.attachmentIds.length === 0 && input.occurrences.length === 0
+  const eligible = available && input.phase === 'plain' && followup
+    && input.attachmentIds.length === 0 && input.occurrences.length === 0
   const afterTurnSeq = followup ? completedSeq : undefined
   latest.current = eligible && feedback?.sessionId === sessionId && feedback.input.draft === input.draft
     && feedback.input.draftRev === input.draftRev && feedback.afterTurnSeq === afterTurnSeq
@@ -53,13 +50,7 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
     const document = field.ownerDocument
     const window = document.defaultView!
     const update = (): void => {
-      const selection = document.getSelection()
-      const span = inputActions.captureInsertion()
-      const state = current.current
       setAvailable(field.getAttribute('contenteditable') === 'true' && !composing.current)
-      setReady(field.getAttribute('contenteditable') === 'true' && !composing.current && document.activeElement === field && selection?.isCollapsed === true
-        && field.contains(selection.anchorNode) && span.draftRev === state.draftRev
-        && span.start === state.draft.length && span.end === state.draft.length)
       const base = host.getBoundingClientRect()
       const viewport = scroll.getBoundingClientRect()
       const rect = field.getBoundingClientRect()
@@ -90,13 +81,16 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
     const start = (): void => {
       composing.current = true
       pending.current?.abort()
-      setReady(false)
       setAvailable(false)
       setFeedback(null)
     }
     const end = (): void => {
       composing.current = false
       update()
+    }
+    const dismiss = (): void => {
+      pending.current?.abort()
+      setFeedback(null)
     }
     const keydown = (event: KeyboardEvent): void => {
       if (event.isComposing || composing.current || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
@@ -121,6 +115,7 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
     field.addEventListener('keydown', keydown, true)
     field.addEventListener('compositionstart', start)
     field.addEventListener('compositionend', end)
+    field.addEventListener('beforeinput', dismiss)
     field.addEventListener('focus', update)
     field.addEventListener('blur', update)
     document.addEventListener('selectionchange', update)
@@ -141,6 +136,7 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
       field.removeEventListener('keydown', keydown, true)
       field.removeEventListener('compositionstart', start)
       field.removeEventListener('compositionend', end)
+      field.removeEventListener('beforeinput', dismiss)
       field.removeEventListener('focus', update)
       field.removeEventListener('blur', update)
       document.removeEventListener('selectionchange', update)
@@ -154,6 +150,8 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
 
   useEffect(() => {
     setFeedback(null)
+    if (input.draft !== '' && typeof completedSeq === 'number')
+      attempted.current = { sessionId, seq: completedSeq }
     if (!eligible)
       return
     const abort = new AbortController()
@@ -200,6 +198,7 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
   }, [
     input.draft,
     input.draftRev,
+    completedSeq,
     eligible,
     afterTurnSeq,
     sessionId,

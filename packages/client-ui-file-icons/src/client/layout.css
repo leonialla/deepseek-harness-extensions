@@ -16,20 +16,17 @@ html [data-textpreview-path] ~ div:has(> [data-slot='sidebar.right.tab.document.
   order: -1;
   margin-inline: 0 4px;
 }
-[role='treeitem'][data-row-key^='workspace:'] > span:first-child {
+html [role='treeitem'][data-row-key^='workspace:'] > span:has(> svg[data-icon^='dsw-icon-folder-']) {
   display: inline-flex;
 }
-[role='treeitem'][data-row-key^='workspace:'] > span:nth-child(2) {
+html [role='treeitem'][data-row-key^='workspace:'] > span:has(> svg[data-icon^='dsw-icon-triangle-right-']) {
   display: none;
 }
-[role='treeitem'][data-row-key^='workspace:'] > span:first-child > svg {
+/* Keep the public icon's size and container, replacing only its sprite artwork. */
+html :is([data-row-key^='workspace:'], [data-composer-seat]) svg[data-icon^='dsw-icon-folder-'] > use {
   display: none;
 }
-[role='treeitem'][data-row-key^='workspace:'] > span:first-child::before {
-  content: '';
-  display: block;
-  width: 16px;
-  height: 16px;
+html :is([data-row-key^='workspace:'], [data-composer-seat]) svg[data-icon^='dsw-icon-folder-'] {
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;

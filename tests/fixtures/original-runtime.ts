@@ -197,7 +197,11 @@ async function qualify(ctx: Context): Promise<object> {
       override async* stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
         if (options.reasoningEffort !== 'off' || options.maxTokens !== 512)
           throw new Error('Input prediction inherited an expensive conversation budget')
-        yield { type: 'text-delta', index: 0, text: ' continue' }
+        yield {
+          type: 'text-delta',
+          index: 0,
+          text: JSON.stringify({ suggestion: 'Please continue.' }),
+        }
         yield {
           type: 'finish',
           reason: { kind: 'stop' },
@@ -215,6 +219,8 @@ async function qualify(ctx: Context): Promise<object> {
         revision: 1,
         locale: 'en',
       }, signal)).suggestion
+      if (prediction !== '')
+        throw new Error('Typed input unexpectedly triggered a completion')
       const completed = parent.session.snapshotEvents().findLast(event => event.type === 'turn/end' && event.data.reason.kind === 'completed')
       if (completed === undefined)
         throw new Error('Acceptance fixture has no completed reply')

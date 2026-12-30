@@ -23,6 +23,7 @@ describe('catppuccin resource generation', () => {
       ...minimal,
       fileNames: { 'readme.md': 'missing' },
     })).toThrow('Missing Catppuccin artwork')
+    expect(() => parseIconManifest({ ...minimal, rootFolder: 'missing-root' })).toThrow('Missing Catppuccin artwork: missing-root')
     expect(() => parseIconManifest({
       ...minimal,
       iconDefinitions: {
@@ -70,8 +71,8 @@ describe('catppuccin resource generation', () => {
       const folder = await image('_folder')
       expect(artwork(`${scope} [data-catppuccin-folder-icon]::before`)).toBe(folder)
       expect(artwork(`${scope} [data-sidebar-right-guide] [data-sidebar-right-guide-entry="files"] > span:first-of-type::before`)).toBe(folder)
-      expect(artwork(`${scope} [role="treeitem"][data-row-key^="workspace:"] > span:first-child::before`)).toBe(folder)
-      expect(artwork(`${scope} [role="treeitem"][data-row-key^="workspace:"][aria-expanded="true"] > span:first-child::before`)).toBe(await image('_folder_open'))
+      expect(artwork(`${scope} :is([data-row-key^="workspace:"], [data-composer-seat]) svg[data-icon^="dsw-icon-folder-close-"]`)).toBe(await image('_root'))
+      expect(artwork(`${scope} :is([data-row-key^="workspace:"], [data-composer-seat]) svg[data-icon^="dsw-icon-folder-open-"]`)).toBe(await image('_root_open'))
     }
   })
 })

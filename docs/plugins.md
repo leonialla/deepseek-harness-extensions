@@ -32,7 +32,7 @@
 | [configuration](../packages/configuration/README.md) | 同步扩展插件的配置。 | — |
 | [core](../packages/core/README.md) | 提供通用的搜索排序与数据读取辅助功能。 | — |
 | [costs](../packages/costs/README.md) | 管理费用报表布局与图表配置。 | — |
-| [interactions](../packages/interactions/README.md) | 提供支线对话、临时提问、行内续写与下一轮问题建议。 | core、ui-compat |
+| [interactions](../packages/interactions/README.md) | 提供支线对话、临时提问与下一轮消息建议。 | core、ui-compat |
 | [memory](../packages/memory/README.md) | 存储与检索跨会话记忆，支持按范围管理和自动提炼。 | — |
 | [mode-tool-mandate](../packages/mode-tool-mandate/README.md) | 为专业模式配置工具与资料检查要求。 | — |
 | [modes](../packages/modes/README.md) | 提供安全、逆向与写作专业模式。 | client-ui-agent-preset、memory、preset、rea、skill-payloads-knowledge、skill-playbooks、skill-seep-knowledge |

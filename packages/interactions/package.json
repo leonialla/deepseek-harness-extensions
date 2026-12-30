@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供支线对话、临时提问、行内续写与下一轮问题建议。",
+  "description": "提供支线对话、临时提问与下一轮消息建议。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

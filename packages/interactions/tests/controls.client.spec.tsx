@@ -52,7 +52,7 @@ it('does not nest a new side launcher inside a side conversation', () => {
   expect(screen.queryByRole('button')).toBeNull()
 })
 
-function prediction(draft = 'Please') {
+function prediction(draft = '') {
   const store = createSnapshotStore<InputState>({
     draft,
     draftRev: 1,
@@ -76,7 +76,7 @@ function prediction(draft = 'Please') {
     submit: vi.fn(),
   }
   const reportError = vi.fn()
-  const run = vi.fn(async (request: InteractionRequest, _signal: AbortSignal) => ({ sessionId: request.sessionId, revision: store.getSnapshot().draftRev, suggestion: ' continued' }))
+  const run = vi.fn(async (request: InteractionRequest, _signal: AbortSignal) => ({ sessionId: request.sessionId, revision: store.getSnapshot().draftRev, suggestion: 'Can you explain the result?' }))
   const props = {
     sessionId,
     t,
@@ -134,28 +134,33 @@ function prediction(draft = 'Please') {
   }
 }
 
-it('requests only after typing stops and shows a noneditable inline suffix without a dock or draft mutation', async () => {
+it('never predicts while typing, including the screenshot prefix, and waits for a new reply after clearing', async () => {
   vi.useFakeTimers()
-  const f = prediction()
+  const f = prediction('为什么针对')
+  act(() => f.completion.set(42))
   f.caret()
-  await act(async () => vi.advanceTimersByTimeAsync(799))
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
   expect(f.run).not.toHaveBeenCalled()
-  f.edit('Please analyze')
-  f.caret()
-  await act(async () => vi.advanceTimersByTimeAsync(799))
+  f.edit('为什么针对不同目标')
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
   expect(f.run).not.toHaveBeenCalled()
-  await act(async () => vi.advanceTimersByTimeAsync(1))
-  expect(f.run).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ draft: 'Please analyze', revision: 2 }), expect.any(AbortSignal))
-  expect(f.suffix()?.textContent).toBe(' continued')
-  expect(f.editor.textContent).toBe('Please analyze')
+  f.edit('')
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
+  expect(f.run).not.toHaveBeenCalled()
+  act(() => f.completion.set(43))
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  expect(f.run).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ draft: '', revision: 3, afterTurnSeq: 43 }), expect.any(AbortSignal))
+  expect(f.suffix()?.textContent).toBe('Can you explain the result?')
+  expect(f.editor.textContent).toBe('')
   expect(f.editor.contains(f.suffix())).toBe(false)
   expect(screen.queryByRole('region')).toBeNull()
   expect(screen.queryByRole('button')).toBeNull()
 })
 
-it('accepts with Tab, keeps Shift+Tab navigation and dismisses with Escape', async () => {
+it('accepts the whole message with Tab, keeps Shift+Tab navigation and dismisses with Escape', async () => {
   vi.useFakeTimers()
   const f = prediction()
+  act(() => f.completion.set(42))
   f.caret()
   await act(async () => vi.advanceTimersByTimeAsync(800))
   fireEvent.keyDown(f.editor, { key: 'Tab', shiftKey: true })
@@ -164,81 +169,77 @@ it('accepts with Tab, keeps Shift+Tab navigation and dismisses with Escape', asy
   expect(f.inputActions.insertText).not.toHaveBeenCalled()
   expect(fireEvent.keyDown(f.editor, { key: 'Tab' })).toBe(false)
   // eslint-disable-next-line ts/unbound-method -- standalone fixture mock
-  expect(f.inputActions.insertText).toHaveBeenCalledExactlyOnceWith(' continued', { start: 6, end: 6, draftRev: 1 })
+  expect(f.inputActions.insertText).toHaveBeenCalledExactlyOnceWith('Can you explain the result?', { start: 0, end: 0, draftRev: 1 })
   expect(f.suffix()).toBeNull()
-  f.edit('Please continue')
-  f.caret()
+  act(() => f.completion.set(43))
   await act(async () => vi.advanceTimersByTimeAsync(800))
   expect(fireEvent.keyDown(f.editor, { key: 'Escape' })).toBe(false)
   expect(f.suffix()).toBeNull()
 })
 
-it('suppresses IME drafts and restarts the debounce after committed text', async () => {
+it('dismisses at IME start and never generates completions for committed Chinese or pinyin', async () => {
   vi.useFakeTimers()
-  const f = prediction('分析')
+  const f = prediction()
+  act(() => f.completion.set(42))
   f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  expect(f.suffix()).not.toBeNull()
   fireEvent.compositionStart(f.editor)
-  f.edit('分析xia')
+  expect(f.suffix()).toBeNull()
+  f.edit('wei')
   f.caret()
   await act(async () => vi.advanceTimersByTimeAsync(1600))
-  expect(f.run).not.toHaveBeenCalled()
-  f.edit('分析下')
-  f.caret()
-  fireEvent.compositionEnd(f.editor)
-  await act(async () => vi.advanceTimersByTimeAsync(800))
   expect(f.run).toHaveBeenCalledTimes(1)
-  expect(f.run).toHaveBeenLastCalledWith(expect.objectContaining({ draft: '分析下' }), expect.any(AbortSignal))
+  f.edit('为什么针对')
+  fireEvent.compositionEnd(f.editor)
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
+  expect(f.run).toHaveBeenCalledTimes(1)
   fireEvent.keyDown(f.editor, { key: 'Tab', isComposing: true })
   // eslint-disable-next-line ts/unbound-method -- standalone fixture mock
   expect(f.inputActions.insertText).not.toHaveBeenCalled()
-  fireEvent.compositionStart(f.editor)
-  expect(f.suffix()).toBeNull()
 })
 
-it('cancels stale requests and ignores responses delivered after cancellation', async () => {
+it('cancels on beforeinput, drops late responses, and does not splice a question into typed text', async () => {
   vi.useFakeTimers()
   const f = prediction()
   const pending: { signal: AbortSignal, resolve: (value: { sessionId: typeof sessionId, revision: number, suggestion: string }) => void }[] = []
   f.run.mockImplementation(async (_request, signal: AbortSignal) => new Promise((resolve) => {
     pending.push({ signal, resolve })
   }))
+  act(() => f.completion.set(42))
   f.caret()
   await act(async () => vi.advanceTimersByTimeAsync(800))
-  f.edit('New draft')
-  f.caret()
+  fireEvent(f.editor, new InputEvent('beforeinput', { bubbles: true, inputType: 'insertText', data: '为' }))
   expect(pending[0]!.signal.aborted).toBe(true)
-  await act(async () => pending[0]!.resolve({ sessionId, revision: 1, suggestion: 'stale' }))
+  f.edit('为什么针对')
+  await act(async () => pending[0]!.resolve({ sessionId, revision: 1, suggestion: 'stale question?' }))
   expect(f.suffix()).toBeNull()
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
+  expect(f.run).toHaveBeenCalledTimes(1)
+  f.edit('')
+  act(() => f.completion.set(43))
   await act(async () => vi.advanceTimersByTimeAsync(800))
-  await act(async () => pending[1]!.resolve({ sessionId, revision: 2, suggestion: ' fresh' }))
-  expect(f.suffix()?.textContent).toBe(' fresh')
+  await act(async () => pending[1]!.resolve({ sessionId, revision: 3, suggestion: 'A fresh question?' }))
+  expect(f.suffix()?.textContent).toBe('A fresh question?')
   f.view.rerender(<f.Surface id={SessionId('other')} />)
   expect(f.suffix()).toBeNull()
   f.view.unmount()
   expect(pending[1]!.signal.aborted).toBe(true)
 })
 
-it('hides and cancels suggestions on blur, selections, attachments, commands and empty drafts', async () => {
+it('keeps an empty-editor suggestion on blur but hides it for user text and commands', async () => {
   vi.useFakeTimers()
   const f = prediction()
+  act(() => f.completion.set(42))
   f.caret()
   await act(async () => vi.advanceTimersByTimeAsync(800))
   act(() => f.editor.blur())
-  expect(f.suffix()).toBeNull()
-  f.caret()
-  const range = document.createRange()
-  range.selectNodeContents(f.editor)
-  act(() => {
-    document.getSelection()!.removeAllRanges()
-    document.getSelection()!.addRange(range)
-    fireEvent(document, new Event('selectionchange'))
-  })
-  await act(async () => vi.advanceTimersByTimeAsync(800))
-  expect(f.run).toHaveBeenCalledTimes(1)
-  for (const draft of ['/side question', '']) {
+  expect(f.suffix()).not.toBeNull()
+  for (const draft of ['My question', '/side question', '']) {
     f.edit(draft)
     f.caret()
     await act(async () => vi.advanceTimersByTimeAsync(800))
+    expect(f.suffix()).toBeNull()
     expect(f.run).toHaveBeenCalledTimes(1)
   }
 })
@@ -254,15 +255,16 @@ it.each([
   ['pt', pt],
 ] as const)('keeps %s request language and reports failures without a composer error card', async (locale, dictionary) => {
   vi.useFakeTimers()
-  const f = prediction('…')
+  const f = prediction('')
   const error = new RemoteError('extension-interactions/refused', 'diagnostic', { reason: 'model-required' })
   f.run.mockRejectedValue(error)
   f.view.rerender(
     <div data-composer-card>
       <PredictionControls {...f.props} t={makeTranslate(dictionary)} locale={() => locale} />
-      <div data-input-scroll><div contentEditable suppressContentEditableWarning role="textbox" tabIndex={0}>…</div></div>
+      <div data-input-scroll><div contentEditable suppressContentEditableWarning role="textbox" tabIndex={0}></div></div>
     </div>,
   )
+  act(() => f.completion.set(42))
   const field = screen.getByRole('textbox')
   act(() => {
     field.focus()
@@ -299,12 +301,12 @@ it('automatically predicts after a completed reply with an empty unfocused edito
   }))
   await act(async () => vi.advanceTimersByTimeAsync(800))
   expect(f.run).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ draft: '', revision: 1, afterTurnSeq: 42 }), expect.any(AbortSignal))
-  expect(f.suffix()?.textContent).toBe(' continued')
+  expect(f.suffix()?.textContent).toBe('Can you explain the result?')
   expect(f.editor.textContent).toBe('')
   f.caret()
   expect(fireEvent.keyDown(f.editor, { key: 'Tab' })).toBe(false)
   // eslint-disable-next-line ts/unbound-method -- standalone fixture mocks
-  expect(f.inputActions.insertText).toHaveBeenCalledExactlyOnceWith(' continued', { start: 0, end: 0, draftRev: 1 })
+  expect(f.inputActions.insertText).toHaveBeenCalledExactlyOnceWith('Can you explain the result?', { start: 0, end: 0, draftRev: 1 })
   // eslint-disable-next-line ts/unbound-method -- standalone fixture mocks
   expect(f.inputActions.submit).not.toHaveBeenCalled()
   expect(f.suffix()).toBeNull()

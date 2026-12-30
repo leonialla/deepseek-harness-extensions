@@ -10,6 +10,8 @@ const manifest = z.object({
   file: z.string(),
   folder: z.string(),
   folderExpanded: z.string(),
+  rootFolder: z.string().optional(),
+  rootFolderExpanded: z.string().optional(),
   fileExtensions: associations,
   fileNames: associations,
   folderNames: associations,
@@ -54,6 +56,8 @@ export function parseIconManifest(value: unknown): Manifest {
     result.file,
     result.folder,
     result.folderExpanded,
+    result.rootFolder ?? result.folder,
+    result.rootFolderExpanded ?? result.folderExpanded,
     ...Object.values(result.fileExtensions),
     ...Object.values(result.fileNames),
     ...Object.values(result.folderNames),
@@ -124,9 +128,9 @@ ${scope} [data-catppuccin-file-path]::after { background-image: ${images.get(dat
 ${scope} [data-files-entry="directory"]${action}::after { background-image: ${images.get(data.folder)!}; }
 ${scope} [data-files-entry="directory"]${action}[aria-expanded="true"]::after { background-image: ${images.get(data.folderExpanded)!}; }
 ${scope} [data-catppuccin-folder-icon]::before,
-${scope} [role="treeitem"][data-row-key^="workspace:"] > span:first-child::before,
 ${scope} [data-sidebar-right-guide] [data-sidebar-right-guide-entry="files"] > span:first-of-type::before { background-image: ${images.get(data.folder)!}; }
-${scope} [role="treeitem"][data-row-key^="workspace:"][aria-expanded="true"] > span:first-child::before { background-image: ${images.get(data.folderExpanded)!}; }
+${scope} :is([data-row-key^="workspace:"], [data-composer-seat]) svg[data-icon^="dsw-icon-folder-close-"] { background-image: ${images.get(data.rootFolder ?? data.folder)!}; }
+${scope} :is([data-row-key^="workspace:"], [data-composer-seat]) svg[data-icon^="dsw-icon-folder-open-"] { background-image: ${images.get(data.rootFolderExpanded ?? data.folderExpanded)!}; }
 }`)
     const extensions = Object.entries(data.fileExtensions)
     const tiers = [

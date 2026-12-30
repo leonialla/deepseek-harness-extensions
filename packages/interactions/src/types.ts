@@ -12,6 +12,18 @@ export interface InteractionResult {
   readonly suggestion?: string
   readonly revision?: number
 }
+
+/** Visible conversational intent retained for a background input prediction. */
+export interface PredictionConversationMessage {
+  readonly role: 'user' | 'assistant'
+  readonly seq: number
+  text: string
+}
+
+export type PredictionSuppression = 'empty' | 'format' | 'unfinished'
+export type ValidatedPrediction =
+  | { readonly suggestion: string }
+  | { readonly suggestion: '', readonly suppression: PredictionSuppression }
 export interface InteractionConfig {
   readonly sideContextBytes: number
   readonly btwContextBytes: number
@@ -37,6 +49,9 @@ export interface PredictionRecord {
   readonly context: string
   readonly suggestion: string
   readonly requestId: import('@deepseek-ai/dsh-brand').Branded<'PredictionRequestId'>
+  readonly mode?: 'next-message'
+  readonly response?: string
+  readonly suppression?: PredictionSuppression
   readonly afterTurnSeq?: number
   readonly request?: {
     readonly provider: string
@@ -45,7 +60,7 @@ export interface PredictionRecord {
     readonly maxTokens: number
     readonly message: import('@deepseek-ai/dsh-llm').UserMessage
   }
-  readonly outcome?: 'completed' | 'cancelled' | 'failed'
+  readonly outcome?: 'completed' | 'cancelled' | 'failed' | 'suppressed'
   readonly failure?: { readonly code: string, readonly message: string }
   readonly usage?: import('@deepseek-ai/dsh-llm').TokenUsage
 }
