@@ -22,7 +22,7 @@ async function pnpm(args: string[], cwd: string): Promise<void> {
     : args, { cwd, timeout: 90_000, maxBuffer: 2 * 1024 * 1024 })
 }
 
-it('delivers real core, shared model UI and startup packages to an isolated ESM and TypeScript consumer', async () => {
+it('delivers real core and shared model UI packages to an isolated ESM and TypeScript consumer', async () => {
   const temporaryRoot = join(repository, '.tmp')
   await mkdir(temporaryRoot, { recursive: true })
   const directory = await mkdtemp(join(temporaryRoot, 'product-delivery-'))
@@ -32,7 +32,7 @@ it('delivers real core, shared model UI and startup packages to an isolated ESM 
   try {
     const peers = new Set(['@types/node', '@types/react', '@types/react-dom'])
     const dependencies: Record<string, string> = {}
-    for (const name of ['core', 'client-ui-model-source', 'client-ui-startup']) {
+    for (const name of ['core', 'client-ui-model-source']) {
       const packageDirectory = join(repository, 'packages', name)
       const manifest = JSON.parse(await readFile(join(packageDirectory, 'package.json'), 'utf8')) as { name: string, peerDependencies?: Record<string, string> }
       for (const peer of Object.keys(manifest.peerDependencies ?? {})) peers.add(peer)
@@ -62,13 +62,13 @@ it('delivers real core, shared model UI and startup packages to an isolated ESM 
       '--ignore-scripts',
       '--ignore-workspace',
     ], consumer)
-    const result = await execute(process.execPath, ['--input-type=module', '--eval', 'import { atIndex, rankByName } from "@dsh-extensions/core"; import { apply } from "@dsh-extensions/client-ui-startup"; apply(); console.log(JSON.stringify({value:atIndex([42],0),names:rankByName([{name:"reverse"},{name:"writing"}],"rev").map(x=>x.name)}))'], { cwd: consumer })
+    const result = await execute(process.execPath, ['--input-type=module', '--eval', 'import { atIndex, rankByName } from "@dsh-extensions/core"; console.log(JSON.stringify({value:atIndex([42],0),names:rankByName([{name:"reverse"},{name:"writing"}],"rev").map(x=>x.name)}))'], { cwd: consumer })
     expect(JSON.parse(result.stdout) as { value: number, names: string[] }).toEqual({
       value: 42,
       names: ['reverse'],
     })
 
-    for (const name of ['core', 'client-ui-model-source', 'client-ui-startup']) {
+    for (const name of ['core', 'client-ui-model-source']) {
       const installed = join(consumer, 'node_modules/@dsh-extensions', name)
       expect((await readFile(join(installed, 'LICENSE'), 'utf8')).length).toBeGreaterThan(100)
       expect((await readFile(join(installed, 'NOTICE'), 'utf8')).trim()).not.toBe('')
@@ -76,7 +76,7 @@ it('delivers real core, shared model UI and startup packages to an isolated ESM 
       const manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8')) as { devDependencies: Record<string, string> }
       expect(Object.values(manifest.devDependencies).some(value => /^(?:workspace|catalog):/u.test(value))).toBe(false)
     }
-    for (const name of ['client-ui-model-source', 'client-ui-startup']) {
+    for (const name of ['client-ui-model-source']) {
       const installed = join(consumer, 'node_modules/@dsh-extensions', name)
       const registrations: { id: string, meta: () => { stylesheets: Record<string, { text: () => string }> } }[] = []
       runInNewContext(await readFile(join(installed, 'lib/client.js'), 'utf8'), {
@@ -91,9 +91,6 @@ it('delivers real core, shared model UI and startup packages to an isolated ESM 
       expect(Object.values(registrations[0]!.meta().stylesheets).every(sheet => sheet.text().length > 0)).toBe(true)
       expect(Object.keys(registrations[0]!.meta().stylesheets).length).toBeGreaterThan(0)
     }
-    const startup = join(consumer, 'node_modules/@dsh-extensions/client-ui-startup')
-    const manifest = JSON.parse(await readFile(join(startup, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string } } }
-    expect(await readFile(join(startup, manifest.dsh.bundle.patch), 'utf8')).toContain('@dsh-extensions/client-ui-startup')
     await writeFile(join(consumer, 'index.ts'), 'import { atIndex } from "@dsh-extensions/core"; import type { ModelSourceKind } from "@dsh-extensions/client-ui-model-source/client"; const value: number = atIndex([42],0); const kind: ModelSourceKind = "deepseek"; void [value,kind];\n')
     const tsc = [
       join(repository, 'node_modules/typescript/bin/tsc'),

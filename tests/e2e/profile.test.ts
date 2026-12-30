@@ -19,8 +19,12 @@ function installedCli(): string {
   return executable
 }
 const cli = installedCli()
+const releaseArchive = process.env.DSH_EXTENSION_RELEASE_ARCHIVE
 const repository = fileURLToPath(new URL('../../', import.meta.url))
 const execute = promisify(execFile)
+// pnpm's test launcher exposes workspace aliases through NODE_PATH; a release must resolve from its own profile.
+const isolatedEnvironment = { ...process.env }
+delete isolatedEnvironment.NODE_PATH
 /** @param url - One-time local launch URL. @returns Authenticated HTML after the original server's cookie redirect. */
 async function page(url: string): Promise<string> {
   const login = await fetch(url, { redirect: 'manual' })
@@ -44,8 +48,9 @@ async function server(dshHome: string, acceptance?: string): Promise<{ url: stri
     '--port',
     '0',
   ], {
+    cwd: dshHome,
     env: {
-      ...process.env,
+      ...isolatedEnvironment,
       DSH_HOME: dshHome,
       DEEPSEEK_API_KEY: '',
       ...acceptance === undefined
@@ -112,19 +117,28 @@ it('loads the full extension bundle in original dsh and restores the profile aft
   const directory = join(dshHome, 'profiles/web')
   let active: Awaited<ReturnType<typeof server>> | undefined
   const plugin = async (args: string[]): Promise<void> => {
-    const result = await execute(cli, ['plugin', '--profile', 'web', ...args], {
-      env: { ...process.env, DSH_HOME: dshHome },
-      timeout: 45000,
+    const result = await execute(cli, [
+      'plugin',
+      '--profile',
+      'web',
+      ...args,
+      ...(releaseArchive !== undefined && args[0] === 'add'
+        ? ['--ignore-scripts']
+        : []),
+    ], {
+      cwd: dshHome,
+      env: { ...isolatedEnvironment, DSH_HOME: dshHome },
+      timeout: releaseArchive === undefined
+        ? 45000
+        : 120000,
       maxBuffer: 2 * 1024 * 1024,
     })
     expect(result.stderr).not.toContain('compatibility rejected')
   }
   try {
-    await plugin(['add', `link:${repository}`])
-    await plugin(['add', `link:${resolve(repository, 'packages/rtk-hooks')}`])
-    await plugin(['add', `link:${resolve(repository, 'packages/bundle-all')}`])
-    await plugin(['add', `link:${resolve(repository, 'packages/client-ui-startup')}`])
-    await plugin(['add', `link:${resolve(repository, 'packages/client-ui-terminal')}`])
+    if (releaseArchive === undefined)
+      await plugin(['add', `link:${repository}`])
+    await plugin(['add', releaseArchive ?? `link:${resolve(repository, 'packages/bundle-all')}`])
     const fixture = join(dshHome, 'acceptance-plugin')
     await mkdir(fixture)
     await build({
@@ -212,7 +226,6 @@ it('loads the full extension bundle in original dsh and restores the profile aft
       'client-ui-balance',
       'client-ui-spend-limit',
       'client-ui-costs',
-      'client-ui-startup',
     ])
       expect(order).toContain(`@dsh-extensions/${name}`)
     for (const [position, entry] of graph.entries.entries()) {
@@ -228,34 +241,18 @@ it('loads the full extension bundle in original dsh and restores the profile aft
     await active.close()
     active = undefined
     await plugin(['remove', '@dsh-extensions/acceptance-fixture'])
-    await writeFile(join(directory, 'cordis.patch.yml'), '- id: extension-ui-startup\n  disabled: true\n')
-    active = await server(dshHome)
-    const withoutStartup = await page(active.url)
-    expect(withoutStartup).not.toContain('@dsh-extensions/client-ui-startup')
-    expect(withoutStartup).toContain('@deepseek-ai/dsh-client-ui-brand-official')
-    await active.close()
-    active = undefined
-    await writeFile(join(directory, 'cordis.patch.yml'), '[]\n')
-    await plugin(['remove', '@dsh-extensions/client-ui-terminal'])
     await plugin(['remove', '@dsh-extensions/bundle-all'])
-    active = await server(dshHome)
-    const startupOnly = await page(active.url)
-    expect(startupOnly).toContain('@dsh-extensions/client-ui-startup')
-    expect(startupOnly).toContain('@deepseek-ai/dsh-client-ui-brand-official')
-    expect(startupOnly).not.toContain('@dsh-extensions/client-ui-brand')
-    await active.close()
-    active = undefined
-    await plugin(['remove', '@dsh-extensions/client-ui-startup'])
-    await plugin(['remove', '@local/dsh-rtk-hooks'])
-    await plugin(['remove', 'deepseek-harness-extensions'])
+    if (releaseArchive === undefined)
+      await plugin(['remove', 'deepseek-harness-extensions'])
     const removed = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
     expect(removed.dsh.profile.bundles).toEqual(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'])
     active = await server(dshHome)
     expect(await page(active.url)).not.toContain('@dsh-extensions/client-ui-agent-preset')
     await active.close()
     active = undefined
-    await plugin(['add', `link:${resolve(repository, 'packages/bundle-all')}`])
-    await plugin(['add', `link:${repository}`])
+    await plugin(['add', releaseArchive ?? `link:${resolve(repository, 'packages/bundle-all')}`])
+    if (releaseArchive === undefined)
+      await plugin(['add', `link:${repository}`])
     const reinstalled = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
     expect(reinstalled.dsh.profile.bundles.filter(name => name === '@dsh-extensions/bundle-all')).toHaveLength(1)
   }

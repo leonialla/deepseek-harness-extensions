@@ -30,7 +30,7 @@ project, without an implication of endorsement by either upstream.
 | Tools               | Optional session proxy integration, RTK output compression, REA integration, and offline reference material                       |
 | Interface           | Theme and typography controls, terminal fonts and ligatures, Catppuccin file icons, and revised Simplified Chinese copy           |
 
-Memory and proxying are disabled by default. The startup animation is a separate opt-in plugin. See
+Memory and proxying are disabled by default. RTK output compression and the terminal interface are included. See
 the [package catalog](docs/plugins.md) for each plugin's responsibilities and dependencies.
 
 ## Getting started
@@ -38,7 +38,18 @@ the [package catalog](docs/plugins.md) for each plugin's responsibilities and de
 The current integration target is **DSH 0.4.0-rc.2**. Use the Node version in [.node-version](.node-version) and the
 pnpm version declared in [package.json](package.json).
 
-Clone this repository, then run:
+Install the prebuilt release directly into your DSH profile:
+
+```sh
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.1/dsh-extensions-0.1.1.tgz --ignore-scripts
+```
+
+The archive contains all internal plugins, including RTK output compression and the terminal interface. No source
+checkout or build is required. `--ignore-scripts` keeps third-party native installation scripts, such as Frida, disabled until separately approved. Third-party runtime dependencies are installed normally; RTK itself must be on PATH or
+configured through `rtkPath`. Restart DSH after installation. Upgrade by adding the archive URL of the new version.
+Remove `@dsh-extensions/bundle-all` to uninstall; extension data is retained.
+
+For local development, clone this repository and run:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -56,24 +67,21 @@ The source repository excludes platform executables. Reverse engineering feature
 require [resource preparation](docs/development.md#native-resources). Other supported REA engines can be configured in
 their plugin settings.
 
-To uninstall, use DSH's plugin manager to remove `@dsh-extensions/client-ui-terminal`, `@dsh-extensions/bundle-all`, and
-`@local/dsh-rtk-hooks`, then remove `deepseek-harness-extensions`. Restart DSH. Extension data is retained.
-
 ## Development
 
 ```sh
 pnpm format
 pnpm check
 pnpm test:coverage
-pnpm pack:extensions
+pnpm pack:release
 ```
 
 `pnpm check` runs repository and publication checks, type checking, lint, unit/Host/Client tests, a production build,
 and isolated package-consumer tests. It records a source fingerprint that the local installer verifies. Packaging
-produces private-package tarballs and a SHA-256 manifest; it does not publish to npm.
+produces an installable prebuilt bundle and SHA-256 manifest; packages remain private and are not published to npm.
 
-CI runs portable checks on Linux, macOS, and Windows. Tests against an installed DSH application and native analysis
-tools are explicit additional checks, described in the [development guide](docs/development.md).
+CI builds and packages the release on Linux without running tests. Version tags attach the prebuilt bundle to a
+GitHub Release. Local verification and runtime checks are described in the [development guide](docs/development.md).
 
 ## Documentation
 

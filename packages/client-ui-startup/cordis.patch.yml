@@ -1,3 +1,0 @@
-- insert:
-    - id: extension-ui-startup
-      name: '@dsh-extensions/client-ui-startup'

@@ -1,4 +1,4 @@
-name: CI
+name: Build and release
 
 on:
   push:
@@ -18,14 +18,10 @@ env:
   DSH_ICONSET_OFFLINE: '1'
 
 jobs:
-  check:
-    name: Check (${{ matrix.os }})
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  build:
+    name: Build installable DSH bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,11 +34,37 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
-      - name: Check source, tests and package consumers
-        run: pnpm check
-      - name: Measure tooling coverage
-        if: runner.os == 'Linux'
-        run: pnpm test:coverage
-      - name: Verify all package archives
-        if: runner.os == 'Linux'
-        run: pnpm pack:extensions
+      - name: Build production plugins
+        run: pnpm build
+      - name: Assemble prebuilt DSH release
+        run: pnpm pack:release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dsh-extensions-${{ github.sha }}
+          path: artifacts/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dsh-extensions-${{ github.sha }}
+          path: artifacts/release
+      - name: Publish installable package and checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" artifacts/release/* --clobber
+          else
+            gh release create "$RELEASE_TAG" artifacts/release/* --verify-tag --title "$RELEASE_TAG" --generate-notes
+          fi

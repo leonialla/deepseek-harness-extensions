@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供专业模式、对话辅助、费用管理和界面扩展。",
+  "description": "提供专业模式、对话辅助、费用管理、终端界面与命令输出压缩。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {
@@ -26,7 +26,9 @@
         "./core.patch.yml",
         "./lib/patches/security.patch.yml",
         "./lib/patches/reverse.patch.yml",
-        "./lib/patches/writing.patch.yml"
+        "./lib/patches/writing.patch.yml",
+        "./lib/patches/rtk.patch.yml",
+        "./lib/patches/terminal.patch.yml"
       ]
     }
   },
@@ -59,6 +61,7 @@
     "@dsh-extensions/client-ui-settings-overview": "workspace:*",
     "@dsh-extensions/client-ui-settings-subagent": "workspace:*",
     "@dsh-extensions/client-ui-spend-limit": "workspace:*",
+    "@dsh-extensions/client-ui-terminal": "workspace:*",
     "@dsh-extensions/client-ui-theme": "workspace:*",
     "@dsh-extensions/configuration": "workspace:*",
     "@dsh-extensions/costs": "workspace:*",
@@ -84,7 +87,8 @@
     "@dsh-extensions/tool-web": "workspace:*",
     "@dsh-extensions/ui-compat": "workspace:*",
     "@dsh-extensions/uncensored-armor": "workspace:*",
-    "@dsh-extensions/web-search": "workspace:*"
+    "@dsh-extensions/web-search": "workspace:*",
+    "@local/dsh-rtk-hooks": "workspace:*"
   },
   "devDependencies": {
     "@dsh-extensions/build-config": "workspace:*",

@@ -7,4 +7,4 @@
         minSavingRatio: 0.10
         maxInputBytes: 1048576
         filterTimeoutMs: 1500
-        rtkPath: /opt/homebrew/bin/rtk
+        rtkPath: rtk

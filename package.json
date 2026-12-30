@@ -31,7 +31,8 @@
     "postinstall": "node scripts/update-file-icons.ts",
     "check:release": "node scripts/release-check.ts",
     "check:full": "node scripts/quality-gate.ts --integration",
-    "test:profile": "vitest run --project profile"
+    "test:profile": "vitest run --project profile",
+    "pack:release": "node scripts/pack-release.ts"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:dev",
@@ -187,7 +188,6 @@
     "@dsh-extensions/client-ui-settings-overview": "workspace:*",
     "@dsh-extensions/client-ui-settings-subagent": "workspace:*",
     "@dsh-extensions/client-ui-spend-limit": "workspace:*",
-    "@dsh-extensions/client-ui-startup": "workspace:*",
     "@dsh-extensions/client-ui-terminal": "workspace:*",
     "@dsh-extensions/client-ui-theme": "workspace:*",
     "@dsh-extensions/configuration": "workspace:*",

@@ -13,8 +13,7 @@ core。模型来源分类与徽章属于独立的 `client-ui-model-source`，选
 terminal-bash 消费服务。余额、共享费用记录、报表布局和恢复分别属于 balance、spend-limit、costs 与 spend-recovery。API 包负责管理
 RPC，Client 包负责呈现。
 
-`preset` 与 `modes` 组合会话能力。`bundle-all` 选择独立 provider，不拥有业务实现。`client-ui-startup` 是单独选择的
-bundle，不依赖 bundle-all；它通过公开欢迎页插槽拥有墨水动画和清理生命周期，保留默认 DSH 品牌。原版配置条目被保留并禁用；configuration
+`preset` 与 `modes` 组合会话能力。`bundle-all` 选择独立 provider，包含 RTK 输出压缩和终端界面，不拥有业务实现。原版配置条目被保留并禁用；configuration
 在自己的子作用域中读取原配置并装载扩展实现。移除 bundle 后，原版条目重新生效。
 
 ## 费用界面
@@ -43,7 +42,7 @@ Harness SDK 或 React。core 中不含浏览器或 Node 专属的运行时依赖
 专业模式的会话提示通过原版 `conversation.input.dock` 渲染，再交给模式拥有的 notice 插槽；只展示主会话当前模式，不影响支线对话。
 
 测试与被测领域放在一起。涉及多个领域的组合和原版 profile 生命周期测试保留在组合包或根 tests 中。产物测试直接消费 core、模型来源
-UI 和独立开屏包。
+UI。
 
 参考：[Vue core packages](https://github.com/vuejs/core/tree/main/packages)、[Harness packages](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages)。
 
@@ -89,3 +88,7 @@ turn/end 日志恢复，不新增会话事件。
 ## 输入建议
 
 interactions 通过原版 conversation.input.overlay 插槽显示只读的草稿镜像与灰色后缀，通过公开 InputActions 在 Tab 时执行带版本检查的插入。布局跟随输入框字体、宽度和滚动，扩展不写入编辑器节点、不修改原版内核。草稿续写在中文组词、非末尾选区及失焦期间暂停。正常回复完成后，公开的会话投影从 turn/end 日志恢复完成序号，空草稿按该序号自动预测下一轮问题；Host 在发起请求前校验序号及空闲状态，Client 每轮只自动请求一次。灰色问题不要求输入框聚焦，Tab 仍只插入草稿。请求上下文、触发序号、取消、失败诊断和实际用量保留在会话日志中。
+
+## 发布安装包
+
+发布脚本按 bundle-all 的运行依赖闭包收集插件，保留各自包名、元数据、许可证和公开入口，将预构建产物作为 bundled npm dependencies 一起交付。合集包含 RTK 与终端界面；Harness 和 React 继续由宿主提供，不打包另一套内核。普通第三方依赖按锁文件版本安装，平台可执行资源仍需单独准备。安装通过原版 dsh plugin add 的 tarball 接口完成。

@@ -52,9 +52,7 @@ const updatedPatch = themePreferencePatch(previousPatch)
 // Register the monorepo root so sibling package peers share the installed runtime.
 for (const target of [
   root,
-  join(root, 'packages/rtk-hooks'),
   join(root, 'packages/bundle-all'),
-  join(root, 'packages/client-ui-terminal'),
 ]) {
   execFileSync(cli, [
     'plugin',
@@ -69,25 +67,37 @@ for (const target of [
 }
 if (updatedPatch !== previousPatch)
   await writeFile(join(directory, 'cordis.patch.yml'), updatedPatch, { mode: 0o600 })
+const legacyBundles = ['@local/dsh-rtk-hooks', '@dsh-extensions/client-ui-terminal', '@dsh-extensions/client-ui-startup']
+const beforeMigration = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8')) as ProfileManifest
+for (const name of legacyBundles) {
+  if (beforeMigration.dependencies?.[name] === undefined)
+    continue
+  execFileSync(cli, [
+    'plugin',
+    '--profile',
+    profile,
+    'remove',
+    name,
+  ], {
+    stdio: 'inherit',
+    env: { ...process.env, DSH_HOME: dshHome },
+  })
+}
 interface ProfileManifest {
   dependencies?: Record<string, string>
   dsh?: { profile?: { bundles?: string[] } }
 }
 const manifest = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8')) as ProfileManifest
-if (!manifest.dsh?.profile?.bundles?.includes('@local/dsh-rtk-hooks') || manifest.dependencies?.['@local/dsh-rtk-hooks'] !== `link:${join(root, 'packages/rtk-hooks')}`)
-  throw new Error('RTK upgrade did not select the verified extension provider')
-if (!manifest.dsh?.profile?.bundles?.includes('@dsh-extensions/client-ui-terminal'))
-  throw new Error('The original plugin manager did not activate the terminal typography provider')
 if (!manifest.dsh?.profile?.bundles?.includes('@dsh-extensions/bundle-all'))
   throw new Error('The original plugin manager did not activate the extension bundle')
 if (present.includes('package.json')) {
   const original = JSON.parse(await readFile(join(backup, 'package.json'), 'utf8')) as ProfileManifest
   for (const [name, specifier] of Object.entries(original.dependencies ?? {})) {
-    if (name !== '@dsh-extensions/bundle-all' && name !== '@local/dsh-rtk-hooks' && name !== '@dsh-extensions/client-ui-startup' && name !== '@dsh-extensions/client-ui-terminal' && manifest.dependencies?.[name] !== specifier)
+    if (name !== '@dsh-extensions/bundle-all' && !legacyBundles.includes(name) && manifest.dependencies?.[name] !== specifier)
       throw new Error(`Existing dependency ${name} changed; inspect the profile backup before continuing`)
   }
   for (const bundle of original.dsh?.profile?.bundles ?? []) {
-    if (!manifest.dsh.profile.bundles.includes(bundle))
+    if (!legacyBundles.includes(bundle) && !manifest.dsh.profile.bundles.includes(bundle))
       throw new Error(`Existing bundle ${bundle} disappeared; inspect the profile backup before continuing`)
   }
 }

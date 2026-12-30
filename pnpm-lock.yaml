@@ -1249,9 +1249,6 @@ importers:
       '@dsh-extensions/client-ui-spend-limit':
         specifier: workspace:*
         version: link:packages/client-ui-spend-limit
-      '@dsh-extensions/client-ui-startup':
-        specifier: workspace:*
-        version: link:packages/client-ui-startup
       '@dsh-extensions/client-ui-terminal':
         specifier: workspace:*
         version: link:packages/client-ui-terminal
@@ -1729,6 +1726,9 @@ importers:
       '@dsh-extensions/client-ui-spend-limit':
         specifier: workspace:*
         version: link:../client-ui-spend-limit
+      '@dsh-extensions/client-ui-terminal':
+        specifier: workspace:*
+        version: link:../client-ui-terminal
       '@dsh-extensions/client-ui-theme':
         specifier: workspace:*
         version: link:../client-ui-theme
@@ -1807,6 +1807,9 @@ importers:
       '@dsh-extensions/web-search':
         specifier: workspace:*
         version: link:../web-search
+      '@local/dsh-rtk-hooks':
+        specifier: workspace:*
+        version: link:../rtk-hooks
     devDependencies:
       '@dsh-extensions/build-config':
         specifier: workspace:*
@@ -2950,43 +2953,6 @@ importers:
       tsdown:
         specifier: catalog:dev
         version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
-
-  packages/client-ui-startup:
-    dependencies:
-      '@deepseek-ai/cordis':
-        specifier: 4.3.0
-        version: 4.3.0(@deepseek-ai/cordis-plugin-include@1.3.0)(@deepseek-ai/cordis-plugin-loader@1.3.0)
-      '@deepseek-ai/dsh-client-locale':
-        specifier: 0.4.0-rc.2
-        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
-      '@deepseek-ai/dsh-client-ui-primitives':
-        specifier: 0.4.0-rc.2
-        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
-      '@deepseek-ai/dsh-client-ui-renderer':
-        specifier: 0.4.0-rc.2
-        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
-      '@deepseek-ai/dsh-client-ui-settings':
-        specifier: 0.4.0-rc.2
-        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
-      '@deepseek-ai/dsh-client-ui-slots':
-        specifier: 0.4.0-rc.2
-        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
-      react:
-        specifier: ^19
-        version: 19.3.1
-      react-dom:
-        specifier: ^19
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@dsh-extensions/build-config':
-        specifier: workspace:*
-        version: link:../../tooling/build-config
-      tsdown:
-        specifier: catalog:dev
-        version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
-      typescript:
-        specifier: catalog:dev
-        version: 6.0.3
 
   packages/client-ui-terminal:
     dependencies:

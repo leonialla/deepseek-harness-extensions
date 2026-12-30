@@ -16,7 +16,7 @@ programs that reject unused locals and parameters; workspace imports use package
 | `pnpm test:native`               | Exercise prepared REA resources with owned native samples                                                                                                                              |
 | `pnpm check:full`                | Run portable checks followed by installed-profile and native checks                                                                                                                    |
 | `pnpm docs:generate`             | Regenerate the plugin catalog from package manifests                                                                                                                                   |
-| `pnpm pack:extensions`           | Produce package tarballs and a relative-path SHA-256 manifest                                                                                                                          |
+| `pnpm pack:release`              | Produce one prebuilt DSH bundle with private plugins and SHA-256 checksums                                                                                                                          |
 | `pnpm install:local desktop`     | Back up and link the verified checkout into a DSH profile                                                                                                                              |
 
 Run formatting to completion before editing again. After changing package descriptions or dependencies, regenerate the
@@ -71,20 +71,26 @@ results.
 
 ## CI and releases
 
-GitHub Actions runs `pnpm check` on Linux, macOS and Windows for pull requests, main-branch pushes, version tags and
-manual runs. Linux also runs tooling coverage and packs every package. The workflow uses pinned Actions revisions,
-locked dependencies, cached pnpm downloads, read-only repository permissions and no personal DSH installation.
+GitHub Actions installs locked dependencies, builds production plugins, and runs `pnpm pack:release` on Linux. CI does
+not run tests. Branch and pull-request builds upload the archive, `SHA256SUMS`, and a package manifest as workflow
+artifacts. Version tags publish those files to GitHub Releases. Only the release job has repository write access.
 
-Installed-profile and native-resource tests remain explicit additional checks. Prepare matching resources and run
-`pnpm check:full` before distributing a runtime-enabled build. CI does not publish npm packages, create GitHub releases
-or push tags.
+The prebuilt archive uses the root collection version and the `@dsh-extensions/bundle-all` identity. It includes every
+internal runtime dependency as a bundled npm dependency, including RTK and the terminal interface. Harness and React
+remain external peers; ordinary third-party dependencies use the versions in the workspace lockfile and install on the
+user's platform. The archive contains built `lib/` entries and declared, Git-tracked resources; local native executables,
+diagnostics, caches, credentials and development dependency trees are excluded. No install-time source build is needed.
 
-The real RTK pipe test runs when `rtk` is available on PATH, or at `DSH_RTK_PATH`; otherwise it reports a skip.
-Process cancellation remains covered without RTK. Imported knowledge assets retain their original bytes through Git
-checkout so their source-lock digests are identical on each platform.
-The isolated package consumer prefers cached dependencies and fetches missing registry metadata when needed; a fresh
-frozen-lockfile installation alone does not populate metadata for the dependency ranges in package archives.
+Use the Release asset's `.tgz` download URL with `dsh plugin --profile desktop add <url> --ignore-scripts`. The Release page and GitHub's
+automatic source archives are not plugin installation URLs. `--ignore-scripts` keeps optional native installation scripts such as Frida disabled; approve and rebuild those separately when needed. Add a newer version's asset URL to upgrade, or remove
+`@dsh-extensions/bundle-all` to uninstall. RTK requires an installed `rtk` command or a configured executable path.
+Older separately installed RTK and terminal bundles can be removed after installing the combined bundle; the local
+installer migrates those entries and removes the retired animation bundle while preserving other profile settings.
 
-The collection version is declared in root `package.json`. After review, commit the intended source files, tag that
-commit as `v<version>`, and push the commit and tag to the intended repository. The first remote CI run verifies the
-hosted platform matrix; local macOS results do not establish Linux or Windows success.
+Local verification remains available through `pnpm check`, `pnpm test:coverage`, and `pnpm check:full`. Installed-profile
+and native-resource checks require the original DSH executable and prepared resources. The real RTK pipe test runs when
+`rtk` is available on PATH, or at `DSH_RTK_PATH`; otherwise it reports a skip. Process cancellation remains covered
+without RTK. Imported knowledge assets retain their original bytes so source-lock digests survive Git checkout.
+
+After review, commit the source and tag it as `v<root package.json version>`. The release packager rejects a tag/version
+mismatch. Push the commit and tag to trigger the build and release jobs. Packages remain private; CI does not publish to npm.

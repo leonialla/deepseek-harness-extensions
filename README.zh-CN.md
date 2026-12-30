@@ -26,14 +26,23 @@ DSH 是宿主，DSHU 是移植功能的主要来源。本项目由社区独立�
 | 工具       | 可选的会话代理接入、RTK 输出压缩、REA 分析集成和离线参考资料                       |
 | 界面       | 主题与字体设置、终端字体及连字、Catppuccin 文件图标和修订后的简体中文文案          |
 
-记忆与代理默认关闭，启动动画是单独选择的插件。各插件的职责和依赖见[插件清单](docs/plugins.md)。
+记忆与代理默认关闭，RTK 输出压缩与终端界面包含在主插件合集中。各插件的职责和依赖见[插件清单](docs/plugins.md)。
 
 ## 开始使用
 
 当前集成目标为 **DSH 0.4.0-rc.2**。使用 [.node-version](.node-version) 指定的 Node，以及 [package.json](package.json) 声明的
 pnpm 版本。
 
-克隆本仓库后执行：
+将预构建的 Release 包直接安装到 DSH profile：
+
+```sh
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.1/dsh-extensions-0.1.1.tgz --ignore-scripts
+```
+
+安装包包含全部内部插件，包括 RTK 输出压缩与终端界面，无需克隆源码或构建。`--ignore-scripts` 不执行 Frida 等第三方原生依赖的安装脚本，这些可选能力可按需单独授权安装，普通第三方运行依赖会正常安装；RTK 命令需位于 PATH 中，
+或通过 `rtkPath` 设置指定。安装后重启 DSH，升级时添加新版本安装包的下载地址即可。卸载时移除 `@dsh-extensions/bundle-all`，扩展业务数据保留。
+
+本地开发可克隆本仓库后执行：
 
 ```sh
 pnpm install --frozen-lockfile
@@ -49,23 +58,18 @@ macOS 安装脚本会查找标准位置的 DSH 应用。其他安装位置需通
 源码仓库不包含平台可执行文件。需要独立 Node/Kuna 运行时的逆向能力须先[准备原生资源](docs/development.md#native-resources)
 ，其他受支持的 REA 引擎可在插件设置中配置。
 
-卸载时，通过 DSH 插件管理器依次移除 `@dsh-extensions/client-ui-terminal`、`@dsh-extensions/bundle-all` 和
-`@local/dsh-rtk-hooks`，再移除 `deepseek-harness-extensions`，然后重启 DSH。扩展业务数据保留。
-
 ## 开发
 
 ```sh
 pnpm format
 pnpm check
 pnpm test:coverage
-pnpm pack:extensions
+pnpm pack:release
 ```
 
-`pnpm check` 执行仓库与发布文件检查、类型检查、lint、单元及 Host/Client 测试、生产构建和隔离包消费测试，并记录安装脚本核对的源码指纹。打包命令生成私有包
-tarball 与 SHA-256 清单，不会发布到 npm。
+`pnpm check` 执行仓库与发布文件检查、类型检查、lint、单元及 Host/Client 测试、生产构建和隔离包消费测试，并记录安装脚本核对的源码指纹。打包命令生成可直接安装的预构建合集与 SHA-256 清单，各包保持私有，不会发布到 npm。
 
-CI 在 Linux、macOS 和 Windows 上运行可移植检查。已安装 DSH
-的生命周期测试和原生分析工具测试是额外的显式检查，见[开发指南](docs/development.md)。
+CI 在 Linux 上构建和打包，不运行测试；版本标签会将预构建包附加到 GitHub Release。本地验证与运行时检查见[开发指南](docs/development.md)。
 
 ## 文档
 

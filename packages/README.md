@@ -10,7 +10,7 @@
 | 费用与用量       | balance、spend-limit、costs、spend-recovery                                                                               |
 | 费用界面         | client-ui-finance、client-ui-finance-core、client-ui-balance、client-ui-spend-limit、client-ui-costs                      |
 | 模式、模型与设置 | client-ui-agent-preset、client-ui-model-selection、client-ui-model-source、client-ui-mode-materials、client-ui-settings-* |
-| 开屏与布局       | client-ui-startup、client-ui-theme、client-ui-session-panel                                                               |
+| 主题与布局       | client-ui-theme、client-ui-session-panel                                                               |
 | 工具与代理       | rtk-hooks、security-proxy、security-proxy-local、client-ui-security-proxy、tool-*、terminal-bash、web-search              |
 | 分析和资料       | rea、rea-resources、api-mode-dossiers、skill-*                                                                            |
 

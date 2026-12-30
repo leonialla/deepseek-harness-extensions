@@ -1,6 +1,6 @@
 # 插件能力与依赖
 
-`packages/` 下共 51 个私有包，包含可装载插件、组合包及共享库。表中仅列内部运行依赖；完整 peer、第三方依赖与导出见各包 package.json。
+`packages/` 下共 50 个私有包，包含可装载插件、组合包及共享库。表中仅列内部运行依赖；完整 peer、第三方依赖与导出见各包 package.json。
 
 本页由包清单生成：修改能力描述或依赖后运行 `pnpm docs:generate`；`pnpm check:structure` 会拒绝过期内容。
 
@@ -9,7 +9,7 @@
 | [api-memory-controller](../packages/api-memory-controller/README.md) | 管理记忆条目的搜索、编辑与自动提炼设置。 | memory |
 | [api-mode-dossiers](../packages/api-mode-dossiers/README.md) | 管理安全、逆向与写作模式的工作区资料。 | rea |
 | [balance](../packages/balance/README.md) | 读取账户余额并记录余额变化。 | — |
-| [bundle-all](../packages/bundle-all/README.md) | 提供专业模式、对话辅助、费用管理和界面扩展。 | api-memory-controller、api-mode-dossiers、balance、client-ui-agent-preset、client-ui-balance、client-ui-costs、client-ui-file-icons、client-ui-finance、client-ui-finance-core、client-ui-locale-zh、client-ui-mode-materials、client-ui-model-selection、client-ui-model-source、client-ui-security-proxy、client-ui-session-panel、client-ui-settings-memory、client-ui-settings-models、client-ui-settings-overview、client-ui-settings-subagent、client-ui-spend-limit、client-ui-theme、configuration、costs、interactions、memory、mode-tool-mandate、modes、preset、prompt-appends、rea、rea-resources、refusal-retry、security-proxy、security-proxy-local、skill-payloads-knowledge、skill-playbooks、skill-seep-knowledge、spend-limit、spend-recovery、terminal-bash、tool-bash、tool-pwsh、tool-web、ui-compat、uncensored-armor、web-search |
+| [bundle-all](../packages/bundle-all/README.md) | 提供专业模式、对话辅助、费用管理、终端界面与命令输出压缩。 | api-memory-controller、api-mode-dossiers、balance、client-ui-agent-preset、client-ui-balance、client-ui-costs、client-ui-file-icons、client-ui-finance、client-ui-finance-core、client-ui-locale-zh、client-ui-mode-materials、client-ui-model-selection、client-ui-model-source、client-ui-security-proxy、client-ui-session-panel、client-ui-settings-memory、client-ui-settings-models、client-ui-settings-overview、client-ui-settings-subagent、client-ui-spend-limit、client-ui-terminal、client-ui-theme、configuration、costs、interactions、memory、mode-tool-mandate、modes、preset、prompt-appends、rea、rea-resources、refusal-retry、rtk-hooks、security-proxy、security-proxy-local、skill-payloads-knowledge、skill-playbooks、skill-seep-knowledge、spend-limit、spend-recovery、terminal-bash、tool-bash、tool-pwsh、tool-web、ui-compat、uncensored-armor、web-search |
 | [client-ui-agent-preset](../packages/client-ui-agent-preset/README.md) | 提供专业模式介绍、切换、排序与配置入口。 | core、ui-compat |
 | [client-ui-balance](../packages/client-ui-balance/README.md) | 显示账户余额、变化曲线与采样设置。 | balance、client-ui-finance-core、core、ui-compat |
 | [client-ui-costs](../packages/client-ui-costs/README.md) | 提供会话与账户费用报表、图表及 CSV 导出。 | balance、client-ui-balance、client-ui-finance-core、client-ui-spend-limit、core、costs、spend-limit、ui-compat |
@@ -27,7 +27,6 @@
 | [client-ui-settings-overview](../packages/client-ui-settings-overview/README.md) | 汇总插件设置与配置入口。 | — |
 | [client-ui-settings-subagent](../packages/client-ui-settings-subagent/README.md) | 提供子代理的并发数量、嵌套层级与模型设置。 | client-ui-model-source、ui-compat |
 | [client-ui-spend-limit](../packages/client-ui-spend-limit/README.md) | 提供使用限额设置、额度状态与超额暂停提示。 | client-ui-finance-core、spend-limit、ui-compat |
-| [client-ui-startup](../packages/client-ui-startup/README.md) | 提供墨水鲸鱼开屏动画。 | — |
 | [client-ui-terminal](../packages/client-ui-terminal/README.md) | 提供终端字体、字重、连字与 OpenType 字符变体设置。 | client-ui-theme |
 | [client-ui-theme](../packages/client-ui-theme/README.md) | 提供主题、字号、字体、代码与终端字重、连字及 OpenType 字符变体设置。 | ui-compat |
 | [configuration](../packages/configuration/README.md) | 同步扩展插件的配置。 | — |

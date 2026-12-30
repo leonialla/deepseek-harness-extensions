@@ -13,3 +13,22 @@ export interface RepositoryPackage {
   directory: string
   manifest: PackageDeclaration
 }
+
+/** Fields retained in a prebuilt, installable release package. */
+export interface ReleasePackageManifest extends PackageDeclaration {
+  version: string
+  private: boolean
+  type?: string
+  license?: string
+  files?: string[]
+  exports?: unknown
+  engines?: Record<string, string>
+  scripts?: Record<string, string>
+  bundleDependencies?: string[]
+  repository?: { type: string, url: string }
+}
+
+/** Locked runtime versions used instead of development catalog references. */
+export interface ReleaseLock {
+  importers: Record<string, { dependencies?: Record<string, { version: string }> }>
+}

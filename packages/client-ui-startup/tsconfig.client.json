@@ -1,1 +1,0 @@
-{ "extends": "../../tsconfig.base.json", "include": ["src/client/**/*.ts", "src/client/**/*.tsx", "src/*.d.ts", "tests/**/*.client.spec.ts", "tests/**/*.client.spec.tsx"] }
