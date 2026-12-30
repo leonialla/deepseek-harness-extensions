@@ -58,7 +58,7 @@ it('delivers real core, shared model UI and startup packages to an isolated ESM 
     await writeFile(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies }))
     await pnpm([
       'install',
-      '--offline',
+      '--prefer-offline',
       '--ignore-scripts',
       '--ignore-workspace',
     ], consumer)

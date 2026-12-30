@@ -82,6 +82,8 @@ or push tags.
 The real RTK pipe test runs when `rtk` is available on PATH, or at `DSH_RTK_PATH`; otherwise it reports a skip.
 Process cancellation remains covered without RTK. Imported knowledge assets retain their original bytes through Git
 checkout so their source-lock digests are identical on each platform.
+The isolated package consumer prefers cached dependencies and fetches missing registry metadata when needed; a fresh
+frozen-lockfile installation alone does not populate metadata for the dependency ranges in package archives.
 
 The collection version is declared in root `package.json`. After review, commit the intended source files, tag that
 commit as `v<version>`, and push the commit and tag to the intended repository. The first remote CI run verifies the
