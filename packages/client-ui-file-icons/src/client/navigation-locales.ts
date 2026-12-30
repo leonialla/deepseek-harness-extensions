@@ -14,10 +14,10 @@ export const en = {
 /** Locale keys owned by file navigation. */
 export type NavigationKey = keyof typeof en
 export const zh = {
-  fullView: '完整视图',
+  fullView: '最大化视图',
   conversationTab: '对话',
   workspaceTab: '工作区',
-  exitFullView: '退出完整视图',
+  exitFullView: '恢复并排',
   navigation: '文件导航',
   loading: '正在加载…',
   failed: '无法读取此文件夹',

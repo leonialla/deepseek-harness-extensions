@@ -92,9 +92,12 @@ export const dictionaries = {
     signOutDescription: '退出登录不会删除数据，你可以随时重新登录',
     signOutRunningDescription: '任务仍在运行，退出登录会中断任务。是否继续？',
     noResponse: '操作失败，请检查网络连接后重试',
-    quotaDescription: '当前账号余额不足，无法开始新任务。可前往充值，也可稍后在“设置 → 账号与余额”中充值',
+    quotaDescription: '当前账号余额不足，无法开始新任务。可前往充值，也可稍后在“设置 → 通用设置”中充值',
   },
   'sidebarRight': {
+    'command.fullscreen': '最大化工作区／恢复并排',
+    'chrome.toFullscreen': '最大化工作区',
+    'chrome.exitFullscreen': '恢复并排',
     'command.budget': '最多支持两个面板',
     'command.width': '空间不足，请先加宽侧栏',
     'dock.splitPaneDisabled': '最多支持两个面板',
