@@ -1,4 +1,15 @@
 /* Full view fills the content region while the original sidebar stays usable. */
+[data-extension-full-view-tabs] {
+  position: absolute; top: 0; height: 36px; display: flex; align-items: center; justify-content: space-between;
+  box-sizing: border-box; padding: 3px 8px; gap: 8px; pointer-events: auto; z-index: 45;
+  background: var(--dsw-alias-bg-base); border-bottom: 0.5px solid var(--dsw-alias-border-l3);
+}
+[data-extension-full-view-tabs] [role='tablist'] { display: flex; min-width: 0; gap: 4px; }
+[data-extension-full-view-tabs] button { border: 0; background: transparent; color: var(--dsw-alias-label-secondary); padding: 5px 12px; border-radius: var(--dsw-radius-sm); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+[data-extension-full-view-tabs] [aria-selected='true'] { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover); }
+[data-extension-full-view-tabs] button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: -2px; }
+html body [data-extension-full-view-main] { padding-top: 36px; box-sizing: border-box; }
+html body [data-extension-full-view] [data-sidebar-right-panel='fullscreen'] { top: 36px; }
 html body [data-rightbar-col] [data-sidebar-right-panel='fullscreen'] {
   width: var(--dsh-extension-full-view-width, var(--dsh-sidebar-right-panel-width));
   max-width: var(--dsh-extension-full-view-width, 100vw);

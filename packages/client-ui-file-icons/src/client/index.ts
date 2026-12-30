@@ -52,10 +52,30 @@ export function apply(ctx: Context, config: SyncedConfig<FileNavigationConfig>):
       if (target() === expected && !ctx.sidebarRight.isFullscreen())
         ctx.sidebarRight.enterFullscreen()
     },
+    tabs: {
+      read: () => ({
+        sessionId: ctx.sidebarRight.mounted.getSnapshot(),
+        hasWorkspace: ctx.sidebarRight.active() !== undefined,
+        fullscreen: ctx.sidebarRight.isFullscreen(),
+        expanded: ctx.sidebarRight.isExpanded(),
+      }),
+      conversation: () => {
+        ctx.sidebarRight.exitFullscreen()
+        if (ctx.sidebarRight.isExpanded())
+          ctx.sidebarRight.toggleExpanded()
+      },
+      workspace: () => { ctx.sidebarRight.enterFullscreen() },
+      exit: () => {
+        if (!ctx.sidebarRight.isExpanded())
+          ctx.sidebarRight.toggleExpanded()
+        ctx.sidebarRight.exitFullscreen()
+      },
+    },
   }
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay',
     id: 'file-full-view',
+    locale: 'extensions.fileNavigation',
     inject: () => ({ controls }),
   }, FullViewCoordinator)))
   ctx.effect(() => ctx.locale.register('extensions.fileNavigation', { en, zh, ja, es, fr, de, ru, pt }))

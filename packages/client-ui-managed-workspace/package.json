@@ -1,0 +1,93 @@
+{
+  "name": "@dsh-extensions/client-ui-managed-workspace",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "提供免选项目的新会话，自动维护未分组目录。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./remote": {
+      "development": "./src/remote.ts",
+      "types": "./lib/remote.d.ts",
+      "default": "./lib/remote.js"
+    },
+    "./types": {
+      "development": "./src/types.ts",
+      "types": "./lib/types.d.ts",
+      "default": "./lib/types.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "lib",
+    "src"
+  ],
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-api-remote-access",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-store",
+        "@dsh-extensions/core"
+      ],
+      "platform": "web",
+      "external": []
+    }
+  },
+  "scripts": {
+    "build": "tsdown --config-loader native",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-api-remote-access": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-api-remotes": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-api-session-controller": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-api-workspace-controller": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-locale": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-store": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-layout": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-sidebar": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-workspace": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-home-paths": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-typert-registry": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-workspace": "0.4.0-rc.2",
+    "@deepseek-ai/schemastery": "3.21.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@dsh-extensions/core": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev"
+  }
+}

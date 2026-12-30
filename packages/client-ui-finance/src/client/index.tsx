@@ -16,6 +16,7 @@ import spendingRemote from '@dsh-extensions/spend-limit/remote'
 import { BUDGET_SECTION_ID, BudgetFocus } from './budget-focus.ts'
 import { BudgetSection } from './BudgetSection.tsx'
 import { BudgetSidebar } from './BudgetSidebar.tsx'
+import { registerGeneralAccount } from './GeneralAccount.tsx'
 import { registerSpending } from './spending.ts'
 
 /** Services shared with the original settings shell; RPC namespaces are mounted by this extension. */
@@ -39,6 +40,7 @@ export async function apply(ctx: Context): Promise<void> {
   const costsOpen = createSnapshotStore(false)
   const balance = registerBalance(ctx)
   registerSpending(ctx, focus.request, costsOpen, balance)
+  registerGeneralAccount(ctx)
   ctx.effect(() => ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
     name: 'sidebar.footer.action',
     id: 'extension-finance',

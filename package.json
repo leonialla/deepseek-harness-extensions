@@ -178,6 +178,7 @@
     "@dsh-extensions/client-ui-finance": "workspace:*",
     "@dsh-extensions/client-ui-finance-core": "workspace:*",
     "@dsh-extensions/client-ui-locale-zh": "workspace:*",
+    "@dsh-extensions/client-ui-managed-workspace": "workspace:*",
     "@dsh-extensions/client-ui-mode-materials": "workspace:*",
     "@dsh-extensions/client-ui-model-selection": "workspace:*",
     "@dsh-extensions/client-ui-model-source": "workspace:*",

@@ -1,0 +1,3 @@
+/* The account icon is an owned marker inside the native navigation row. */
+:global([data-shortcut-modal='settings']) nav button:has(.navigation) { display: none; }
+.summary > :first-child { padding: 0; margin: 0; }

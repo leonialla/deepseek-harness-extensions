@@ -24,11 +24,11 @@ project, without an implication of endorsement by either upstream.
 
 | Area                | Included capabilities                                                                                                             |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| Conversations       | Side conversations, quick questions, inline next-message suggestions after replies, and optional workspace memory                                   |
+| Conversations | Managed Ungrouped sessions without choosing a project, Standard mode for new tasks, side conversations, inline next-message suggestions, and optional memory |
 | Modes               | Security, reverse engineering, and writing presets with their own materials and settings; mode colors in session rows and pickers |
 | Models and spending | Provider badges, model and reasoning controls, Agent team settings, balance history, spending reports, and optional limits        |
 | Tools               | Optional session proxy integration, RTK output compression, REA integration, and offline reference material                       |
-| Interface           | Theme and typography controls, terminal fonts and ligatures, Catppuccin file icons, and revised Simplified Chinese copy           |
+| Interface | Theme and typography controls, terminal fonts, Catppuccin icons, full-view Conversation/Workspace tabs, and account details in General settings |
 
 Memory and proxying are disabled by default. RTK output compression and the terminal interface are included. See
 the [package catalog](docs/plugins.md) for each plugin's responsibilities and dependencies.

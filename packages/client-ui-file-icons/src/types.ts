@@ -26,6 +26,21 @@ export const FULL_VIEW_DEFAULTS: FullViewOptions = {
 export interface FullViewControls {
   readonly read: () => { readonly target: string | undefined, readonly options: FullViewOptions }
   readonly enter: (expectedTarget: string) => void
+  readonly tabs: FullViewTabControls
+}
+
+export interface FullViewTabSnapshot {
+  readonly sessionId: string | undefined
+  readonly hasWorkspace: boolean
+  readonly fullscreen: boolean
+  readonly expanded: boolean
+}
+export interface FullViewTabState { readonly sessionId: string, readonly active: 'conversation' | 'workspace' }
+export interface FullViewTabControls {
+  readonly read: () => FullViewTabSnapshot
+  readonly conversation: () => void
+  readonly workspace: () => void
+  readonly exit: () => void
 }
 
 /** Current rendered dimensions, independent of stored preferred widths. */

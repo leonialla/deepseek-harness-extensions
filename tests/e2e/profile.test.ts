@@ -203,6 +203,14 @@ it('loads the full extension bundle in original dsh and restores the profile aft
       prediction: '',
       followup: 'Please continue.',
       predictionRecords: 2,
+      managedWorkspace: {
+        reused: true,
+        preserved: true,
+        title: '未分组',
+        member: true,
+        preset: 'standard',
+        directory: true,
+      },
     })
     expect(report).toHaveProperty('standardModules', expect.arrayContaining(['@dsh-extensions/tool-bash', '@dsh-extensions/tool-web', '@dsh-extensions/memory/agent']))
     const html = await page(active.url)

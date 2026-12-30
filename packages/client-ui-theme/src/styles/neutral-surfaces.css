@@ -59,11 +59,15 @@ html[data-platform] body[data-ds-dark-theme] {
   --dsw-alias-menu-group-header-fill: var(--dsh-surface-control);
 }
 
-/* Keep transcript and composer on the existing shared width axis, including saved user widths. */
+/* One readable column for transcript and composer. Clamp saved widths too: an
+   earlier full-width preference must not remove the wide-screen gutters. The
+   native layout still shrinks this column to the available space and owns
+   code/table scrolling, composer clearance, and side-panel docking. */
 html [data-conversation-content][data-conversation-variant='main'] {
-  --dsh-chat-content-width-resolved: var(
-    --dsh-chat-user-width,
-    clamp(640px, calc(var(--dsh-conversation-column-width) * 0.68), 736px)
+  --dsh-chat-content-width-resolved: clamp(
+    640px,
+    var(--dsh-chat-user-width, calc(var(--dsh-conversation-column-width) * 0.68)),
+    736px
   );
 }
 

@@ -1,4 +1,6 @@
 - insert:
+    - id: ui-managed-workspace
+      name: '@dsh-extensions/client-ui-managed-workspace'
     - id: extension-ui-locale-zh
       name: '@dsh-extensions/client-ui-locale-zh'
     - id: prompt-appends

@@ -1,0 +1,9 @@
+.actions { display: flex; align-items: center; position: relative; width: 100%; min-width: 0; gap: 2px; }
+.create, .choose { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; padding: 6px 12px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: inherit; cursor: pointer; }
+.create { flex: 1; min-width: 0; }
+.choose { flex: none; padding-inline: 7px; }
+.create:hover, .choose:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.create:focus-visible, .choose:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+.create:disabled, .choose:disabled { opacity: 0.6; cursor: default; }
+.failure { position: absolute; top: 100%; left: 0; z-index: 2; width: 100%; padding: 8px; box-sizing: border-box; background: var(--dsw-alias-bg-base); border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); font-size: 12px; }
+.failure pre { white-space: pre-wrap; overflow-wrap: anywhere; }

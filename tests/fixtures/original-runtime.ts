@@ -9,9 +9,10 @@ import type {} from '@deepseek-ai/dsh-tool-todo'
 import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-workspace'
 import type {} from '../../packages/client-ui-agent-preset/src/index.ts'
+import type {} from '../../packages/client-ui-managed-workspace/src/index.ts'
 import type {} from '../../packages/interactions/src/index.ts'
 import { once } from 'node:events'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -35,6 +36,7 @@ export const inject = [
   'extensionModes',
   'settings',
   'workspaceRegistry',
+  'managedWorkspace',
 ]
 
 /** @param ctx - Installed original runtime. @returns Observed runtime facts without sending any model requests. */
@@ -251,8 +253,27 @@ async function qualify(ctx: Context): Promise<object> {
     finally {
       await durable.close()
     }
+    const managed = await ctx.managedWorkspace.ensure('未分组', signal)
+    const note = join(managed.path, 'acceptance-note.txt')
+    await writeFile(note, 'Preserved managed workspace content')
+    const repeated = await ctx.managedWorkspace.ensure('Another display language', signal)
+    const created = await ctx.sessionController.create({ workspaceId: managed.workspaceId, agentPreset: 'standard' })
+    const managedAgent = await ctx.sessionController.resolveAgent(created.sessionId)
+    if ('error' in managedAgent)
+      throw managedAgent.error
+    if (!await ctx.sessions.flush(managedAgent.agent.session))
+      throw new Error('Managed conversation could not persist')
+    const managedAccount = ctx.workspaceRegistry.get(managed.workspaceId)
     return {
       durableReadback: true,
+      managedWorkspace: {
+        reused: repeated.workspaceId === managed.workspaceId,
+        preserved: await readFile(note, 'utf8') === 'Preserved managed workspace content',
+        title: managedAccount?.title,
+        member: managedAccount?.sessionIds.includes(created.sessionId),
+        preset: ctx.agentPresets.presetForSession(managedAgent.agent.session),
+        directory: managed.path === await realpath(join(process.env.DSH_HOME!, 'workspaces', 'ungrouped')),
+      },
       modes,
       rtk: {
         originalRecovered: true,
