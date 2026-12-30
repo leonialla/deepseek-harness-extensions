@@ -1,6 +1,6 @@
 # client-ui-model-selection
 
-提供模型菜单、模型来源标记、搜索与排序，使用原版模型选择服务提交选择。
+提供模型搜索、排序、选择与来源标记。
 
 内部运行依赖：[client-ui-model-source](../client-ui-model-source/README.md)、[core](../core/README.md)、[ui-compat](../ui-compat/README.md)。
 

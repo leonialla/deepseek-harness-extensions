@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供子代理的并发数量、嵌套层级和模型选择设置。",
+  "description": "提供子代理的并发数量、嵌套层级与模型设置。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {
@@ -15,7 +15,8 @@
       "development": "./src/client/index.ts",
       "types": "./lib/client/index.d.ts",
       "default": "./lib/client.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "LICENSE",

@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供简洁自然的中文界面文案，保留 Agent、Skills 等技术名称。",
+  "description": "提供简洁自然的简体中文界面。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

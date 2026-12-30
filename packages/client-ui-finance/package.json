@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "组合余额、限额与费用报表界面，管理共享设置入口、RPC 挂载和跨领域生命周期。",
+  "description": "提供余额、费用报表与使用限额的统一设置入口。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

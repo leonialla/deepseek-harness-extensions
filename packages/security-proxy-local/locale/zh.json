@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "本地代理引擎",
-    "description": "为渗透测试会话转发网络请求，并采集流量记录"
+    "title": "@dsh-extensions/security-proxy-local",
+    "description": "提供本地网络代理与流量采集。"
   }
 }

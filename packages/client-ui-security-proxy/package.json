@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供代理状态与配置界面，覆盖范围以实际已接入的网络与工具适配器为准。",
+  "description": "提供代理配置、连接状态与流量查看界面。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

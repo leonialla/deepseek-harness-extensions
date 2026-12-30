@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Local security proxy",
-    "description": "Provide independent forwarding and bounded traffic capture for security sessions."
+    "title": "@dsh-extensions/security-proxy-local",
+    "description": "Provide local network proxying and traffic capture."
   }
 }

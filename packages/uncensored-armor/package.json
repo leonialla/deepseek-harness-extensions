@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "通过配置挂载具名系统提示片段，使其进入普通会话日志。",
+  "description": "提供各专业模式的基础提示词。",
   "license": "MIT",
   "exports": {
     ".": {

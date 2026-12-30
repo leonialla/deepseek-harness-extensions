@@ -1,1 +1,6 @@
-{ "meta": { "title": "Balance", "description": "Read account balances and retain local sample history." } }
+{
+  "meta": {
+    "title": "@dsh-extensions/balance",
+    "description": "Read account balances and track balance changes."
+  }
+}

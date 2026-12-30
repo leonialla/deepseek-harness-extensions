@@ -105,44 +105,31 @@
   color: var(--dsw-alias-label-secondary);
 }
 
-.dock {
+.predictionAnchor {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.predictionClip {
+  position: absolute;
+  overflow: hidden;
+}
+
+.predictionMirror {
+  position: absolute;
   box-sizing: border-box;
-  width: calc(100% - var(--dsh-composer-side-clearance) * 2);
-  max-width: var(--dsh-composer-card-max-width);
-  min-width: 0;
-  margin: 0 auto;
+  color: var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary));
 }
 
-.prediction {
-  padding: 8px 12px;
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-interactive-bg-hover);
-  color: var(--dsw-alias-label-secondary);
-  font-size: 13px;
-  line-height: 20px;
+.predictionDraft {
+  visibility: hidden;
 }
 
-.predictionHeader {
-  display: flex;
-  align-items: center;
-  min-height: 28px;
-  gap: 8px;
-}
-
-.predictionContent {
-  height: 40px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-.suggestion {
-  display: block;
-  width: 100%;
-  height: auto;
-  padding: 4px 0;
-  text-align: start;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+:global([data-composer-card]:has([data-input-suggestion]) [data-composer-placeholder]) {
+  visibility: hidden;
 }
 
 .notice {

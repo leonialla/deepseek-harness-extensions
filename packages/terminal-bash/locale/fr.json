@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Backend Shell persistant",
+    "title": "@dsh-extensions/terminal-bash",
     "description": "Fournit un terminal shell qui préserve l’état lors de plusieurs appels."
   }
 }

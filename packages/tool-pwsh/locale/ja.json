@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "PowerShell コマンドツール",
+    "title": "@dsh-extensions/tool-pwsh",
     "description": "AI が PowerShell コマンドを実行できます。"
   }
 }

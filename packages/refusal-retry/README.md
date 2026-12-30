@@ -1,6 +1,6 @@
 # refusal-retry
 
-按配置识别拒绝回复并进行有界重试，通过原版请求与会话扩展点执行。
+在模型拒绝回复时按设置重试。
 
 内部运行依赖：[uncensored-armor](../uncensored-armor/README.md)。
 

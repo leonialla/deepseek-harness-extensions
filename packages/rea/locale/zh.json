@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "逆向工具接入",
-    "description": "连接已安装的 REA，并按分析任务选择外部工具。"
+    "title": "@dsh-extensions/rea",
+    "description": "连接逆向分析服务并管理分析工具。"
   }
 }

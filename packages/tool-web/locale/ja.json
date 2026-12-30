@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Web 検索と読み取りツール",
+    "title": "@dsh-extensions/tool-web",
     "description": "AI が Web ページを検索し、その内容を読み取れます。"
   }
 }

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Response retry policy",
-    "description": "Manage the existing retry policy for model responses."
+    "title": "@dsh-extensions/refusal-retry",
+    "description": "Retry model refusals according to the configured policy."
   }
 }

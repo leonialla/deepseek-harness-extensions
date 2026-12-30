@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-web"
+    "title": "@dsh-extensions/tool-web",
+    "description": "Provide web page reading and proxy settings."
   }
 }

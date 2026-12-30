@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Traffic viewer",
-    "description": "Inspect captured traffic and configure the independent security proxy."
+    "title": "@dsh-extensions/client-ui-security-proxy",
+    "description": "Configure proxies, view connection status, and inspect traffic."
   }
 }

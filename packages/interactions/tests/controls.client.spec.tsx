@@ -1,8 +1,7 @@
 import type { InputActions, InputState } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { ComponentProps } from 'react'
 import type { InteractionRequest } from '../src/types.ts'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { bindSnapshotSelector, makeTranslate, sessionSnapshot } from '@deepseek-ai/dsh-client-test-runtime'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -53,7 +52,7 @@ it('does not nest a new side launcher inside a side conversation', () => {
   expect(screen.queryByRole('button')).toBeNull()
 })
 
-function prediction(draft = ''): ComponentProps<typeof PredictionControls> {
+function prediction(draft = 'Please') {
   const store = createSnapshotStore<InputState>({
     draft,
     draftRev: 1,
@@ -62,8 +61,11 @@ function prediction(draft = ''): ComponentProps<typeof PredictionControls> {
     occurrences: [],
     queue: [],
   })
-  const actions: InputActions = {
-    captureInsertion: () => ({ start: draft.length, end: draft.length, draftRev: 1 }),
+  const session = createSnapshotStore(sessionSnapshot(sessionId))
+  const completion = createSnapshotStore<number | null>(null)
+  const useCompletion = bindSnapshotSelector(completion)
+  const inputActions: InputActions = {
+    captureInsertion: () => ({ start: store.getSnapshot().draft.length, end: store.getSnapshot().draft.length, draftRev: store.getSnapshot().draftRev }),
     insertText: vi.fn(() => true),
     insertQuote: () => true,
     setDraft: () => {},
@@ -71,50 +73,174 @@ function prediction(draft = ''): ComponentProps<typeof PredictionControls> {
     addAttachments: () => true,
     removeAttachment: () => {},
     pruneAttachments: () => {},
-    submit: () => {},
+    submit: vi.fn(),
   }
-  return {
+  const reportError = vi.fn()
+  const run = vi.fn(async (request: InteractionRequest, _signal: AbortSignal) => ({ sessionId: request.sessionId, revision: store.getSnapshot().draftRev, suggestion: ' continued' }))
+  const props = {
     sessionId,
     t,
-    inputActions: actions,
+    inputActions,
     useInput: bindSnapshotSelector(store),
-    delay: 1,
-    locale: () => 'en',
-    run: vi.fn(async (request: InteractionRequest) => ({ sessionId: request.sessionId, revision: 1, suggestion: ' continued' })),
+    useSession: bindSnapshotSelector(session),
+    useProjection: () => useCompletion(value => value),
+    delay: 800,
+    locale: () => 'en' as const,
+    run,
+    reportError,
+  }
+  function Surface({ id = sessionId }: { id?: typeof sessionId }) {
+    return (
+      <div data-composer-card data-composer-session={id}>
+        <div data-composer-overlay><PredictionControls {...props} sessionId={id} /></div>
+        <div data-input-scroll><div contentEditable suppressContentEditableWarning role="textbox" tabIndex={0}>{draft}</div></div>
+      </div>
+    )
+  }
+  const view = render(<Surface />)
+  const editor = screen.getByRole('textbox')
+  const caret = () => act(() => {
+    editor.focus()
+    const range = document.createRange()
+    range.selectNodeContents(editor)
+    range.collapse(false)
+    document.getSelection()!.removeAllRanges()
+    document.getSelection()!.addRange(range)
+    fireEvent(document, new Event('selectionchange'))
+  })
+  const edit = (text: string) => act(() => {
+    editor.textContent = text
+    store.set({
+      ...store.getSnapshot(),
+      draft: text,
+      draftRev: store.getSnapshot().draftRev + 1,
+    })
+  })
+  const suffix = () => view.container.querySelector('[data-input-suggestion]')
+  return {
+    props,
+    store,
+    session,
+    completion,
+    view,
+    Surface,
+    editor,
+    caret,
+    edit,
+    suffix,
+    run,
+    reportError,
+    inputActions,
   }
 }
 
-it('renders no prediction dock while idle', () => {
-  const view = render(<PredictionControls {...prediction()} />)
-  expect(view.container.innerHTML).toBe('')
-})
-
-it('renders a named suggestion dock and accepts the suffix through guarded public editor actions', async () => {
-  const props = prediction('Please')
-  render(<PredictionControls {...props} />)
-  const accept = await screen.findByRole('button', { name: en.complete })
-  expect(screen.getByRole('region', { name: en.prediction })).toBeTruthy()
-  expect(accept.textContent).toBe(' continued')
-  fireEvent.click(accept)
-  // eslint-disable-next-line ts/unbound-method -- This editor action is a standalone vi.fn supplied by the fixture.
-  expect(props.inputActions.insertText).toHaveBeenCalledWith(' continued', { start: 6, end: 6, draftRev: 1 })
+it('requests only after typing stops and shows a noneditable inline suffix without a dock or draft mutation', async () => {
+  vi.useFakeTimers()
+  const f = prediction()
+  f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(799))
+  expect(f.run).not.toHaveBeenCalled()
+  f.edit('Please analyze')
+  f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(799))
+  expect(f.run).not.toHaveBeenCalled()
+  await act(async () => vi.advanceTimersByTimeAsync(1))
+  expect(f.run).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ draft: 'Please analyze', revision: 2 }), expect.any(AbortSignal))
+  expect(f.suffix()?.textContent).toBe(' continued')
+  expect(f.editor.textContent).toBe('Please analyze')
+  expect(f.editor.contains(f.suffix())).toBe(false)
   expect(screen.queryByRole('region')).toBeNull()
+  expect(screen.queryByRole('button')).toBeNull()
 })
 
-it('keeps a failed prediction visible in its own dock', async () => {
-  render(
-    <PredictionControls
-      {...prediction('Please')}
-      run={async () => {
-        throw new Error('offline')
-      }}
-    />,
-  )
-  expect((await screen.findByRole('alert')).textContent).toContain('The operation failed. Retry, or inspect the diagnostic details.')
-  const diagnostic = screen.getByText('offline')
-  expect(diagnostic.hidden).toBe(true)
-  fireEvent.click(screen.getByRole('button', { name: 'Diagnostic details' }))
-  expect(diagnostic.hidden).toBe(false)
+it('accepts with Tab, keeps Shift+Tab navigation and dismisses with Escape', async () => {
+  vi.useFakeTimers()
+  const f = prediction()
+  f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  fireEvent.keyDown(f.editor, { key: 'Tab', shiftKey: true })
+  expect(f.suffix()).not.toBeNull()
+  // eslint-disable-next-line ts/unbound-method -- standalone fixture mock
+  expect(f.inputActions.insertText).not.toHaveBeenCalled()
+  expect(fireEvent.keyDown(f.editor, { key: 'Tab' })).toBe(false)
+  // eslint-disable-next-line ts/unbound-method -- standalone fixture mock
+  expect(f.inputActions.insertText).toHaveBeenCalledExactlyOnceWith(' continued', { start: 6, end: 6, draftRev: 1 })
+  expect(f.suffix()).toBeNull()
+  f.edit('Please continue')
+  f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  expect(fireEvent.keyDown(f.editor, { key: 'Escape' })).toBe(false)
+  expect(f.suffix()).toBeNull()
+})
+
+it('suppresses IME drafts and restarts the debounce after committed text', async () => {
+  vi.useFakeTimers()
+  const f = prediction('分析')
+  f.caret()
+  fireEvent.compositionStart(f.editor)
+  f.edit('分析xia')
+  f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
+  expect(f.run).not.toHaveBeenCalled()
+  f.edit('分析下')
+  f.caret()
+  fireEvent.compositionEnd(f.editor)
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  expect(f.run).toHaveBeenCalledTimes(1)
+  expect(f.run).toHaveBeenLastCalledWith(expect.objectContaining({ draft: '分析下' }), expect.any(AbortSignal))
+  fireEvent.keyDown(f.editor, { key: 'Tab', isComposing: true })
+  // eslint-disable-next-line ts/unbound-method -- standalone fixture mock
+  expect(f.inputActions.insertText).not.toHaveBeenCalled()
+  fireEvent.compositionStart(f.editor)
+  expect(f.suffix()).toBeNull()
+})
+
+it('cancels stale requests and ignores responses delivered after cancellation', async () => {
+  vi.useFakeTimers()
+  const f = prediction()
+  const pending: { signal: AbortSignal, resolve: (value: { sessionId: typeof sessionId, revision: number, suggestion: string }) => void }[] = []
+  f.run.mockImplementation(async (_request, signal: AbortSignal) => new Promise((resolve) => {
+    pending.push({ signal, resolve })
+  }))
+  f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  f.edit('New draft')
+  f.caret()
+  expect(pending[0]!.signal.aborted).toBe(true)
+  await act(async () => pending[0]!.resolve({ sessionId, revision: 1, suggestion: 'stale' }))
+  expect(f.suffix()).toBeNull()
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  await act(async () => pending[1]!.resolve({ sessionId, revision: 2, suggestion: ' fresh' }))
+  expect(f.suffix()?.textContent).toBe(' fresh')
+  f.view.rerender(<f.Surface id={SessionId('other')} />)
+  expect(f.suffix()).toBeNull()
+  f.view.unmount()
+  expect(pending[1]!.signal.aborted).toBe(true)
+})
+
+it('hides and cancels suggestions on blur, selections, attachments, commands and empty drafts', async () => {
+  vi.useFakeTimers()
+  const f = prediction()
+  f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  act(() => f.editor.blur())
+  expect(f.suffix()).toBeNull()
+  f.caret()
+  const range = document.createRange()
+  range.selectNodeContents(f.editor)
+  act(() => {
+    document.getSelection()!.removeAllRanges()
+    document.getSelection()!.addRange(range)
+    fireEvent(document, new Event('selectionchange'))
+  })
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  expect(f.run).toHaveBeenCalledTimes(1)
+  for (const draft of ['/side question', '']) {
+    f.edit(draft)
+    f.caret()
+    await act(async () => vi.advanceTimersByTimeAsync(800))
+    expect(f.run).toHaveBeenCalledTimes(1)
+  }
 })
 
 it.each([
@@ -126,139 +252,157 @@ it.each([
   ['de', de],
   ['ru', ru],
   ['pt', pt],
-] as const)('uses application language %s for the request and known failure guidance', async (locale, dictionary) => {
-  const requests: InteractionRequest[] = []
-  render(
-    <PredictionControls
-      {...prediction('…')}
-      t={makeTranslate(dictionary)}
-      locale={() => locale}
-      run={async (request) => {
-        requests.push(request)
-        throw new RemoteError('extension-interactions/refused', 'Untranslated diagnostic changed', { reason: 'model-required' })
-      }}
-    />,
+] as const)('keeps %s request language and reports failures without a composer error card', async (locale, dictionary) => {
+  vi.useFakeTimers()
+  const f = prediction('…')
+  const error = new RemoteError('extension-interactions/refused', 'diagnostic', { reason: 'model-required' })
+  f.run.mockRejectedValue(error)
+  f.view.rerender(
+    <div data-composer-card>
+      <PredictionControls {...f.props} t={makeTranslate(dictionary)} locale={() => locale} />
+      <div data-input-scroll><div contentEditable suppressContentEditableWarning role="textbox" tabIndex={0}>…</div></div>
+    </div>,
   )
-  expect((await screen.findByRole('alert')).textContent).toContain(dictionary.errorModelRequired)
-  expect(requests[0]).toMatchObject({ kind: 'predict', locale })
-})
-
-function editablePrediction() {
-  const props = prediction('分析工程')
-  const store = createSnapshotStore<InputState>({
-    draft: '分析工程',
-    draftRev: 1,
-    phase: 'plain',
-    attachmentIds: [],
-    occurrences: [],
-    queue: [],
+  const field = screen.getByRole('textbox')
+  act(() => {
+    field.focus()
+    const range = document.createRange()
+    range.selectNodeContents(field)
+    range.collapse(false)
+    document.getSelection()!.removeAllRanges()
+    document.getSelection()!.addRange(range)
+    fireEvent(document, new Event('selectionchange'))
   })
-  return {
-    props: {
-      ...props,
-      delay: 800,
-      useInput: bindSnapshotSelector(store),
-    },
-    store,
-  }
-}
-
-it('waits for the last keystroke before requesting and never mounts a loading-only dock', async () => {
-  vi.useFakeTimers()
-  const { props, store } = editablePrediction()
-  let finish!: (result: { sessionId: typeof sessionId, revision: number, suggestion: string }) => void
-  const run = vi.fn(async () => new Promise<{ sessionId: typeof sessionId, revision: number, suggestion: string }>((resolve) => {
-    finish = resolve
-  }))
-  render(<PredictionControls {...props} run={run} />)
-  await act(async () => vi.advanceTimersByTimeAsync(799))
-  expect(run).not.toHaveBeenCalled()
-  act(() => store.set({
-    ...store.getSnapshot(),
-    draft: '分析当前工程',
-    draftRev: 2,
-  }))
-  await act(async () => vi.advanceTimersByTimeAsync(799))
-  expect(run).not.toHaveBeenCalled()
-  await act(async () => vi.advanceTimersByTimeAsync(1))
-  expect(run).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ draft: '分析当前工程', revision: 2 }), expect.any(AbortSignal))
-  expect(screen.queryByRole('region')).toBeNull()
-  await act(async () => finish({ sessionId, revision: 2, suggestion: '的模块' }))
-  expect(screen.getByRole('button', { name: en.complete }).textContent).toBe('的模块')
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  expect(f.run).toHaveBeenCalledWith(expect.objectContaining({ locale }), expect.any(AbortSignal))
+  expect(f.reportError).toHaveBeenCalledWith(error)
+  expect(screen.queryByRole('alert')).toBeNull()
 })
 
-it('keeps the same dock while editing, clears stale content and ignores an aborted response', async () => {
+it('automatically predicts after a completed reply with an empty unfocused editor, and Tab only inserts the question', async () => {
   vi.useFakeTimers()
-  const { props, store } = editablePrediction()
-  const pending: { signal: AbortSignal, finish: (result: { sessionId: typeof sessionId, revision: number, suggestion: string }) => void }[] = []
-  const run = vi.fn(async (_request: InteractionRequest, signal: AbortSignal) => new Promise<{ sessionId: typeof sessionId, revision: number, suggestion: string }>((finish) => {
-    pending.push({ signal, finish })
-  }))
-  render(<PredictionControls {...props} run={run} />)
-  await act(async () => vi.advanceTimersByTimeAsync(800))
-  await act(async () => pending[0]!.finish({ sessionId, revision: 1, suggestion: '的结构' }))
-  const dock = screen.getByRole('region', { name: en.prediction })
-  act(() => store.set({
-    ...store.getSnapshot(),
-    draft: '分析新的工程',
-    draftRev: 2,
-  }))
-  expect(screen.getByRole('region', { name: en.prediction })).toBe(dock)
-  expect(screen.queryByRole('button', { name: en.complete })).toBeNull()
-  expect(dock.textContent).not.toContain('的结构')
-  expect(dock.getAttribute('aria-busy')).toBe('true')
-  await act(async () => vi.advanceTimersByTimeAsync(800))
-  act(() => store.set({
-    ...store.getSnapshot(),
-    draft: '分析最终工程',
-    draftRev: 3,
-  }))
-  expect(pending[1]!.signal.aborted).toBe(true)
-  await act(async () => pending[1]!.finish({ sessionId, revision: 2, suggestion: '过期结果' }))
-  expect(dock.textContent).not.toContain('过期结果')
-  await act(async () => vi.advanceTimersByTimeAsync(800))
-  await act(async () => pending[2]!.finish({ sessionId, revision: 3, suggestion: '的新模块' }))
-  expect(screen.getByRole('region', { name: en.prediction })).toBe(dock)
-  expect(screen.getByRole('button', { name: en.complete }).textContent).toBe('的新模块')
-  expect(dock.getAttribute('aria-busy')).toBe('false')
-  act(() => store.set({
-    ...store.getSnapshot(),
-    draft: '',
-    draftRev: 4,
-  }))
-  expect(screen.queryByRole('region')).toBeNull()
-})
-
-it('does not carry a suggestion into a different Session or an ineligible editor', async () => {
-  vi.useFakeTimers()
-  const { props, store } = editablePrediction()
-  const view = render(<PredictionControls {...props} />)
-  await act(async () => vi.advanceTimersByTimeAsync(800))
-  expect(screen.getByRole('button', { name: en.complete })).toBeTruthy()
-  view.rerender(<PredictionControls {...props} sessionId={SessionId('other')} />)
-  expect(screen.queryByRole('region')).toBeNull()
-  act(() => store.set({
-    ...store.getSnapshot(),
-    draft: '/side question',
-    draftRev: 2,
-  }))
-  await act(async () => vi.advanceTimersByTimeAsync(800))
-  expect(screen.queryByRole('region')).toBeNull()
-})
-
-it('cancels a replacement during the debounce interval without starting another request', async () => {
-  vi.useFakeTimers()
-  const { props, store } = editablePrediction()
-  const view = render(<PredictionControls {...props} />)
-  await act(async () => vi.advanceTimersByTimeAsync(800))
-  act(() => store.set({
-    ...store.getSnapshot(),
-    draft: '分析别的工程',
-    draftRev: 2,
-  }))
-  fireEvent.click(screen.getByRole('button', { name: en.cancel }))
+  const f = prediction('')
   await act(async () => vi.advanceTimersByTimeAsync(1600))
-  expect(props.run).toHaveBeenCalledTimes(1)
-  expect(screen.queryByRole('region')).toBeNull()
-  view.unmount()
+  expect(f.run).not.toHaveBeenCalled()
+  act(() => {
+    f.session.set({
+      ...f.session.getSnapshot(),
+      running: true,
+    })
+    f.completion.set(42)
+  })
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
+  expect(f.run).not.toHaveBeenCalled()
+  act(() => f.session.set({
+    ...f.session.getSnapshot(),
+    running: false,
+  }))
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  expect(f.run).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ draft: '', revision: 1, afterTurnSeq: 42 }), expect.any(AbortSignal))
+  expect(f.suffix()?.textContent).toBe(' continued')
+  expect(f.editor.textContent).toBe('')
+  f.caret()
+  expect(fireEvent.keyDown(f.editor, { key: 'Tab' })).toBe(false)
+  // eslint-disable-next-line ts/unbound-method -- standalone fixture mocks
+  expect(f.inputActions.insertText).toHaveBeenCalledExactlyOnceWith(' continued', { start: 0, end: 0, draftRev: 1 })
+  // eslint-disable-next-line ts/unbound-method -- standalone fixture mocks
+  expect(f.inputActions.submit).not.toHaveBeenCalled()
+  expect(f.suffix()).toBeNull()
+})
+
+it('does not repeat a dismissed question on refocus, status updates, or clearing a draft, but predicts again after the next reply', async () => {
+  vi.useFakeTimers()
+  const f = prediction('')
+  act(() => f.completion.set(42))
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  f.caret()
+  fireEvent.keyDown(f.editor, { key: 'Escape' })
+  act(() => f.editor.blur())
+  f.caret()
+  f.edit('hello')
+  f.edit('')
+  act(() => f.session.set({
+    ...f.session.getSnapshot(),
+    openState: 'loading',
+  }))
+  act(() => f.session.set({
+    ...f.session.getSnapshot(),
+    openState: 'open',
+  }))
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
+  expect(f.run).toHaveBeenCalledTimes(1)
+  expect(f.suffix()).toBeNull()
+  act(() => f.completion.set(null))
+  act(() => f.completion.set(77))
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  expect(f.run).toHaveBeenCalledTimes(2)
+  expect(f.run).toHaveBeenLastCalledWith(expect.objectContaining({ afterTurnSeq: 77 }), expect.any(AbortSignal))
+})
+
+it('cancels a follow-up when another turn starts and rejects its late response even when the draft revision is unchanged', async () => {
+  vi.useFakeTimers()
+  const f = prediction('')
+  const pending = Promise.withResolvers<{ sessionId: typeof sessionId, revision: number, suggestion: string }>()
+  f.run.mockImplementation(async () => pending.promise)
+  act(() => f.completion.set(42))
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  const signal = f.run.mock.calls[0]![1]
+  act(() => f.completion.set(null))
+  expect(signal.aborted).toBe(true)
+  await act(async () => pending.resolve({ sessionId, revision: 1, suggestion: 'stale question' }))
+  expect(f.suffix()).toBeNull()
+  f.caret()
+  fireEvent.keyDown(f.editor, { key: 'Tab' })
+  // eslint-disable-next-line ts/unbound-method -- standalone fixture mock
+  expect(f.inputActions.insertText).not.toHaveBeenCalled()
+})
+
+it('does not replace user text with a pending next-question suggestion', async () => {
+  vi.useFakeTimers()
+  const f = prediction('')
+  const pending = Promise.withResolvers<{ sessionId: typeof sessionId, revision: number, suggestion: string }>()
+  f.run.mockImplementation(async () => pending.promise)
+  act(() => f.completion.set(42))
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  f.edit('My own question')
+  f.caret()
+  expect(f.run.mock.calls[0]![1].aborted).toBe(true)
+  await act(async () => pending.resolve({ sessionId, revision: 1, suggestion: 'different question' }))
+  expect(f.suffix()).toBeNull()
+  expect(f.editor.textContent).toBe('My own question')
+})
+
+it('does not retry a failed automatic prediction until a new reply completes', async () => {
+  vi.useFakeTimers()
+  const f = prediction('')
+  f.run.mockRejectedValue(new Error('offline'))
+  act(() => f.completion.set(42))
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  f.caret()
+  act(() => f.editor.blur())
+  f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
+  expect(f.run).toHaveBeenCalledTimes(1)
+  expect(f.reportError).toHaveBeenCalledTimes(1)
+  expect(f.suffix()).toBeNull()
+})
+
+it('waits for attachments to be removed before predicting an empty next question', async () => {
+  vi.useFakeTimers()
+  const f = prediction('')
+  act(() => {
+    f.store.set({
+      ...f.store.getSnapshot(),
+      attachmentIds: ['fixture' as InputState['attachmentIds'][number]],
+    })
+    f.completion.set(42)
+  })
+  await act(async () => vi.advanceTimersByTimeAsync(1600))
+  expect(f.run).not.toHaveBeenCalled()
+  act(() => f.store.set({
+    ...f.store.getSnapshot(),
+    attachmentIds: [],
+  }))
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  expect(f.run).toHaveBeenCalledTimes(1)
 })

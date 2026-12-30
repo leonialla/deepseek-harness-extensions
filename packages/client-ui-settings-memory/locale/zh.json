@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "记忆设置"
+    "title": "@dsh-extensions/client-ui-settings-memory",
+    "description": "提供记忆开关、搜索、编辑与管理界面。"
   }
 }

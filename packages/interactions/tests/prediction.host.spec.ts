@@ -152,7 +152,23 @@ it.each(['error', 'missing-finish', 'oversized'] as const)('logs and rejects %s 
     }
   }
   await expect(requestPrediction({ ...input, stream })).rejects.toThrow()
-  expect(input.session.snapshotEvents().at(-1)?.data).toMatchObject({ phase: 'result', outcome: 'failed', suggestion: '' })
+  expect(input.session.snapshotEvents().at(-1)?.data).toMatchObject({
+    phase: 'result',
+    outcome: 'failed',
+    suggestion: '',
+    failure: {
+      code: failure === 'error'
+        ? 'OFFLINE'
+        : failure === 'oversized'
+          ? 'PREDICTION_OUTPUT_LIMIT'
+          : 'PREDICTION_INCOMPLETE',
+      message: failure === 'error'
+        ? 'offline'
+        : failure === 'oversized'
+          ? 'Input suggestion exceeded its size limit.'
+          : 'Input suggestion ended without a completion record.',
+    },
+  })
 })
 
 it('cancels and drains a background request before its Session can be removed', async () => {
@@ -254,4 +270,59 @@ it('preserves the provider failure rather than replacing it with a generic incom
       }
     },
   })).rejects.toMatchObject({ code: 'MODEL_OFFLINE', message: 'Provider is unavailable' })
+})
+
+it('records token exhaustion as a failure with the original usage and an actionable diagnostic', async () => {
+  const input = await fixture()
+  await expect(requestPrediction({
+    ...input,
+    async* stream() {
+      yield { type: 'reasoning-delta', index: 0, text: 'Hidden reasoning consumes the cap' }
+      yield {
+        type: 'usage',
+        usage: { inputTokens: 92, outputTokens: 512 },
+      }
+      yield {
+        type: 'finish',
+        reason: { kind: 'max-tokens' },
+      }
+    },
+  })).rejects.toMatchObject({ code: 'PREDICTION_INCOMPLETE' })
+  expect(input.session.snapshotEvents().at(-1)?.data).toMatchObject({
+    outcome: 'failed',
+    suggestion: '',
+    usage: { outputTokens: 512 },
+    failure: {
+      code: 'PREDICTION_INCOMPLETE',
+      message: 'Input suggestion reached its output limit before completion.',
+    },
+  })
+})
+
+it('logs the empty-draft follow-up instruction, completed boundary and full question without submitting it', async () => {
+  const input = await fixture()
+  const before = input.session.snapshotEvents().filter(event => event.type === 'user/message').length
+  const suggestion = await requestPrediction({
+    ...input,
+    draft: '',
+    locale: 'zh',
+    afterTurnSeq: 42,
+    context: '[41 assistant] 修复已验证，尚未提交。',
+    async* stream(options) {
+      expect(options.messages[0]?.content.flatMap(block => block.type === 'text'
+        ? [block.text]
+        : []).join('\n')).toContain('Suggest one short follow-up question')
+      yield { type: 'text-delta', index: 0, text: ' 可以列一下这次修改的文件吗？' }
+      yield {
+        type: 'finish',
+        reason: { kind: 'stop' },
+      }
+    },
+  })
+  expect(suggestion).toBe('可以列一下这次修改的文件吗？')
+  const records = input.session.snapshotEvents().filter(event => event.type === 'plugin:input/prediction')
+  expect(records[0]?.data).toMatchObject({ afterTurnSeq: 42, draft: '', context: '[41 assistant] 修复已验证，尚未提交。' })
+  expect(records[0]?.data.instruction).toContain('Write the suggestion in Simplified Chinese.')
+  expect(records[1]?.data).toMatchObject({ afterTurnSeq: 42, outcome: 'completed', suggestion })
+  expect(input.session.snapshotEvents().filter(event => event.type === 'user/message')).toHaveLength(before)
 })

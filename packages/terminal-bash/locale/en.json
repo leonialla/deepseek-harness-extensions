@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "terminal-bash"
+    "title": "@dsh-extensions/terminal-bash",
+    "description": "Provide a persistent shell terminal with proxy settings."
   }
 }

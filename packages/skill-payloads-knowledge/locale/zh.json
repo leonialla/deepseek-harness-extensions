@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "PayloadsAllTheThings 知识库",
-    "description": "检索并阅读内置的 PayloadsAllTheThings Markdown 资料"
+    "title": "@dsh-extensions/skill-payloads-knowledge",
+    "description": "检索并阅读 PayloadsAllTheThings 安全测试资料。"
   }
 }

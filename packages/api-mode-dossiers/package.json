@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "管理专业模式的工作区资料，包括分析 Case、写作资料、样本概览和报告，并提供管理界面所需 RPC。",
+  "description": "管理安全、逆向与写作模式的工作区资料。",
   "license": "MIT",
   "exports": {
     ".": {

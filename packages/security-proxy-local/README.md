@@ -1,6 +1,6 @@
 # security-proxy-local
 
-提供本地代理配置、会话范围路由和 HTTP 调度器实现。默认关闭。
+提供本地网络代理与流量采集。
 
 内部运行依赖：[security-proxy](../security-proxy/README.md)。
 

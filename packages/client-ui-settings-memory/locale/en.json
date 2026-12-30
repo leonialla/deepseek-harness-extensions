@@ -1,3 +1,6 @@
 {
-  "meta": { "title": "ui-settings-memory" }
+  "meta": {
+    "title": "@dsh-extensions/client-ui-settings-memory",
+    "description": "Enable, search, edit, and manage memories."
+  }
 }

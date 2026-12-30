@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "在通用设置中提供记忆开关和管理面板，支持搜索、新增、编辑、禁用与删除。",
+  "description": "提供记忆开关、搜索、编辑与管理界面。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

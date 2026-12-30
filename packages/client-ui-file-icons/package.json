@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "为文件入口、侧栏标签、文件树和交付卡片统一使用 Catppuccin 图标，并提供 VS Code 风格的文件树布局。",
+  "description": "提供 Catppuccin 文件图标与文件树导航。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

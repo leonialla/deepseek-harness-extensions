@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供共享界面控件、浮层辅助和按应用语言格式化的日期、数字与精确小数。",
+  "description": "提供通用界面控件、浮层与日期和数字格式化。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {
@@ -15,7 +15,8 @@
       "development": "./src/client/index.tsx",
       "types": "./lib/client/index.d.ts",
       "default": "./lib/client.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "LICENSE",

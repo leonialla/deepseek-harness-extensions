@@ -1,6 +1,6 @@
 # client-ui-settings-memory
 
-在通用设置中提供记忆开关和管理面板，支持搜索、新增、编辑、禁用与删除。
+提供记忆开关、搜索、编辑与管理界面。
 
 内部运行依赖：[api-memory-controller](../api-memory-controller/README.md)、[core](../core/README.md)、[memory](../memory/README.md)、[ui-compat](../ui-compat/README.md)。
 

@@ -1,6 +1,6 @@
 # spend-limit
 
-提供共享费用账本、请求准入、滚动限额和暂停状态。覆盖已接入的模型请求及原生搜索计费路径。
+管理请求预算、滚动限额与超额暂停。
 
 内部运行依赖：[memory](../memory/README.md)、[web-search](../web-search/README.md)。
 

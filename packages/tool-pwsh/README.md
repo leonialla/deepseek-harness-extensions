@@ -1,6 +1,6 @@
 # tool-pwsh
 
-为原版 PowerShell 工具接入会话代理环境。
+提供 PowerShell 命令执行与代理设置。
 
 内部运行依赖：[security-proxy](../security-proxy/README.md)。
 

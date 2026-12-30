@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供打包的 Seep 文本资料检索和按路径读取；资料不作为可执行指令加载。",
+  "description": "检索并阅读 Seep 逆向分析资料。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供费用报表布局、组件配置和相关存储类型。",
+  "description": "管理费用报表布局与图表配置。",
   "license": "MIT",
   "exports": {
     ".": {

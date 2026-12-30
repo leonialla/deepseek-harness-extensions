@@ -1,6 +1,6 @@
 # terminal-bash
 
-为原版持久终端提供可选代理环境，代理关闭时保留原版执行路径。
+提供支持代理设置的持久 Shell 终端。
 
 内部运行依赖：[security-proxy](../security-proxy/README.md)。
 

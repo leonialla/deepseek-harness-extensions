@@ -11,25 +11,24 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ReactNode } from 'react'
-import type { InteractionLocale } from '../prediction-language.ts'
 import type { InteractionRequest, InteractionResult } from '../types.ts'
 import type { InteractionKey } from './locales.ts'
-import type { PredictionFeedback } from './types.ts'
 import type { QuickQuestionBounds } from './views.tsx'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { Button, IconLoadingOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { withRemoteNamespaces } from '@dsh-extensions/core'
-import { ErrorText } from '@dsh-extensions/ui-compat/client'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { resolveInteractionLocale } from '../prediction-language.ts'
 import { interactionsRemote } from '../remote.ts'
 import { AsideIcon } from './AsideIcon.tsx'
 import { interactionError } from './error.ts'
 import css from './Interactions.module.css'
 import { de, en, es, fr, ja, pt, ru, zh } from './locales.ts'
-import { acceptPrediction } from './prediction.ts'
+import { PredictionControls } from './PredictionControls.tsx'
 import { INTERACTION_ADDRESS, extensionInteractionsAddress as interactionAddress, extensionInteractionsResourceProvider as interactionResourceProvider, parseInteractionAddress } from './resource.ts'
 import { InteractionConversation, InteractionTab, QuickQuestionOverlay, QuickQuestionPanel } from './views.tsx'
+
+export { PredictionControls } from './PredictionControls.tsx'
 
 export const inject = ['remote']
 const uiDependencies = [
@@ -83,132 +82,6 @@ export function InteractionActions(props: Pick<PropsRuntime<'conversation.sessio
   )
 }
 
-/** @param props - Public draft state and cancellable prediction callbacks. @returns Suggestions whose dock stays mounted while the next draft is debounced. */
-export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.dock'>, 'sessionId' | 'useInput' | 'inputActions'> & PropsLocale<typeof NS> & Pick<Actions, 'run' | 'delay'> & { locale: () => InteractionLocale }): ReactNode {
-  const { sessionId, useInput, inputActions, t, run, delay } = props
-  const input = useInput(state => state)
-  const current = useRef(input)
-  current.current = input
-  const [feedback, setFeedback] = useState<PredictionFeedback | null>(null)
-  const [busy, setBusy] = useState(false)
-  const pending = useRef<AbortController | undefined>(undefined)
-  const eligible = input.phase === 'plain' && Boolean(input.draft.trim()) && !input.draft.trimStart().startsWith('/') && input.attachmentIds.length === 0
-  useEffect(() => {
-    setBusy(false)
-    if (!eligible) {
-      setFeedback(null)
-      return
-    }
-    setFeedback(previous => previous?.sessionId === sessionId
-      ? previous
-      : null)
-    const abort = new AbortController()
-    pending.current = abort
-    const timer = setTimeout(() => {
-      if (abort.signal.aborted)
-        return
-      setBusy(true)
-      void run({
-        kind: 'predict',
-        sessionId,
-        draft: input.draft,
-        revision: input.draftRev,
-        locale: props.locale(),
-      }, abort.signal).then((result) => {
-        if (!abort.signal.aborted) {
-          setFeedback(result.sessionId === sessionId && result.revision === input.draftRev
-            ? {
-                kind: 'result',
-                sessionId,
-                input,
-                result,
-              }
-            : null)
-        }
-      }).catch((error: unknown) => {
-        if (!abort.signal.aborted) {
-          setFeedback({
-            kind: 'error',
-            sessionId,
-            input,
-            error,
-          })
-        }
-      }).finally(() => {
-        if (!abort.signal.aborted)
-          setBusy(false)
-      })
-    }, delay)
-    return () => {
-      clearTimeout(timer)
-      abort.abort()
-      pending.current = undefined
-    }
-  }, [
-    input.draft,
-    input.draftRev,
-    eligible,
-    sessionId,
-    run,
-    delay,
-  ])
-  if (!eligible || feedback === null || feedback.sessionId !== sessionId)
-    return null
-  const fresh = feedback.input.draft === input.draft && feedback.input.draftRev === input.draftRev
-  if (feedback.kind === 'result' && (feedback.result.suggestion === undefined || feedback.result.suggestion === ''))
-    return null
-  const refreshing = busy || !fresh
-  return (
-    <section className={css.dock} aria-label={t('prediction')} aria-busy={refreshing}>
-      <div className={css.prediction}>
-        <div className={css.predictionHeader}>
-          <span>{t('prediction')}</span>
-          {refreshing && (
-            <>
-              <span role="status" aria-label={t('loading')}>
-                <IconLoadingOutlineRegular size={14} className={css.loading} />
-              </span>
-              <Button
-                size="sm"
-                onClick={() => {
-                  pending.current?.abort()
-                  setBusy(false)
-                  setFeedback(null)
-                }}
-              >
-                {t('cancel')}
-              </Button>
-            </>
-          )}
-        </div>
-        <div className={css.predictionContent}>
-          {fresh && feedback.kind === 'result' && (
-            <Tooltip label={t('complete')} side="top" portal>
-              <Button
-                size="sm"
-                className={css.suggestion}
-                aria-label={t('complete')}
-                onClick={() => {
-                  acceptPrediction(feedback.input, feedback.result, () => current.current, inputActions)
-                  setFeedback(null)
-                }}
-              >
-                {feedback.result.suggestion}
-              </Button>
-            </Tooltip>
-          )}
-          {fresh && feedback.kind === 'error' && (
-            <p role="alert" className={css.notice}>
-              {t('failed')}
-              :
-              <ErrorText error={feedback.error} summary={interactionError(feedback.error, t)} />
-            </p>
-          )}
-        </div>
-      </div>
-    </section>
-  )
-}
 /** @param ctx - Public Client services. @param config - Shared deployment options. @returns Completion of scoped Remote and UI registration. */
 export async function apply(ctx: Context, config: { predictionDebounceMs?: number } = {}): Promise<void> {
   const dispose = await ctx.remote.$mount(interactionsRemote)
@@ -297,14 +170,15 @@ function registerUi(ctx: Context, config: { predictionDebounceMs?: number }): vo
   }, InteractionTab)))
   ctx.effect(() => ctx.slots.inject('extensions.interaction.conversation', () => ctx.slots.register({ name: 'extensions.interaction.conversation' }, InteractionConversation)))
   ctx.effect(() => ctx.slots.inject('extensions.interaction.quick-conversation', () => ctx.slots.register({ name: 'extensions.interaction.quick-conversation' }, InteractionConversation)))
-  ctx.effect(() => ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
-    name: 'conversation.input.dock',
+  ctx.effect(() => ctx.slots.inject('conversation.input.overlay', () => ctx.slots.register({
+    name: 'conversation.input.overlay',
     id: 'extension-interactions',
     locale: NS,
     inject: () => ({
       run,
       delay: config.predictionDebounceMs ?? 800,
       locale: () => resolveInteractionLocale(ctx.locale.getSnapshot().active),
+      reportError: (error: unknown) => { ctx.logger.warn('Input prediction failed', error) },
     }),
   }, PredictionControls)))
   ctx.effect(() => ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({

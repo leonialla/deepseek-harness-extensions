@@ -6,7 +6,7 @@ export type InteractionRequest =
   | { readonly sessionId: SessionId, readonly kind: 'side' | 'btw' }
   | { readonly sessionId: SessionId, readonly kind: 'close-btw' }
   | { readonly sessionId: SessionId, readonly kind: 'reset', readonly cause: 'manual' | 'close' }
-  | { readonly sessionId: SessionId, readonly kind: 'predict', readonly draft: string, readonly revision: number, readonly locale: InteractionLocale }
+  | { readonly sessionId: SessionId, readonly kind: 'predict', readonly draft: string, readonly revision: number, readonly locale: InteractionLocale, readonly afterTurnSeq?: number }
 export interface InteractionResult {
   readonly sessionId: SessionId
   readonly suggestion?: string
@@ -37,6 +37,7 @@ export interface PredictionRecord {
   readonly context: string
   readonly suggestion: string
   readonly requestId: import('@deepseek-ai/dsh-brand').Branded<'PredictionRequestId'>
+  readonly afterTurnSeq?: number
   readonly request?: {
     readonly provider: string
     readonly model: string
@@ -45,7 +46,15 @@ export interface PredictionRecord {
     readonly message: import('@deepseek-ai/dsh-llm').UserMessage
   }
   readonly outcome?: 'completed' | 'cancelled' | 'failed'
+  readonly failure?: { readonly code: string, readonly message: string }
   readonly usage?: import('@deepseek-ai/dsh-llm').TokenUsage
+}
+
+declare module '@deepseek-ai/dsh-session-projection/types' {
+  interface SessionProjectionMap {
+    /** Latest normally completed reply, cleared by new human input or another turn. */
+    extensionInputPredictionTurn: number | null
+  }
 }
 declare module '@deepseek-ai/dsh-session/types' {
   interface SessionEventMap { 'plugin:input/prediction': PredictionRecord }
@@ -56,6 +65,8 @@ declare module '@deepseek-ai/dsh-session/types' {
 export type InteractionRefusal = 'closing' | 'quick-only' | 'side-only' | 'draft-limit' | 'model-required' | 'persistence' | 'read-only'
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface RemoteErrorDetailsMap {
+    /** Preserve auxiliary provider diagnostics across the RPC boundary. */
+    'extension-interactions/prediction-failed': { readonly code: string }
     /** Known interaction failures translated at the client. */
     'extension-interactions/refused': { readonly reason: InteractionRefusal }
   }

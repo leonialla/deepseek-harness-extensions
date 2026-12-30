@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "按配置识别拒绝回复并进行有界重试，通过原版请求与会话扩展点执行。",
+  "description": "在模型拒绝回复时按设置重试。",
   "license": "MIT",
   "exports": {
     ".": {

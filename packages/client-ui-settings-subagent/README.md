@@ -1,6 +1,6 @@
 # client-ui-settings-subagent
 
-提供子代理的并发数量、嵌套层级和模型选择设置。
+提供子代理的并发数量、嵌套层级与模型设置。
 
 内部运行依赖：[client-ui-model-source](../client-ui-model-source/README.md)、[ui-compat](../ui-compat/README.md)。
 

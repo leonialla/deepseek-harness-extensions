@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "按配置追加具名系统提示片段，写入会话日志以支持回放。",
+  "description": "提供可配置的附加提示词。",
   "license": "MIT",
   "exports": {
     ".": {

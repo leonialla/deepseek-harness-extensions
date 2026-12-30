@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "适配原版 DeepSeek 搜索服务，将已计费交换接入扩展的请求准入流程。",
+  "description": "提供网页搜索与搜索请求的费用管理。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

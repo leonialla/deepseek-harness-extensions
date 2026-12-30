@@ -1,3 +1,12 @@
+/* Extension bundle pages keep the package identity and controls; capability summaries live on their component rows. */
+html :is([data-plugin-detail^='@dsh-extensions/'], [data-plugin-detail='@local/dsh-rtk-hooks']) > [data-has-preview] > div > p {
+  display: none;
+}
+
+html :is([data-plugin-detail^='@dsh-extensions/'], [data-plugin-detail='@local/dsh-rtk-hooks']) > [data-has-preview] > div > div:has(> h3) {
+  margin-bottom: 16px;
+}
+
 /* The public settings dialog marker owns this override; other dialogs keep their geometry. */
 html [data-shortcut-modal='settings'] {
   position: fixed !important;

@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供本地代理配置、会话范围路由和 HTTP 调度器实现。默认关闭。",
+  "description": "提供本地网络代理与流量采集。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

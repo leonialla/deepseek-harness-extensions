@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "回复重试策略",
-    "description": "管理现有的模型回复重试策略。"
+    "title": "@dsh-extensions/refusal-retry",
+    "description": "在模型拒绝回复时按设置重试。"
   }
 }

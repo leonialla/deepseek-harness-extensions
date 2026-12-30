@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "Costs"
+    "title": "@dsh-extensions/costs",
+    "description": "Manage spending report layouts and chart settings."
   }
 }

@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供限额设置、额度状态、暂停提示和状态控制器；由费用界面组合插件装载。",
+  "description": "提供使用限额设置、额度状态与超额暂停提示。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

@@ -1,6 +1,6 @@
 # client-ui-spend-limit
 
-提供限额设置、额度状态、暂停提示和状态控制器；由费用界面组合插件装载。
+提供使用限额设置、额度状态与超额暂停提示。
 
 内部运行依赖：[client-ui-finance-core](../client-ui-finance-core/README.md)、[spend-limit](../spend-limit/README.md)、[ui-compat](../ui-compat/README.md)。
 

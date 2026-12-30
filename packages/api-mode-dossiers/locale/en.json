@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Mode materials API",
-    "description": "Manage security and reverse-engineering cases, writing references and story settings."
+    "title": "@dsh-extensions/api-mode-dossiers",
+    "description": "Manage workspace materials for security, reverse engineering, and writing."
   }
 }

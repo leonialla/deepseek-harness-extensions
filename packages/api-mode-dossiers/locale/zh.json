@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "模式资料接口",
-    "description": "管理渗透测试、逆向分析 Case，以及写作文风和设定资料"
+    "title": "@dsh-extensions/api-mode-dossiers",
+    "description": "管理安全、逆向与写作模式的工作区资料。"
   }
 }

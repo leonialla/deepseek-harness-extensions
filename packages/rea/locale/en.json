@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Reverse-engineering tools",
-    "description": "Connect an installed REA service and select external tools for analysis tasks."
+    "title": "@dsh-extensions/rea",
+    "description": "Connect reverse-engineering services and manage analysis tools."
   }
 }

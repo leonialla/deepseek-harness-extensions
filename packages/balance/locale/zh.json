@@ -1,1 +1,6 @@
-{ "meta": { "title": "余额", "description": "读取余额并保存本机采样历史。" } }
+{
+  "meta": {
+    "title": "@dsh-extensions/balance",
+    "description": "读取账户余额并记录余额变化。"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Mode materials",
-    "description": "Edit case records and writing materials in the mode settings."
+    "title": "@dsh-extensions/client-ui-mode-materials",
+    "description": "Manage professional mode materials and view tool status."
   }
 }

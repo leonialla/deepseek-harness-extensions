@@ -11,8 +11,9 @@ import type { InteractionConfig, InteractionRequest, InteractionResult } from '.
 import { Buffer } from 'node:buffer'
 /** Independent owners for persistent side questions, quick questions and predictions. @module */
 import { randomUUID } from 'node:crypto'
+import { Service } from '@deepseek-ai/cordis'
 import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { HarnessError, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
 import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
@@ -20,6 +21,7 @@ import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
 import z from '@deepseek-ai/schemastery'
 import { installAsideContext } from './aside-context.ts'
 import { currentSide, nativeAsideKind, sideIdentity } from './aside-identity.ts'
+import { predictionTurn, predictionTurnProjection } from './prediction-turn.ts'
 import { completedPredictionEvents, predictionContext, predictionReasoningEffort, PredictionRequests, predictionSurface, requestPrediction } from './prediction.ts'
 import { interactionContribution } from './remote.ts'
 
@@ -48,6 +50,7 @@ export default class InteractionController extends TypertRemoteService {
     'sessionController',
     'sessions',
     'sessionQuery',
+    'sessionProjections',
     'remoteAccess',
     'llm',
     'typert',
@@ -96,6 +99,10 @@ export default class InteractionController extends TypertRemoteService {
     })
   }
 
+  protected async [Service.init](): Promise<void> {
+    await this.ctx.sessionProjections.register(predictionTurnProjection)
+  }
+
   /**
    * Authorize, serialize and execute one interaction for an exact Session.
    * @param request - Parent or child identity and operation.
@@ -112,8 +119,17 @@ export default class InteractionController extends TypertRemoteService {
     if (this.closed)
       throw new RemoteError('extension-interactions/refused', 'Interaction service is closing', { reason: 'closing' })
     signal.throwIfAborted()
-    if (request.kind === 'predict')
-      return this.predict(request, signal)
+    if (request.kind === 'predict') {
+      try {
+        return await this.predict(request, signal)
+      }
+      catch (error) {
+        if (error instanceof HarnessError) {
+          throw new RemoteError('extension-interactions/prediction-failed', error.message, { code: error.code })
+        }
+        throw error
+      }
+    }
     if (request.kind === 'close-btw') {
       using source = await this.ctx.sessionQuery.observeSession(request.sessionId)
       const parent = source.header.parentSession
@@ -277,6 +293,11 @@ export default class InteractionController extends TypertRemoteService {
       if ('error' in result)
         throw result.error
       const agent = result.agent
+      if (request.draft === '') {
+        const completed = agent.session.snapshotEvents().reduce<number | null>(predictionTurn, null)
+        if (agent.status !== 'idle' || completed === null || completed !== request.afterTurnSeq)
+          return { sessionId: agent.id, revision: request.revision, suggestion: '' }
+      }
       const route = agent.model.current()
       if (!route)
         throw new RemoteError('extension-interactions/refused', 'Select a model before requesting input predictions', { reason: 'model-required' })
@@ -292,6 +313,9 @@ export default class InteractionController extends TypertRemoteService {
         surface,
         draft: request.draft,
         revision: request.revision,
+        ...(request.afterTurnSeq === undefined
+          ? {}
+          : { afterTurnSeq: request.afterTurnSeq }),
         context,
         locale: request.locale,
         ...route,

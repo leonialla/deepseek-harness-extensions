@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.2.0",
   "private": true,
-  "description": "将实际终端调用接入 RTK 的命令转换和输出压缩；作为单独动态 bundle 安装。",
+  "description": "压缩终端命令输出，减少对话上下文占用。",
   "license": "MIT",
   "exports": {
     ".": {
@@ -15,7 +15,8 @@
       "development": "./src/core.ts",
       "types": "./lib/core.d.ts",
       "default": "./lib/core.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "LICENSE",

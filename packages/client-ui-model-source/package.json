@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供共享模型来源分类、官方渠道判断和来源徽章，不拥有模型选择或警告确认流程。",
+  "description": "提供模型来源分类与渠道标记。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {
@@ -15,7 +15,8 @@
       "development": "./src/client/index.ts",
       "types": "./lib/client/index.d.ts",
       "default": "./lib/client.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "LICENSE",

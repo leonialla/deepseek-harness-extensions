@@ -1,6 +1,6 @@
 # spend-recovery
 
-通过原版会话控制器恢复预算暂停的普通会话，保留模式与工作区，持久化成功后确认恢复。
+恢复因使用额度限制而暂停的对话。
 
 内部运行依赖：[spend-limit](../spend-limit/README.md)。
 

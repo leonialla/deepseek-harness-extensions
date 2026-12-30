@@ -14,6 +14,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       children: {
         'sidebar.right.pane.tab': SlotSpec<import('@deepseek-ai/dsh-client-ui-slots/client').SlotMap['sidebar.right.pane.tab']>
         'conversation.input.dock': { kind: 'list', scope: 'session' }
+        'conversation.input.overlay': { kind: 'list', scope: 'session' }
         'conversation.session.header.utilities': { kind: 'list', scope: 'session' }
         'shell.overlay': { kind: 'list', scope: 'root' }
       }
@@ -61,6 +62,7 @@ it('mounts sidebar, inline question and header contributions together and remove
           },
         },
         'conversation.input.dock': { kind: 'list', scope: 'session' },
+        'conversation.input.overlay': { kind: 'list', scope: 'session' },
         'conversation.session.header.utilities': { kind: 'list', scope: 'session' },
         'shell.overlay': { kind: 'list', scope: 'root' },
       },
@@ -71,12 +73,14 @@ it('mounts sidebar, inline question and header contributions together and remove
       expect(ctx.slots.entries('conversation.session.header.utilities')).toHaveLength(1)
       expect(ctx.slots.entries('extensions.interaction.conversation')).toHaveLength(1)
       expect(ctx.slots.entries('extensions.interaction.quick-conversation')).toHaveLength(1)
-      expect(ctx.slots.entries('conversation.input.dock')).toHaveLength(2)
+      expect(ctx.slots.entries('conversation.input.dock')).toHaveLength(1)
+      expect(ctx.slots.entries('conversation.input.overlay')).toHaveLength(1)
       expect(registerSource).toHaveBeenCalledOnce()
     })
     await client.dispose()
     expect(ctx.slots.entries('conversation.session.header.utilities')).toHaveLength(0)
     expect(ctx.slots.entries('conversation.input.dock')).toHaveLength(0)
+    expect(ctx.slots.entries('conversation.input.overlay')).toHaveLength(0)
   }
   finally {
     await ctx.fiber.dispose()

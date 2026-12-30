@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "为原版持久终端提供可选代理环境，代理关闭时保留原版执行路径。",
+  "description": "提供支持代理设置的持久 Shell 终端。",
   "license": "MIT",
   "exports": {
     ".": {

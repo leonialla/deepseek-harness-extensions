@@ -1,6 +1,6 @@
 # client-ui-settings-models
 
-提供模型提供方、容量、推理选项、来源标签、排序与辅助模型设置，沿用原版凭据服务。
+提供模型渠道、容量、推理强度与辅助模型设置。
 
 内部运行依赖：[client-ui-model-source](../client-ui-model-source/README.md)、[ui-compat](../ui-compat/README.md)。
 

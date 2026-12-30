@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "费用面板"
+    "title": "@dsh-extensions/costs",
+    "description": "管理费用报表布局与图表配置。"
   }
 }

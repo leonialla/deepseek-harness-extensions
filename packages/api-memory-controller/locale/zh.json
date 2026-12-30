@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "记忆管理接口",
-    "description": "管理本机记忆条目与自动提炼设置。"
+    "title": "@dsh-extensions/api-memory-controller",
+    "description": "管理记忆条目的搜索、编辑与自动提炼设置。"
   }
 }

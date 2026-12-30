@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供余额控制器、历史曲线、数值动画、采样设置和侧栏余额呈现；由费用界面组合插件注册。",
+  "description": "显示账户余额、变化曲线与采样设置。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

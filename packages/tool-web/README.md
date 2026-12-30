@@ -1,6 +1,6 @@
 # tool-web
 
-为 Web 获取工具接入代理调度器，保留原版工具与日志协议。
+提供网页读取与代理设置。
 
 内部运行依赖：[security-proxy](../security-proxy/README.md)。
 

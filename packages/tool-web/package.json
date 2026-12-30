@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "为 Web 获取工具接入代理调度器，保留原版工具与日志协议。",
+  "description": "提供网页读取与代理设置。",
   "license": "MIT",
   "exports": {
     ".": {

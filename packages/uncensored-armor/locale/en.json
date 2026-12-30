@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Armor prompts",
-    "description": "Assemble the fork’s shared base prompts for each conversation mode."
+    "title": "@dsh-extensions/uncensored-armor",
+    "description": "Provide base prompts for professional modes."
   }
 }

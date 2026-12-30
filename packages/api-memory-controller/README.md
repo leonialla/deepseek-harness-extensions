@@ -1,6 +1,6 @@
 # api-memory-controller
 
-提供记忆管理 RPC：目录、检索、读取和带版本校验的修改，管理操作要求应用所有者权限。
+管理记忆条目的搜索、编辑与自动提炼设置。
 
 内部运行依赖：[memory](../memory/README.md)。
 

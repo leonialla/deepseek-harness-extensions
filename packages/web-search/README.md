@@ -1,6 +1,6 @@
 # web-search
 
-适配原版 DeepSeek 搜索服务，将已计费交换接入扩展的请求准入流程。
+提供网页搜索与搜索请求的费用管理。
 
 内部运行依赖：[configuration](../configuration/README.md)。
 

@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "独立的墨水鲸鱼开屏动画，使用默认 DSH 字标，不修改原生图标。",
+  "description": "提供墨水鲸鱼开屏动画。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

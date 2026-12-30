@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Mode tool mandates",
-    "description": "Force a per-item check of a mode's tool and knowledge surfaces before the model answers."
+    "title": "@dsh-extensions/mode-tool-mandate",
+    "description": "Configure tool and reference checks for professional modes."
   }
 }

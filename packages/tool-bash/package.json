@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "为原版 Bash 工具接入会话代理环境，远程执行主机不继承本机代理。",
+  "description": "提供 Bash 命令执行与代理设置。",
   "license": "MIT",
   "exports": {
     ".": {

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Memory management",
-    "description": "Manage local memory entries and extraction settings."
+    "title": "@dsh-extensions/api-memory-controller",
+    "description": "Manage memory search, editing, and automatic extraction settings."
   }
 }

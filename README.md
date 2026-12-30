@@ -24,7 +24,7 @@ project, without an implication of endorsement by either upstream.
 
 | Area                | Included capabilities                                                                                                             |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| Conversations       | Side conversations, quick questions, debounced input suggestions, and optional workspace memory                                   |
+| Conversations       | Side conversations, quick questions, debounced inline completions, next-question suggestions after replies, and optional workspace memory                                   |
 | Modes               | Security, reverse engineering, and writing presets with their own materials and settings; mode colors in session rows and pickers |
 | Models and spending | Provider badges, model and reasoning controls, Agent team settings, balance history, spending reports, and optional limits        |
 | Tools               | Optional session proxy integration, RTK output compression, REA integration, and offline reference material                       |

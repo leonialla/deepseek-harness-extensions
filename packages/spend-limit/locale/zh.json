@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "额度限制",
-    "description": "管理请求额度、暂停中的对话与恢复。"
+    "title": "@dsh-extensions/spend-limit",
+    "description": "管理请求预算、滚动限额与超额暂停。"
   }
 }

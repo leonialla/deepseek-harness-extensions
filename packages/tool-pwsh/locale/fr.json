@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Outil de commande PowerShell",
+    "title": "@dsh-extensions/tool-pwsh",
     "description": "Laissez l'IA exécuter des commandes PowerShell."
   }
 }

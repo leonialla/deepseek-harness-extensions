@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "汇总插件设置入口，打开原版插件管理与配置页面。",
+  "description": "汇总插件设置与配置入口。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {
@@ -15,7 +15,8 @@
       "development": "./src/client/index.tsx",
       "types": "./lib/client/index.d.ts",
       "default": "./lib/client.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "LICENSE",

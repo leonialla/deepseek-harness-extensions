@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-pwsh"
+    "title": "@dsh-extensions/tool-pwsh",
+    "description": "Provide PowerShell command execution and proxy settings."
   }
 }

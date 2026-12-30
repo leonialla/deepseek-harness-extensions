@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供模型提供方、容量、推理选项、来源标签、排序与辅助模型设置，沿用原版凭据服务。",
+  "description": "提供模型渠道、容量、推理强度与辅助模型设置。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {
@@ -15,7 +15,8 @@
       "development": "./src/client/index.ts",
       "types": "./lib/client/index.d.ts",
       "default": "./lib/client.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "LICENSE",

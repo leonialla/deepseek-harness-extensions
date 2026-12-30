@@ -1,6 +1,6 @@
 # rea
 
-提供 REA 分析运行时连接、会话级分析进程与外部分析工具集成。
+连接逆向分析服务并管理分析工具。
 
 内部运行依赖：[rea-resources](../rea-resources/README.md)。
 

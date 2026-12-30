@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "模式工具强制检查",
-    "description": "要求模型在回答前逐项判断并使用当前模式的工具与知识。"
+    "title": "@dsh-extensions/mode-tool-mandate",
+    "description": "为专业模式配置工具与资料检查要求。"
   }
 }

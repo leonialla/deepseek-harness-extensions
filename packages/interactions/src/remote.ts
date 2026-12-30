@@ -32,6 +32,7 @@ const requestSchema = z.discriminatedUnion('kind', [
     draft: z.string(),
     revision: z.number().int().nonnegative(),
     locale: z.enum(interactionLocales),
+    afterTurnSeq: z.number().int().nonnegative().exactOptional(),
   }),
 ])
 const resultSchema = z.strictObject({

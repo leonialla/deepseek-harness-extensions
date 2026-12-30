@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供打包的工作流程资料与按模式选择的技能资源。",
+  "description": "提供安全测试、逆向分析与写作的任务手册。",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": {

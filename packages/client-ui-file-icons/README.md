@@ -1,5 +1,7 @@
 # client-ui-file-icons
 
+提供 Catppuccin 文件图标与文件树导航。
+
 为官方文件树提供 VS Code 风格的展开箭头、16px 图标、独立名称列、24px 行高和逐层 12px 缩进。使用 Catppuccin Icons 的完整文件名、复合扩展名和文件夹关联表；浅色使用 Latte，深色使用 Mocha，展开文件夹使用对应的打开图标。
 
 插件通过官方 0.4.0-rc.2 文件树的 data-files-entry、data-files-path 和 aria-expanded 标记提供样式，不替换文件控制器、目录监听、打开操作或右键菜单。移除插件后恢复官方布局与图标。

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Spending limits",
-    "description": "Manage request budgets, paused conversations and recovery."
+    "title": "@dsh-extensions/spend-limit",
+    "description": "Manage request budgets, rolling spending limits, and budget pauses."
   }
 }

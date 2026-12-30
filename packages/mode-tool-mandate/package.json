@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "按配置向专业模式追加工具与资料检查要求，并记录模型可见输入。",
+  "description": "为专业模式配置工具与资料检查要求。",
   "license": "MIT",
   "exports": {
     ".": {

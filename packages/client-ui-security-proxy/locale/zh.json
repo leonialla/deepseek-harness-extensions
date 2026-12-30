@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "流量查看",
-    "description": "查看流量记录，配置渗透测试模式的独立代理"
+    "title": "@dsh-extensions/client-ui-security-proxy",
+    "description": "提供代理配置、连接状态与流量查看界面。"
   }
 }

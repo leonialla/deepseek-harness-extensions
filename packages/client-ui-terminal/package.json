@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "通过公开侧栏插槽提供终端字体、字重、连字与 OpenType 字符变体配置。",
+  "description": "提供终端字体、字重、连字与 OpenType 字符变体设置。",
   "license": "MIT",
   "exports": {
     ".": {

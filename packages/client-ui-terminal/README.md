@@ -1,6 +1,6 @@
 # client-ui-terminal
 
-通过公开侧栏插槽提供终端字体、字重、连字与 OpenType 字符变体配置。
+提供终端字体、字重、连字与 OpenType 字符变体设置。
 
 内部运行依赖：[client-ui-theme](../client-ui-theme/README.md)。
 

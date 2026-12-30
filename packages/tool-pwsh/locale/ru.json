@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Инструмент команд PowerShell",
+    "title": "@dsh-extensions/tool-pwsh",
     "description": "Позволяет ИИ выполнять команды PowerShell."
   }
 }

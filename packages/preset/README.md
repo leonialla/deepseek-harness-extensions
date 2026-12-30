@@ -1,6 +1,6 @@
 # preset
 
-通过公开预设 API 组合扩展工具与记忆消费者，保留原版用户预设配置。
+配置专业模式使用的工具与记忆功能。
 
 内部运行依赖：[memory](../memory/README.md)、[terminal-bash](../terminal-bash/README.md)、[tool-bash](../tool-bash/README.md)、[tool-pwsh](../tool-pwsh/README.md)、[tool-web](../tool-web/README.md)。
 

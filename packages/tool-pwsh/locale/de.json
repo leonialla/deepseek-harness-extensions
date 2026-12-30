@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "PowerShell-Befehlstool",
+    "title": "@dsh-extensions/tool-pwsh",
     "description": "Lassen Sie die KI PowerShell-Befehle ausführen."
   }
 }

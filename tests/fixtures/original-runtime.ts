@@ -206,6 +206,7 @@ async function qualify(ctx: Context): Promise<object> {
     }
     const disposeStream = ctx.llm.registerAdapter(['extension-acceptance'], new PredictionAdapter())
     let prediction: string | undefined
+    let followup: string | undefined
     try {
       prediction = (await ctx.interactions.execute({
         kind: 'predict',
@@ -214,6 +215,21 @@ async function qualify(ctx: Context): Promise<object> {
         revision: 1,
         locale: 'en',
       }, signal)).suggestion
+      const completed = parent.session.snapshotEvents().findLast(event => event.type === 'turn/end' && event.data.reason.kind === 'completed')
+      if (completed === undefined)
+        throw new Error('Acceptance fixture has no completed reply')
+      const request = {
+        kind: 'predict' as const,
+        sessionId: parent.id,
+        draft: '',
+        revision: 2,
+        locale: 'en' as const,
+        afterTurnSeq: completed.seq,
+      }
+      followup = (await ctx.interactions.execute(request, signal)).suggestion
+      const stale = await ctx.interactions.execute({ ...request, afterTurnSeq: completed.seq + 1 }, signal)
+      if (stale.suggestion !== '')
+        throw new Error('Stale empty-draft prediction was dispatched')
     }
     finally {
       disposeStream()
@@ -241,6 +257,7 @@ async function qualify(ctx: Context): Promise<object> {
       changedMode,
       restored: true,
       prediction,
+      followup,
       predictionRecords: (await parent.session.readEvents()).filter(event => event.type === 'plugin:input/prediction').length,
       standardModules: ctx.agentPresets.inspectCompositions(parent.ctx).flatMap(row => row.modules.map(module => module.moduleName)),
       professionalMetadata: roster.filter(row => ['security', 'reverse', 'writing'].includes(row.id)),

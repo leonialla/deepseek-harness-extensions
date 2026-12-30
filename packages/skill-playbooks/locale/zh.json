@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "专项手册",
-    "description": "提供渗透测试、逆向分析和写作的操作参考与辅助脚本"
+    "title": "@dsh-extensions/skill-playbooks",
+    "description": "提供安全测试、逆向分析与写作的任务手册。"
   }
 }
