@@ -1,0 +1,13 @@
+.icon {
+  flex: none;
+}
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chevron {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}

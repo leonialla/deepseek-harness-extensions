@@ -1,0 +1,3 @@
+- insert:
+    - id: ui-settings-memory
+      name: '@dsh-extensions/client-ui-settings-memory'

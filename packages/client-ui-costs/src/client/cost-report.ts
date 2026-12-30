@@ -1,0 +1,321 @@
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { BalanceSnapshot } from '@dsh-extensions/balance/types'
+import type { SpendKind, SpendOrigin, SpendParts, SpendRequest, SpendSeries } from '@dsh-extensions/spend-limit/types'
+import type { CostWindow } from './cost-ledger.ts'
+import { displayLocale } from '@dsh-extensions/ui-compat/client'
+/** Report calculations use integer millionths of a yuan until formatting. */
+import Big from 'big.js'
+
+const quickQuestionPattern = /^session-btw-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u
+
+/**
+ * Identify the owning conversation billed for a side or quick question.
+ * @param entry - Session summary carrying optional origin, side metadata, and parent link.
+ * @returns The paying parent session id, or undefined when the entry pays for itself.
+ */
+export function payerOf(entry: {
+  id: SessionId
+  origin?: string | undefined
+  parentId?: SessionId | undefined
+  projectionValues?: { sessionListMetadata?: object | undefined } | undefined
+} | undefined): SessionId | undefined {
+  if (entry === undefined)
+    return undefined
+  const aside = entry.origin === 'side'
+    || (entry.projectionValues?.sessionListMetadata !== undefined && 'side' in entry.projectionValues.sessionListMetadata && entry.projectionValues.sessionListMetadata.side !== undefined)
+    || quickQuestionPattern.test(entry.id)
+  return aside ? entry.parentId : undefined
+}
+
+/** A request keeps the bill owner, the conversation that generated it and the surface it came from. */
+export type Charge = Required<Omit<SpendSeries, 'requests'>> & SpendRequest
+/** Display order of the surfaces sharing one bill. */
+export const origins = ['main', 'side', 'btw'] as const satisfies readonly SpendOrigin[]
+/** Display order of disjoint usage charges. */
+export const components = [
+  'input',
+  'cacheRead',
+  'cacheWrite',
+  'output',
+  'search',
+] as const satisfies readonly (keyof SpendParts)[]
+/** Display order of activities in the time breakdown. */
+export const activities = [
+  'answer',
+  'retry',
+  'title',
+  'summary',
+  'prediction',
+  'memory',
+  'search',
+] as const satisfies readonly SpendKind[]
+/** Background activities that support a conversation without answering the user. */
+export const auxiliary: readonly SpendKind[] = [
+  'title',
+  'summary',
+  'prediction',
+  'memory',
+]
+/** Label keys of the activities. `cost.title` names the report itself. */
+export const activityLabels = {
+  answer: 'cost.answer',
+  retry: 'cost.retry',
+  title: 'cost.titleGen',
+  summary: 'cost.summary',
+  prediction: 'cost.prediction',
+  memory: 'cost.memory',
+  search: 'cost.search',
+} as const satisfies Record<SpendKind, string>
+/** Milliseconds in one day of a rolling window. */
+export const day = 86_400_000
+
+/**
+ * Combine prices without charging unpriced requests.
+ * @param rows - Rows with or without prices.
+ * @returns Sum of the known costs.
+ */
+export function sum(rows: readonly SpendRequest[]): number {
+  return rows.reduce((value, row) => value + (row.cost ?? 0), 0)
+}
+
+/**
+ * Format a micro-CNY amount without losing sub-cent changes.
+ * @param value - Integer micro-CNY.
+ * @returns The shortest exact currency display with at least two decimals.
+ */
+export function money(value: number): string {
+  return yuan(value, 6)
+}
+
+function yuan(value: number, digits: number): string {
+  const fixed = (Math.abs(value) / 1_000_000).toFixed(digits)
+  const minimum = fixed.indexOf('.') + 3
+  let end = fixed.length
+  while (end > minimum && fixed.charCodeAt(end - 1) === 48)end--
+  return (value < 0
+    ? '-¥'
+    : '¥') + fixed.slice(0, end)
+}
+
+/**
+ * Format an amount for a summary or legend. The exact amount belongs in the element's title.
+ * @param value - Integer micro-CNY.
+ * @returns Two to four decimals by magnitude. Amounts that would round to zero keep every decimal.
+ */
+export function briefMoney(value: number): string {
+  const size = Math.abs(value)
+  return yuan(value, size >= 100_000_000
+    ? 2
+    : size >= 1_000_000
+      ? 3
+      : size >= 100
+        ? 4
+        : 6)
+}
+
+/**
+ * Format a token total for a summary.
+ * @param value - Exact token count.
+ * @returns The count, abbreviated from ten thousand.
+ */
+export function briefCount(value: number): string {
+  if (value < 10_000)
+    return value.toLocaleString(displayLocale())
+  return value < 1_000_000
+    ? `${(value / 1000).toFixed(1)}k`
+    : `${(value / 1_000_000).toFixed(2)}M`
+}
+
+/**
+ * Format a share or rate.
+ * @param value - Fraction of one.
+ * @returns Percentage with one decimal.
+ */
+export function percent(value: number): string {
+  return `${(value * 100).toFixed(1)}%`
+}
+
+/**
+ * Derive timing and cache metrics from reported counters.
+ * @param rows - All locally observed requests.
+ * @returns Input context size, cache hit fraction, tokens and measured time.
+ */
+export function metrics(rows: readonly SpendRequest[]): {
+  context: number | null
+  hit: number | null
+  tokens: number | null
+  ms: number | null
+} {
+  let context = 0
+  let hits = 0
+  let output = 0
+  let ms = 0
+  let timed = false
+  let measured = false
+  for (const row of rows) {
+    context += (row.input ?? 0) + (row.cacheRead ?? 0) + (row.cacheWrite ?? 0)
+    hits += row.cacheRead ?? 0
+    output += row.output ?? 0
+    measured ||= row.output !== null
+    ms += row.durationMs ?? 0
+    timed ||= row.durationMs !== null
+  }
+  return {
+    context: measured ? context : null,
+    hit: context
+      ? hits / context
+      : null,
+    tokens: measured
+      ? context + output
+      : null,
+    ms: timed ? ms : null,
+  }
+}
+
+/**
+ * Group charges by their local recording hour or date.
+ * @param rows - Time-ordered charges.
+ * @param daily - Use local calendar days even on short intervals.
+ * @returns Local buckets.
+ */
+export function buckets(rows: Charge[], daily: boolean): { time: number, items: Charge[] }[] {
+  return Array.from(Map.groupBy(rows, (row) => {
+    const date = new Date(row.time)
+    return daily
+      ? date.setHours(0, 0, 0, 0)
+      : row.time - (date.getMinutes() * 60_000 + date.getSeconds() * 1000 + date.getMilliseconds())
+  }), ([time, items]) => ({ time, items }))
+}
+
+/**
+ * Combine granted and purchased credit in the same currency.
+ * @param samples - Official balance observations.
+ * @param window - The same inclusive start and exclusive end used by the request list.
+ * @returns Timed CNY balances and their components in integer micro-CNY.
+ */
+export function balances(
+  samples: BalanceSnapshot['samples'],
+  window: CostWindow,
+): Array<{ time: number, value: number, unit: number, toppedUp: number, granted: number }> {
+  return samples.flatMap((sample) => {
+    if (sample.time < window.from || sample.time >= window.to)
+      return []
+    const wallet = sample.wallets.find(entry => entry.currency === 'CNY')
+    if (!wallet)
+      return []
+    const digits = Math.max(2, ...[wallet.toppedUp, wallet.granted].map(amount => amount.split('.')[1]?.length ?? 0))
+    const purchased = new Big(wallet.toppedUp).times(1_000_000)
+    const granted = new Big(wallet.granted).times(1_000_000)
+    return [
+      {
+        time: sample.time,
+        value: purchased.plus(granted).round().toNumber(),
+        unit: 10 ** (6 - Math.min(6, digits)),
+        toppedUp: purchased.round().toNumber(),
+        granted: granted.round().toNumber(),
+      },
+    ]
+  })
+}
+
+/**
+ * Compare reported debits over the interval that is actually covered by balance samples.
+ * @param rows - Account-wide requests, ordered by settlement time.
+ * @param samples - CNY observations, oldest first.
+ * @returns Gross observed decreases and priced requests on the same interval, or undefined without two samples.
+ */
+export function reconcile(rows: Charge[], samples: ReturnType<typeof balances>): {
+  start: number
+  end: number
+  debits: number
+  known: number
+  difference: number
+  unit: number
+} | undefined {
+  const first = samples[0]
+  const last = samples.at(-1)
+  if (!first || !last || first.time >= last.time)
+    return
+  let debits = 0
+  let previous = first.value
+  for (const sample of samples) {
+    debits += Math.max(0, previous - sample.value)
+    previous = sample.value
+  }
+  const known = sum(rows.filter(row => row.time > first.time && row.time <= last.time))
+  return {
+    start: first.time,
+    end: last.time,
+    debits,
+    known,
+    difference: debits - known,
+    unit: samples.reduce((value, sample) => Math.min(value, sample.unit), first.unit),
+  }
+}
+
+const fields = [
+  'sessionId',
+  'billingId',
+  'seq',
+  'turn',
+  'step',
+  'kind',
+  'provider',
+  'model',
+  'input',
+  'cacheRead',
+  'cacheWrite',
+  'output',
+  'searches',
+  'firstTokenMs',
+  'durationMs',
+] as const
+function cell(value: string | number | null): string {
+  if (typeof value !== 'string') {
+    return value === null
+      ? ''
+      : String(value)
+  }
+  let leading = ''
+  for (const char of value) {
+    if (/\s/u.test(char) || char.charCodeAt(0) <= 0x1F)
+      continue
+    leading = char
+    break
+  }
+  const safe = leading !== '' && '=+-@＝＋－＠'.includes(leading)
+    ? `'${value}`
+    : value
+  return `"${safe.replaceAll('"', '""')}"`
+}
+
+/**
+ * Escape quotation marks and guard spreadsheet formula prefixes.
+ * @param rows - Filtered requests in the selected sort order.
+ * @returns UTF-8 CSV with explicit units and empty missing fields. The origin follows the established columns.
+ */
+export function costCsv(rows: Charge[]): string {
+  const lines = [
+    [
+      'timeUTC',
+      ...fields,
+      'costCNY',
+      ...components.map(key => `${key}CNY`),
+      'origin',
+    ].join(','),
+  ]
+  for (const row of rows) {
+    lines.push([
+      new Date(row.time).toISOString(),
+      ...fields.map(key => row[key]),
+      row.cost === null
+        ? null
+        : row.cost / 1_000_000,
+      ...components.map(key => row.parts
+        ? row.parts[key] / 1_000_000
+        : null),
+      row.origin,
+    ].map(cell).join(','))
+  }
+  return `\uFEFF${lines.join('\r\n')}\r\n`
+}

@@ -1,0 +1,94 @@
+{
+  "name": "@dsh-extensions/bundle-all",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "组合本仓库业务与界面插件的配置；卸载后恢复原版 provider 条目，不删除扩展数据。RTK 单独启用。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "core.patch.yml",
+    "lib"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./core.patch.yml",
+        "./lib/patches/security.patch.yml",
+        "./lib/patches/reverse.patch.yml",
+        "./lib/patches/writing.patch.yml"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/generate-bundle.ts && tsdown --config-loader native",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.2.1 || 4.3.0",
+    "@deepseek-ai/dsh": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2"
+  },
+  "dependencies": {
+    "@dsh-extensions/api-memory-controller": "workspace:*",
+    "@dsh-extensions/api-mode-dossiers": "workspace:*",
+    "@dsh-extensions/balance": "workspace:*",
+    "@dsh-extensions/client-ui-agent-preset": "workspace:*",
+    "@dsh-extensions/client-ui-balance": "workspace:*",
+    "@dsh-extensions/client-ui-costs": "workspace:*",
+    "@dsh-extensions/client-ui-file-icons": "workspace:*",
+    "@dsh-extensions/client-ui-finance": "workspace:*",
+    "@dsh-extensions/client-ui-finance-core": "workspace:*",
+    "@dsh-extensions/client-ui-locale-zh": "workspace:*",
+    "@dsh-extensions/client-ui-mode-materials": "workspace:*",
+    "@dsh-extensions/client-ui-model-selection": "workspace:*",
+    "@dsh-extensions/client-ui-model-source": "workspace:*",
+    "@dsh-extensions/client-ui-security-proxy": "workspace:*",
+    "@dsh-extensions/client-ui-session-panel": "workspace:*",
+    "@dsh-extensions/client-ui-settings-memory": "workspace:*",
+    "@dsh-extensions/client-ui-settings-models": "workspace:*",
+    "@dsh-extensions/client-ui-settings-overview": "workspace:*",
+    "@dsh-extensions/client-ui-settings-subagent": "workspace:*",
+    "@dsh-extensions/client-ui-spend-limit": "workspace:*",
+    "@dsh-extensions/client-ui-theme": "workspace:*",
+    "@dsh-extensions/configuration": "workspace:*",
+    "@dsh-extensions/costs": "workspace:*",
+    "@dsh-extensions/interactions": "workspace:*",
+    "@dsh-extensions/memory": "workspace:*",
+    "@dsh-extensions/mode-tool-mandate": "workspace:*",
+    "@dsh-extensions/modes": "workspace:*",
+    "@dsh-extensions/preset": "workspace:*",
+    "@dsh-extensions/prompt-appends": "workspace:*",
+    "@dsh-extensions/rea": "workspace:*",
+    "@dsh-extensions/rea-resources": "workspace:*",
+    "@dsh-extensions/refusal-retry": "workspace:*",
+    "@dsh-extensions/security-proxy": "workspace:*",
+    "@dsh-extensions/security-proxy-local": "workspace:*",
+    "@dsh-extensions/skill-payloads-knowledge": "workspace:*",
+    "@dsh-extensions/skill-playbooks": "workspace:*",
+    "@dsh-extensions/skill-seep-knowledge": "workspace:*",
+    "@dsh-extensions/spend-limit": "workspace:*",
+    "@dsh-extensions/spend-recovery": "workspace:*",
+    "@dsh-extensions/terminal-bash": "workspace:*",
+    "@dsh-extensions/tool-bash": "workspace:*",
+    "@dsh-extensions/tool-pwsh": "workspace:*",
+    "@dsh-extensions/tool-web": "workspace:*",
+    "@dsh-extensions/ui-compat": "workspace:*",
+    "@dsh-extensions/uncensored-armor": "workspace:*",
+    "@dsh-extensions/web-search": "workspace:*"
+  },
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev"
+  }
+}

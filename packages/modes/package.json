@@ -1,0 +1,81 @@
+{
+  "name": "@dsh-extensions/modes",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "组合安全、逆向与写作三个专业模式的预设、资料插件和工具。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json",
+    "./presets/*.patch.yml": "./presets/*.patch.yml"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "display.patch.yml",
+    "lib",
+    "presets"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./display.patch.yml",
+        "./presets/security.patch.yml",
+        "./presets/reverse.patch.yml",
+        "./presets/writing.patch.yml"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsdown --config-loader native",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.2.1 || 4.3.0",
+    "@deepseek-ai/dsh-agent-instructions": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-agent-preset": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-command-compact": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-command-goal": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-compaction-basic": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-compaction-tool-result-pruner": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-persona": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-plan-mode": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-plugin-manager": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-plugin-market": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-skill-filesystem": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-time-context": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-ask-user": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-bash": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-fs": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-fs-search": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-goal": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-jobs": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-present": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-pwsh": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-schedule": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-skill": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-subagent": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-subagent-control": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-todo": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-web": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2"
+  },
+  "dependencies": {
+    "@dsh-extensions/client-ui-agent-preset": "workspace:*",
+    "@dsh-extensions/memory": "workspace:*",
+    "@dsh-extensions/preset": "workspace:*",
+    "@dsh-extensions/rea": "workspace:*",
+    "@dsh-extensions/skill-payloads-knowledge": "workspace:*",
+    "@dsh-extensions/skill-playbooks": "workspace:*",
+    "@dsh-extensions/skill-seep-knowledge": "workspace:*"
+  },
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev"
+  }
+}

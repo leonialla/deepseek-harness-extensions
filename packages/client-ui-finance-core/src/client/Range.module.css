@@ -1,0 +1,66 @@
+.rangeTrack {
+  position: relative;
+  height: 28px;
+  margin-inline: 8px;
+  isolation: isolate;
+}
+.rangeTrack::before,
+.rangeSelection {
+  position: absolute;
+  top: 10px;
+  height: 8px;
+  border-radius: var(--dsw-radius-sm);
+}
+.rangeTrack::before {
+  content: '';
+  inset-inline: 0;
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.rangeSelection {
+  background: color-mix(in srgb, var(--dsh-mode-accent) 38%, var(--dsw-alias-bg-layer-2));
+  cursor: grab;
+  touch-action: none;
+}
+.rangeSelection[data-dragging='true'] {
+  cursor: grabbing;
+}
+.rangeTrack input {
+  position: absolute;
+  top: 0;
+  left: -8px;
+  width: calc(100% + 16px);
+  height: 28px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.rangeTrack input::-webkit-slider-thumb {
+  appearance: none;
+  pointer-events: auto;
+  cursor: ew-resize;
+  width: 16px;
+  height: 26px;
+  border: 2px solid var(--dsw-alias-bg-layer-2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsh-mode-accent);
+}
+.rangeTrack input::-moz-range-thumb {
+  pointer-events: auto;
+  cursor: ew-resize;
+  width: 12px;
+  height: 22px;
+  border: 2px solid var(--dsw-alias-bg-layer-2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsh-mode-accent);
+}
+.rangeTrack input:focus-visible {
+  outline: none;
+  z-index: 1;
+}
+.rangeTrack input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--dsw-focus-ring-color);
+}
+.rangeTrack input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--dsw-focus-ring-color);
+}

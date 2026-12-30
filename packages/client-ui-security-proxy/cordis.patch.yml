@@ -1,0 +1,3 @@
+- insert:
+    - id: ui-security-proxy
+      name: '@dsh-extensions/client-ui-security-proxy'

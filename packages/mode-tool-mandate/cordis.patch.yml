@@ -1,0 +1,3 @@
+- insert:
+    - id: mode-tool-mandate
+      name: '@dsh-extensions/mode-tool-mandate'

@@ -1,0 +1,49 @@
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The stripe does not occupy the activity, pin, timestamp or action seats. */
+html [data-sidebar-list-area] [role='treeitem'][data-row-key^='session:'] {
+  position: relative;
+}
+html [data-sidebar-list-area] [role='treeitem'][data-row-key^='session:'] > span:first-child::before {
+  --dsh-session-stripe: var(--dsw-alias-label-tertiary);
+  content: '';
+  position: absolute;
+  inset-inline-start: 3px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  pointer-events: none;
+  background: var(--dsh-session-stripe);
+  opacity: 0.7;
+  transform: scaleY(0.5);
+  transition: background-color 360ms var(--ds-ease-in-out), transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 240ms var(--ds-ease-in-out), box-shadow 460ms var(--ds-ease-in-out);
+}
+html [data-sidebar-list-area] [role='treeitem'][data-row-key^='session:']:has([data-session-mode-color='standard']) > span:first-child::before {
+  --dsh-session-stripe: var(--dsw-brand-blue);
+}
+html [data-sidebar-list-area] [role='treeitem'][data-row-key^='session:']:has([data-session-mode-color='security']) > span:first-child::before {
+  --dsh-session-stripe: var(--dsw-brand-red);
+}
+html [data-sidebar-list-area] [role='treeitem'][data-row-key^='session:']:has([data-session-mode-color='reverse']) > span:first-child::before {
+  --dsh-session-stripe: var(--dsw-brand-green);
+}
+html [data-sidebar-list-area] [role='treeitem'][data-row-key^='session:']:has([data-session-mode-color='writing']) > span:first-child::before {
+  --dsh-session-stripe: var(--dsw-brand-yellow);
+}
+html [data-sidebar-list-area] [role='treeitem'][data-row-key^='session:']:has([data-session-mode-color]) > span:first-child::before {
+  opacity: 1;
+  transform: none;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-session-stripe) 45%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  html [data-sidebar-list-area] [role='treeitem'][data-row-key^='session:'] > span:first-child::before {
+    transition: none;
+  }
+}

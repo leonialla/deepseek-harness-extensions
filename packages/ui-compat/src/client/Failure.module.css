@@ -1,0 +1,23 @@
+.failure {
+  overflow-wrap: anywhere;
+}
+
+.toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.diagnostic:not([hidden]) {
+  display: block;
+  white-space: pre-wrap;
+}

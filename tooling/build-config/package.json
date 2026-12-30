@@ -1,0 +1,25 @@
+{
+  "name": "@dsh-extensions/build-config",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown --config-loader native"
+  },
+  "peerDependencies": {
+    "tsdown": "^0.23.13"
+  },
+  "devDependencies": {
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev"
+  }
+}

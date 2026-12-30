@@ -1,0 +1,3 @@
+- insert:
+    - id: security-proxy
+      name: '@dsh-extensions/security-proxy'

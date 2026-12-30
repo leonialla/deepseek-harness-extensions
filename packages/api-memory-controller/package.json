@@ -1,0 +1,71 @@
+{
+  "name": "@dsh-extensions/api-memory-controller",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "提供记忆管理 RPC：目录、检索、读取和带版本校验的修改，管理操作要求应用所有者权限。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "development": "./src/types.ts",
+      "types": "./lib/types.d.ts",
+      "default": "./lib/types.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./typert": {
+      "development": "./src/metadata/host.ts",
+      "types": "./lib/metadata/host.d.ts",
+      "default": "./lib/metadata/host.js"
+    },
+    "./remote": {
+      "development": "./src/metadata/remote-client.ts",
+      "types": "./lib/metadata/remote-client.d.ts",
+      "default": "./lib/metadata/remote-client.js"
+    },
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "assets",
+    "cordis.patch.yml",
+    "lib",
+    "locale",
+    "src"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "build": "tsdown --config-loader native",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.2.1 || 4.3.0",
+    "@deepseek-ai/dsh-api-remote-access": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-session": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-session-persistence": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-session-query": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-settings": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-workspace": "0.4.0-rc.2"
+  },
+  "dependencies": {
+    "@dsh-extensions/memory": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev"
+  }
+}

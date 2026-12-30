@@ -1,0 +1,86 @@
+{
+  "name": "@dsh-extensions/client-ui-costs",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "提供会话及账户费用报表、实时费用记录、图表、布局偏好、CSV 导出与会话费用读数。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "development": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "lib",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsdown --config-loader native",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.2.1 || 4.3.0",
+    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-resources": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-store": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-file-actions": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-workspace": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-session": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "react": "^19.0.0"
+  },
+  "dependencies": {
+    "@dsh-extensions/balance": "workspace:*",
+    "@dsh-extensions/client-ui-balance": "workspace:*",
+    "@dsh-extensions/client-ui-finance-core": "workspace:*",
+    "@dsh-extensions/client-ui-spend-limit": "workspace:*",
+    "@dsh-extensions/core": "workspace:*",
+    "@dsh-extensions/costs": "workspace:*",
+    "@dsh-extensions/spend-limit": "workspace:*",
+    "@dsh-extensions/ui-compat": "workspace:*",
+    "big.js": "catalog:"
+  },
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-resources",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-file-actions",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@dsh-extensions/client-ui-balance",
+        "@dsh-extensions/client-ui-finance-core",
+        "@dsh-extensions/client-ui-spend-limit",
+        "@dsh-extensions/ui-compat"
+      ],
+      "external": [
+        "@dsh-extensions/client-ui-balance/client",
+        "@dsh-extensions/client-ui-finance-core/client",
+        "@dsh-extensions/ui-compat/client"
+      ]
+    }
+  }
+}

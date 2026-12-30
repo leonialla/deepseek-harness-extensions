@@ -1,0 +1,10 @@
+- insert:
+    - id: rtk-hooks
+      name: '@local/dsh-rtk-hooks'
+      config:
+        minChars: 1200
+        minSavingChars: 160
+        minSavingRatio: 0.10
+        maxInputBytes: 1048576
+        filterTimeoutMs: 1500
+        rtkPath: /opt/homebrew/bin/rtk

@@ -1,0 +1,191 @@
+/* Conversation-mode accent.
+ *
+ * `ui-agent-preset` writes `body[data-dsh-mode]` for the main view's mode,
+ * including a pick staged on a new conversation; without the attribute every
+ * accent keeps its design-platform value. The accent replaces the platform
+ * blue wherever the client uses it: selection, focus, links of state, the
+ * model badge, primary buttons, and tinted backgrounds. The registered colors
+ * interpolate, so a mode or light/dark change fades every use at once.
+ * `body[data-dsh-mode-animating]` gives the mode plugin ownership of color timing. */
+
+@property --dsh-mode-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(65, 118, 230);
+}
+@property --dsh-mode-fill {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(65, 118, 230);
+}
+@property --dsh-mode-fill-hover {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(122, 170, 255);
+}
+@property --dsh-mode-marker {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2563eb;
+}
+@property --dsh-mode-marker-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+body {
+  --dsh-mode-accent: var(--dsw-static-deepseek-500);
+  --dsh-mode-fill: var(--dsw-static-deepseek-500);
+  --dsh-mode-fill-hover: var(--dsw-static-deepseek-400);
+  --dsh-mode-marker: var(--dsw-mode-standard-fill);
+  --dsh-mode-marker-ink: var(--dsw-mode-label-ink);
+  --dsh-mode-fade: 240ms;
+  transition:
+    --dsh-mode-accent var(--dsh-mode-fade) var(--ds-ease-in-out),
+    --dsh-mode-fill var(--dsh-mode-fade) var(--ds-ease-in-out),
+    --dsh-mode-fill-hover var(--dsh-mode-fade) var(--ds-ease-in-out),
+    --dsh-mode-marker var(--dsh-mode-fade) var(--ds-ease-in-out),
+    --dsh-mode-marker-ink var(--dsh-mode-fade) var(--ds-ease-in-out);
+}
+
+body[data-ds-dark-theme] {
+  --dsh-mode-accent: var(--dsw-static-deepseek-400);
+  --dsh-mode-fill: var(--dsw-static-deepseek-400);
+  --dsh-mode-fill-hover: var(--dsw-static-deepseek-500);
+}
+
+body[data-dsh-mode='standard'] {
+  --dsh-mode-accent: var(--dsw-mode-standard-accent);
+  --dsh-mode-fill: var(--dsw-mode-standard-accent);
+  --dsh-mode-fill-hover: var(--dsw-mode-standard-press);
+  --dsh-mode-marker: var(--dsw-mode-standard-fill);
+  --dsh-mode-marker-ink: var(--dsw-mode-label-ink);
+}
+
+body[data-dsh-mode='security'] {
+  --dsh-mode-accent: var(--dsw-mode-security-accent);
+  --dsh-mode-fill: var(--dsw-mode-security-accent);
+  --dsh-mode-fill-hover: var(--dsw-mode-security-press);
+  --dsh-mode-marker: var(--dsw-mode-security-fill);
+  --dsh-mode-marker-ink: var(--dsw-mode-label-ink);
+}
+
+body[data-dsh-mode='reverse'] {
+  --dsh-mode-accent: var(--dsw-mode-reverse-accent);
+  --dsh-mode-fill: var(--dsw-mode-reverse-accent);
+  --dsh-mode-fill-hover: var(--dsw-mode-reverse-press);
+  --dsh-mode-marker: var(--dsw-mode-reverse-fill);
+  --dsh-mode-marker-ink: var(--dsw-mode-label-ink);
+}
+
+body[data-dsh-mode='writing'] {
+  --dsh-mode-accent: var(--dsw-mode-writing-accent);
+  --dsh-mode-fill: var(--dsw-mode-writing-accent);
+  --dsh-mode-fill-hover: var(--dsw-mode-writing-press);
+  --dsh-mode-marker: var(--dsw-mode-writing-fill);
+  --dsh-mode-marker-ink: var(--dsw-mode-label-ink);
+}
+
+body[data-dsh-mode='chat'] {
+  --dsh-mode-accent: var(--dsw-mode-chat-accent);
+  --dsh-mode-fill: var(--dsw-mode-chat-fill);
+  --dsh-mode-fill-hover: var(--dsw-mode-chat-press);
+  --dsh-mode-marker: var(--dsw-mode-chat-fill);
+  --dsh-mode-marker-ink: var(--dsw-mode-label-ink);
+}
+body[data-ds-dark-theme][data-dsh-mode='chat'] {
+  --dsh-mode-accent: var(--dsw-mode-chat-accent-dark);
+  --dsh-mode-fill-hover: var(--dsw-mode-chat-press-dark);
+}
+
+body[data-dsh-mode='ptc'] {
+  --dsh-mode-accent: var(--dsw-mode-ptc-accent);
+  --dsh-mode-fill: var(--dsw-mode-ptc-fill);
+  --dsh-mode-fill-hover: var(--dsw-mode-ptc-press);
+  --dsh-mode-marker: var(--dsw-mode-ptc-fill);
+  --dsh-mode-marker-ink: var(--dsw-mode-label-ink);
+}
+body[data-ds-dark-theme][data-dsh-mode='ptc'] {
+  --dsh-mode-accent: var(--dsw-mode-ptc-accent-dark);
+  --dsh-mode-fill-hover: var(--dsw-mode-ptc-press-dark);
+}
+
+body[data-dsh-mode='minimal'] {
+  --dsh-mode-accent: var(--dsw-mode-minimal-accent);
+  --dsh-mode-fill: var(--dsw-mode-minimal-fill);
+  --dsh-mode-fill-hover: var(--dsw-mode-minimal-press);
+  --dsh-mode-marker: var(--dsw-mode-minimal-fill);
+  --dsh-mode-marker-ink: var(--dsw-mode-label-ink);
+}
+body[data-ds-dark-theme][data-dsh-mode='minimal'] {
+  --dsh-mode-accent: var(--dsw-mode-minimal-accent-dark);
+  --dsh-mode-fill-hover: var(--dsw-mode-minimal-press-dark);
+}
+
+body[data-dsh-mode='cordis'] {
+  --dsh-mode-accent: var(--dsw-mode-cordis-accent);
+  --dsh-mode-fill: var(--dsw-mode-cordis-fill);
+  --dsh-mode-fill-hover: var(--dsw-mode-cordis-press);
+  --dsh-mode-marker: var(--dsw-mode-cordis-fill);
+  --dsh-mode-marker-ink: var(--dsw-mode-label-ink);
+}
+body[data-ds-dark-theme][data-dsh-mode='cordis'] {
+  --dsh-mode-accent: var(--dsw-mode-cordis-accent-dark);
+  --dsh-mode-fill-hover: var(--dsw-mode-cordis-press-dark);
+}
+
+body[data-ds-dark-theme][data-dsh-mode='standard'] {
+  --dsh-mode-accent: var(--dsw-mode-standard-accent-dark);
+  --dsh-mode-fill-hover: var(--dsw-mode-standard-press-dark);
+}
+body[data-ds-dark-theme][data-dsh-mode='security'] {
+  --dsh-mode-accent: var(--dsw-mode-security-accent-dark);
+  --dsh-mode-fill-hover: var(--dsw-mode-security-press-dark);
+}
+body[data-ds-dark-theme][data-dsh-mode='reverse'] {
+  --dsh-mode-accent: var(--dsw-mode-reverse-accent-dark);
+  --dsh-mode-fill-hover: var(--dsw-mode-reverse-press-dark);
+}
+body[data-ds-dark-theme][data-dsh-mode='writing'] {
+  --dsh-mode-accent: var(--dsw-mode-writing-accent-dark);
+  --dsh-mode-fill-hover: var(--dsw-mode-writing-press-dark);
+}
+
+html body[data-dsh-mode] {
+  --dsw-alias-label-deep-diving: var(--dsh-mode-accent);
+  --dsw-alias-label-deep-diving-shimmer: color-mix(in srgb, var(--dsh-mode-accent) 55%, var(--dsw-alias-label-primary));
+  --dsw-alias-link: var(--dsh-mode-accent);
+  --dsw-specific-bubble: color-mix(in srgb, var(--dsh-mode-accent) 8%, var(--dsw-alias-bg-base));
+  --dsw-specific-bubble-highlight: color-mix(in srgb, var(--dsh-mode-accent) 18%, var(--dsw-alias-bg-base));
+  --dsw-alias-bg-document-selection: color-mix(in srgb, var(--dsh-mode-accent) 35%, transparent);
+  --dsw-alias-state-business-primary: var(--dsh-mode-accent);
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--dsh-mode-accent);
+  --dsw-alias-button-info-fill: var(--dsh-mode-fill);
+  --dsw-alias-button-info-hover: var(--dsh-mode-fill-hover);
+  --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsh-mode-accent) 12%, var(--dsw-alias-bg-base));
+  --dsw-specific-sidebar-nav-item-active-accent: color-mix(
+    in srgb,
+    var(--dsh-mode-accent) 12%,
+    var(--dsw-alias-bg-base)
+  );
+}
+
+html body[data-ds-dark-theme][data-dsh-mode] {
+  --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsh-mode-accent) 20%, var(--dsw-alias-bg-base));
+  --dsw-specific-sidebar-nav-item-active-accent: color-mix(
+    in srgb,
+    var(--dsh-mode-accent) 16%,
+    var(--dsw-alias-bg-base)
+  );
+}
+
+body[data-dsh-mode-animating] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}

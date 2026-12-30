@@ -1,0 +1,15 @@
+name: Feature request / 功能建议
+description: Suggest a change that fits an opinionated plugin collection.
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case / 使用场景
+      description: Explain the task, current limitation, and desired behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / 替代方案
+      description: Mention existing plugins or configuration you have considered.

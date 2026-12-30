@@ -1,0 +1,331 @@
+.dialog[role='dialog'] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(1440px, calc(100vw - 32px));
+  height: min(880px, calc(100dvh - 32px));
+  max-width: 100%;
+  max-height: calc(100dvh - 32px);
+  padding-bottom: 8px;
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.content > div:last-child {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  margin-top: 6px;
+}
+.report {
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --cost-0: var(--dsw-alias-state-business-primary);
+  --cost-1: var(--dsw-alias-state-success-primary);
+  --cost-2: var(--dsw-alias-state-warn-primary);
+  --cost-3: var(--dsw-alias-state-error-primary);
+  --cost-4: color-mix(in oklch, var(--cost-0), var(--cost-1));
+  --cost-5: var(--dsw-alias-label-secondary);
+  --cost-6: color-mix(in srgb, var(--cost-0), var(--cost-3));
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  container: cost-report / inline-size;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.report[data-conversation-composer-overlay] {
+  height: auto;
+  overflow: visible;
+  overscroll-behavior: auto;
+  flex: 0 0 auto;
+  isolation: isolate;
+  scroll-padding-bottom: calc(var(--dsh-composer-height, 152px) + 16px);
+}
+.body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 0 20px 24px;
+}
+.report[data-conversation-composer-overlay] .body {
+  padding-bottom: calc(var(--dsh-composer-height, 152px) + 24px);
+}
+.report strong,
+.report h3 {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+.report h3 {
+  margin: 0;
+  font-size: 13px;
+}
+.report p {
+  margin: 0;
+}
+.report small,
+.axis,
+.legend {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+.report [data-cost-section] {
+  scroll-margin-top: 56px;
+}
+
+.head,
+.axis,
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.head,
+.axis {
+  justify-content: space-between;
+}
+
+.segment {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.segmentButton {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.segmentButton[aria-pressed='true'] {
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: var(--dsw-elevation-soft);
+  color: var(--dsw-alias-label-primary);
+}
+
+.plot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.legend i,
+.point {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  corner-shape: round;
+}
+.axis {
+  flex-wrap: nowrap;
+}
+.graph {
+  position: relative;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.graph svg {
+  display: block;
+  height: 132px;
+  width: 100%;
+}
+.point {
+  position: absolute;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--dsw-alias-bg-layer-2);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.legend {
+  gap: 2px 12px;
+}
+.legend > span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+.legend[data-columns] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+}
+.legend[data-columns] > strong {
+  grid-column: 1 / -1;
+}
+.legend > span > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.report :focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .segmentButton:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+@media (pointer: coarse) {
+  .segmentButton {
+    min-height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .segmentButton {
+    transition: none;
+  }
+}
+@container (max-width: 720px) {
+  .body {
+    padding-inline: 14px;
+  }
+  .report [data-cost-section] {
+    scroll-margin-top: 8px;
+  }
+}
+@container (max-width: 560px) {
+  .body {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+}
+
+/* Two columns: the time bar and widget grid on the left, the billing stream on the right. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.92fr);
+  align-items: start;
+  gap: 18px;
+}
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.timeBar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-bg-layer-2);
+}
+.timeBarFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.timeBarWindow {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+.timeBarReset {
+  height: 22px;
+  padding: 0 8px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .timeBarReset:hover {
+    border-color: var(--dsw-alias-border-l3);
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+@media (pointer: coarse) {
+  .timeBarReset {
+    min-height: 30px;
+    padding-inline: 10px;
+  }
+}
+@container cost-report (width > 960px) {
+  .body {
+    min-height: 100%;
+  }
+  .columns {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: auto;
+    align-items: stretch;
+  }
+  .left,
+  .right {
+    min-height: 0;
+    overflow-y: visible;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 2px;
+  }
+  .right {
+    padding-inline-start: 16px;
+    border-inline-start: 0.5px solid var(--dsw-alias-border-l2);
+  }
+  .left > * {
+    flex: none;
+  }
+}
+@container cost-report (max-width: 960px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

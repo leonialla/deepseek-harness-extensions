@@ -1,0 +1,102 @@
+/* The public settings dialog marker owns this override; other dialogs keep their geometry. */
+html [data-shortcut-modal='settings'] {
+  position: fixed !important;
+  inset: var(--dsh-frame-chrome-top, 0px) 0 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: calc(100dvh - var(--dsh-frame-chrome-top, 0px)) !important;
+  box-sizing: border-box;
+  padding-top: max(0px, calc(var(--dsh-frame-top-clearance, 0px) - var(--dsh-frame-chrome-top, 0px)));
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: 14px;
+  line-height: 22px;
+  background: var(--dsh-surface-main);
+  --dsw-alias-settings-card-fill: transparent;
+  --dsw-alias-settings-card-stroke: transparent;
+}
+
+/* Keep the shell's accessible dialog title while the back action occupies its visible seat. */
+html [data-shortcut-modal='settings'] > div:first-child {
+  font-size: 0;
+}
+
+/* The original shell keeps navigation, focus trapping and section lifecycle ownership. */
+@media (min-width: 768px) {
+  html [data-shortcut-modal='settings'] {
+    --dsh-settings-rail-width: 224px;
+    grid-template-columns: var(--dsh-settings-rail-width) minmax(0, 1fr) !important;
+    /* Two solid columns also paint the native titlebar clearance above their grid seats. */
+    background: linear-gradient(
+      to right,
+      var(--dsh-surface-sidebar) 0,
+      var(--dsh-surface-sidebar) var(--dsh-settings-rail-width),
+      var(--dsh-surface-main) var(--dsh-settings-rail-width),
+      var(--dsh-surface-main) 100%
+    );
+  }
+  html [data-shortcut-modal='settings'] > nav {
+    border-right: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l2) 65%, transparent);
+    background: var(--dsh-surface-sidebar);
+  }
+  html [data-shortcut-modal='settings'] > div:first-child {
+    border-right: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l2) 65%, transparent);
+    background: var(--dsh-surface-sidebar);
+  }
+  html [data-shortcut-modal='settings'] > div:last-child {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1136px;
+    margin-inline: auto;
+    padding: 20px 36px 36px;
+  }
+  html [data-shortcut-modal='settings'] > div:last-child > * {
+    max-width: 1040px;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1000px) {
+  html [data-shortcut-modal='settings'] {
+    --dsh-settings-rail-width: 196px;
+  }
+  html [data-shortcut-modal='settings'] > div:last-child {
+    padding: 16px 24px 32px;
+  }
+}
+
+/* Desktop split windows also use the horizontal navigation used by the web shell. */
+@media (max-width: 767px) {
+  html [data-shortcut-modal='settings'] {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+    grid-template-areas: 'title header' 'nav nav' 'options options' !important;
+  }
+  html [data-shortcut-modal='settings'] > nav {
+    grid-area: nav;
+    padding: 0;
+  }
+  html [data-shortcut-modal='settings'] > div:first-child {
+    grid-area: title;
+  }
+  html [data-shortcut-modal='settings'] > div:nth-last-child(2) {
+    grid-area: header;
+  }
+  html [data-shortcut-modal='settings'] > nav > div {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 10px 16px;
+  }
+  html [data-shortcut-modal='settings'] > nav button {
+    flex: none;
+  }
+  html [data-shortcut-modal='settings'] > div:last-child {
+    grid-area: options;
+    padding: 16px 20px 32px;
+  }
+}
+
+/* Settings uses the leading back action; keep a single visible exit. */
+html [data-shortcut-modal='settings'] > div:nth-last-child(2) > button:last-child {
+  display: none;
+}

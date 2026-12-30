@@ -1,0 +1,33 @@
+{
+  "name": "@dsh-extensions/core",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "提供无注册副作用、可在 Host 和 Client 使用的共享辅助函数：Remote 命名空间依赖装载、严格索引读取和有序子序列搜索排序。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "files": [
+    "LICENSE",
+    "LICENSE.upstream-MIT",
+    "NOTICE",
+    "README.md",
+    "lib",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsdown --config-loader native"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.2.1 || 4.3.0"
+  },
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev"
+  }
+}

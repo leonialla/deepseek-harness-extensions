@@ -1,0 +1,3 @@
+- insert:
+    - id: costs
+      name: '@dsh-extensions/costs'

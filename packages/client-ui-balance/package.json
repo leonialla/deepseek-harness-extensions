@@ -1,0 +1,72 @@
+{
+  "name": "@dsh-extensions/client-ui-balance",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "提供余额控制器、历史曲线、数值动画、采样设置和侧栏余额呈现；由费用界面组合插件注册。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "development": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "lib",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsdown --config-loader native",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.2.1 || 4.3.0",
+    "@deepseek-ai/dsh-client-store": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings-account": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-sidebar": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-deepseek-account": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "react": "^19.0.0"
+  },
+  "dependencies": {
+    "@dsh-extensions/balance": "workspace:*",
+    "@dsh-extensions/client-ui-finance-core": "workspace:*",
+    "@dsh-extensions/core": "workspace:*",
+    "@dsh-extensions/ui-compat": "workspace:*",
+    "big.js": "catalog:"
+  },
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-account",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@dsh-extensions/client-ui-finance-core",
+        "@dsh-extensions/ui-compat"
+      ],
+      "external": [
+        "@dsh-extensions/client-ui-finance-core/client",
+        "@dsh-extensions/ui-compat/client"
+      ]
+    }
+  }
+}

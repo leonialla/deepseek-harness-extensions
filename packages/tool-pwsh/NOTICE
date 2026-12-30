@@ -1,0 +1,3 @@
+Derived from DeepSeek Harness shell/tool-pwsh at a27af8b2726eccfcbdbffc1c79b5100248bb81bc.
+Copyright DeepSeek and contributors. MIT license retained.
+Independent proxy integration follows DSHU 2bd815d6a (Water-Run and contributors).

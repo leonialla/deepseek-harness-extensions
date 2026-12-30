@@ -1,0 +1,3 @@
+- insert:
+    - id: spend-recovery
+      name: '@dsh-extensions/spend-recovery'

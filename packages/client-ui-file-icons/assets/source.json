@@ -1,0 +1,10 @@
+{
+  "name": "catppuccin-vsc-icons",
+  "version": "1.26.0",
+  "source": "https://github.com/catppuccin/vscode-icons",
+  "license": "MIT",
+  "themeSha256": {
+    "latte": "d7e5a0897181e57a8c5e742f860ebb954f4ee8befdb6a9d47e3116433fc9d064",
+    "mocha": "d7e5a0897181e57a8c5e742f860ebb954f4ee8befdb6a9d47e3116433fc9d064"
+  }
+}

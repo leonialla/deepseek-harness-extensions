@@ -1,0 +1,181 @@
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { SpendingInjected } from '@dsh-extensions/client-ui-spend-limit/client'
+import type { SessionSpendUsage, SpendWindow } from '@dsh-extensions/spend-limit/types'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { BalanceHistory } from '@dsh-extensions/client-ui-balance/client'
+import { ExpenseIcon, LimitIcon } from '@dsh-extensions/client-ui-finance-core/client'
+import { StatPopover } from '@dsh-extensions/ui-compat/client'
+/** Session cost and active-window readings in the conversation footer. */
+import { useEffect, useRef, useState } from 'react'
+import { payerOf } from './cost-report.ts'
+import css from './SessionSpending.module.css'
+
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+  interface ResourceProtocolMap { 'session-cost': SessionSpendUsage }
+}
+
+function amount(value: number): string {
+  return `￥${value.toFixed(value > 0 && value < 0.01
+    ? 6
+    : 2)}`
+}
+const occupancy = (window: SpendWindow): number => (window.spent + window.reserved) / window.limit * 100
+
+/**
+ * @param props - Current Session, cost resource and global limit snapshot.
+ * @returns Two expandable footer readings. An embedded occurrence shows them
+ * only when its owner asks for the full footer, as the side panel does.
+ */
+export function SessionSpending(props: PropsRuntime<'conversation.composer.dock'> & InjectFace<SpendingInjected> & PropsLocale<'settings.finance'> & { occurrence?: 'main' | 'embedded', footer?: boolean }): import('react').ReactNode {
+  // A side conversation shares its parent's bill, which that conversation's own
+  // footer already reports; the composer of a side conversation shows no reading.
+  return props.occurrence === 'embedded'
+    ? null
+    : <MainSessionSpending {...props} />
+}
+
+function MainSessionSpending({ sessionId, useSession, useSessions, useProjection, useResource, useSpending, t }:
+PropsRuntime<'conversation.composer.dock'> & InjectFace<SpendingInjected> & PropsLocale<'settings.finance'>): import('react').ReactNode {
+  const blank = useSession(value => value.blank)
+  const recorded = useProjection('sessionSpendRevision')
+  const running = useSession(value => value.running)
+  const [revision, refresh] = useState(0)
+  // A side or quick question is billed to the conversation it was opened from:
+  // the footer reports the parent's total instead of opening a second bill.
+  const parentId = useSessions(list => payerOf(list.byId[sessionId]))
+  const billingId = parentId ?? sessionId
+  // Earlier Hosts publish only the token meter and turn state.
+  const costRevision = recorded ?? String(running)
+  const sideRevision = useSessions(list => list.ids.flatMap((id) => {
+    const side = list.byId[id]
+    if (payerOf(side) !== billingId)
+      return []
+    return [`${id}:${side?.projectionValues?.sessionSpendRevision ?? side?.updatedAt}`]
+  }).sort().join(','))
+  const result = useResource<'session-cost'>(blank && parentId === undefined
+    ? ''
+    : `dsh-resource://session-cost/${encodeURIComponent(billingId)}?v=${costRevision}-${revision}&side=${encodeURIComponent(sideRevision)}`)
+  const limitState = useSpending(value => value)
+  // The address carries the revision, so every billing change opens a new
+  // resource whose first frame has not arrived yet. Keep the last published
+  // amount for this Session instead of dropping back to a placeholder, which
+  // made the footer flash on each refresh.
+  const retained = useRef<{ sessionId: typeof billingId, cost: SessionSpendUsage } | undefined>(undefined)
+  useEffect(() => {
+    if (result.value !== undefined)
+      retained.current = { sessionId: billingId, cost: result.value }
+  }, [billingId, result.value])
+  const limits = limitState.data
+  if (blank && parentId === undefined)
+    return null
+  const cost = result.value ?? (retained.current?.sessionId === billingId
+    ? retained.current.cost
+    : undefined)
+  const partial = cost !== undefined && cost.unpricedRequests > 0
+  const label = cost === undefined
+    ? '—'
+    : (partial ? '≥ ' : '') + amount(cost.total)
+  const activeWindows = limits?.windows.filter(window => window.enabled) ?? []
+  const enabled = activeWindows.length > 0
+  const paused = enabled && (limits?.paused === true || limits?.pausedSessions.some(value => value.state === 'blocked') === true)
+  const nearest = activeWindows.reduce<SpendWindow | undefined>((best, window) =>
+    best === undefined || occupancy(window) > occupancy(best)
+      ? window
+      : best, undefined)
+  const percent = nearest === undefined
+    ? 0
+    : occupancy(nearest)
+  const shownPercent = percent < 100
+    ? Math.min(99, Math.round(percent))
+    : Math.round(percent)
+  const nearestLabel = nearest === undefined
+    ? '—'
+    : `${nearest.period} ${shownPercent}%`
+  return (
+    <div className={css.pills} data-composer-budget>
+      <StatPopover
+        title={t('spending.sessionCost')}
+        label={label}
+        icon={<ExpenseIcon />}
+        onOpen={() => {
+          refresh(value => value + 1)
+        }}
+      >
+        {cost === undefined
+          ? (
+              <p className={css.hint}>
+                {t(result.status === 'failed'
+                  ? 'spending.sessionFailed'
+                  : 'spending.loading')}
+              </p>
+            )
+          : (
+              <>
+                <div className={css.total}>{label}</div>
+                <BalanceHistory
+                  samples={cost.points.map(point => ({ time: point.time, value: point.total }))}
+                  symbol="¥"
+                  label={t('spending.sessionCurve')}
+                  help={t('balance.historyHelp')}
+                  formatValue={amount}
+                />
+                <p className={css.hint}>{t('spending.sessionRequests', { count: cost.requests })}</p>
+                {partial && <p className={css.hint}>{t('spending.sessionPartial', { count: cost.unpricedRequests })}</p>}
+              </>
+            )}
+        {result.status === 'failed' && (
+          <Button
+            size="sm"
+            onClick={() => {
+              refresh(value => value + 1)
+            }}
+          >
+            {t('spending.retry')}
+          </Button>
+        )}
+        <p className={css.hint}>{t('spending.sessionHint')}</p>
+      </StatPopover>
+      {/* A side conversation reports the bill it shares with its parent, not the
+        quota state: the limit belongs to the conversation the user opened. */}
+      <StatPopover
+        title={t('spending.title')}
+        label={limitState.failed || limits === undefined
+          ? '—'
+          : enabled
+            ? nearestLabel
+            : t('spending.offShort')}
+        icon={<LimitIcon className={paused ? css.paused : undefined} />}
+      >
+        <p className={css.hint}>
+          {t(limitState.failed || limits === undefined
+            ? 'spending.failed'
+            : paused
+              ? 'spending.paused'
+              : enabled ? 'spending.active' : 'spending.off')}
+        </p>
+        {activeWindows.map((window) => {
+          const percent = occupancy(window)
+          return (
+            <div className={css.window} key={window.period}>
+              <div className={css.row}>
+                <span>{t(`spending.${window.period}`)}</span>
+                <span>
+                  {percent.toFixed(1)}
+                  % ·
+                  {amount(window.spent + window.reserved)}
+                  {' '}
+                  /
+                  {amount(window.limit)}
+                </span>
+              </div>
+              <div className={css.track} role="progressbar" aria-label={t(`spending.${window.period}`)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, percent)}>
+                <span style={{ width: `${Math.min(100, percent)}%` }} data-full={percent >= 100} />
+              </div>
+            </div>
+          )
+        })}
+        <p className={css.hint}>{t('spending.footerHint')}</p>
+      </StatPopover>
+    </div>
+  )
+}

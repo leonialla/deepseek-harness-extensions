@@ -1,0 +1,176 @@
+- insert:
+    - id: extension-ui-locale-zh
+      name: '@dsh-extensions/client-ui-locale-zh'
+    - id: prompt-appends
+      name: '@dsh-extensions/prompt-appends'
+      config:
+        language: zh
+        presets: [safety/destructive-operations]
+    - id: uncensored-armor
+      name: '@dsh-extensions/uncensored-armor'
+    - id: refusal-retry
+      name: '@dsh-extensions/refusal-retry'
+      config:
+        arms: [1, 2, 3, 4]
+        maxPerTurn: 4
+        maxPerSession: 8
+        rescueFinalArmEffort: off
+    - id: mode-tool-mandate
+      name: '@dsh-extensions/mode-tool-mandate'
+    - id: skill-playbooks
+      name: '@dsh-extensions/skill-playbooks'
+    - id: skill-payloads-knowledge
+      name: '@dsh-extensions/skill-payloads-knowledge'
+    - id: skill-seep-knowledge
+      name: '@dsh-extensions/skill-seep-knowledge'
+    - id: memory
+      name: '@dsh-extensions/memory'
+      config:
+        enabled: false
+    - id: api-memory-controller
+      name: '@dsh-extensions/api-memory-controller'
+    - id: balance
+      name: '@dsh-extensions/balance'
+    - id: costs
+      name: '@dsh-extensions/costs'
+    - id: rea
+      name: '@dsh-extensions/rea'
+    - id: api-mode-dossiers
+      name: '@dsh-extensions/api-mode-dossiers'
+    - id: spend-limit
+      name: '@dsh-extensions/spend-limit'
+      config:
+        path: !!js dshHomePath('extensions', 'spending.sqlite')
+    - id: spend-recovery
+      name: '@dsh-extensions/spend-recovery'
+    - id: security-proxy
+      name: '@dsh-extensions/security-proxy-local'
+      config:
+        path: !!js dshHomePath('extensions', 'security-proxy.json')
+    - id: client-ui-model-source
+      name: '@dsh-extensions/client-ui-model-source'
+    - id: extension-ui-compat
+      name: '@dsh-extensions/ui-compat'
+    - id: ui-settings-memory
+      name: '@dsh-extensions/client-ui-settings-memory'
+    - id: ui-mode-materials
+      name: '@dsh-extensions/client-ui-mode-materials'
+    - id: ui-security-proxy
+      name: '@dsh-extensions/client-ui-security-proxy'
+    - id: client-ui-finance-core
+      name: '@dsh-extensions/client-ui-finance-core'
+    - id: client-ui-balance
+      name: '@dsh-extensions/client-ui-balance'
+    - id: client-ui-spend-limit
+      name: '@dsh-extensions/client-ui-spend-limit'
+    - id: client-ui-costs
+      name: '@dsh-extensions/client-ui-costs'
+    - id: ui-finance
+      name: '@dsh-extensions/client-ui-finance'
+    - id: interactions
+      name: '@dsh-extensions/interactions'
+- id: web-search-deepseek
+  disabled: true
+- insert:
+    - id: extension-web-search-deepseek
+      name: '@dsh-extensions/configuration'
+      config:
+        sourceId: web-search-deepseek
+        sourceName: '@deepseek-ai/dsh-web-search-deepseek'
+        provider: '@dsh-extensions/web-search'
+        preserveExpressions: false
+- id: preset-standard
+  disabled: true
+- insert:
+    - id: extension-preset-standard
+      name: '@dsh-extensions/configuration'
+      config:
+        sourceId: preset-standard
+        sourceName: '@deepseek-ai/dsh-agent-preset'
+        provider: '@dsh-extensions/preset'
+        preserveExpressions: true
+- id: preset-chat
+  disabled: true
+- insert:
+    - id: extension-preset-chat
+      name: '@dsh-extensions/configuration'
+      config:
+        sourceId: preset-chat
+        sourceName: '@deepseek-ai/dsh-agent-preset'
+        provider: '@dsh-extensions/preset'
+        preserveExpressions: true
+- id: preset-minimal
+  disabled: true
+- insert:
+    - id: extension-preset-minimal
+      name: '@dsh-extensions/configuration'
+      config:
+        sourceId: preset-minimal
+        sourceName: '@deepseek-ai/dsh-agent-preset'
+        provider: '@dsh-extensions/preset'
+        preserveExpressions: true
+- id: preset-ptc
+  disabled: true
+- insert:
+    - id: extension-preset-ptc
+      name: '@dsh-extensions/configuration'
+      config:
+        sourceId: preset-ptc
+        sourceName: '@deepseek-ai/dsh-agent-preset'
+        provider: '@dsh-extensions/preset'
+        preserveExpressions: true
+- id: preset-cordis
+  disabled: true
+- insert:
+    - id: extension-preset-cordis
+      name: '@dsh-extensions/configuration'
+      config:
+        sourceId: preset-cordis
+        sourceName: '@deepseek-ai/dsh-agent-preset'
+        provider: '@dsh-extensions/preset'
+        preserveExpressions: true
+- id: ui-agent-preset
+  disabled: true
+- insert:
+    - id: extension-ui-agent-preset
+      name: '@dsh-extensions/client-ui-agent-preset'
+
+- id: ui-theme
+  disabled: true
+- insert:
+    - id: extension-ui-theme
+      name: '@dsh-extensions/client-ui-theme'
+
+- id: ui-model-selection
+  disabled: true
+- insert:
+    - id: extension-ui-model-selection
+      name: '@dsh-extensions/client-ui-model-selection'
+
+- id: ui-session-panel
+  disabled: true
+- insert:
+    - id: extension-ui-session-panel
+      name: '@dsh-extensions/client-ui-session-panel'
+
+- insert:
+    - id: extension-ui-settings-overview
+      name: '@dsh-extensions/client-ui-settings-overview'
+
+- id: ui-settings-models
+  disabled: true
+- insert:
+    - id: extension-ui-settings-models
+      name: '@dsh-extensions/client-ui-settings-models'
+      config:
+        credentialOnboarding: false
+
+- id: ui-settings-subagent
+  disabled: true
+- insert:
+    - id: extension-ui-settings-subagent
+      name: '@dsh-extensions/client-ui-settings-subagent'
+
+- insert:
+    - id: extension-ui-file-icons
+      name: '@dsh-extensions/client-ui-file-icons'

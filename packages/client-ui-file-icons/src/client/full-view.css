@@ -1,0 +1,20 @@
+/* Full view fills the content region while the original sidebar stays usable. */
+html body [data-rightbar-col] [data-sidebar-right-panel='fullscreen'] {
+  width: var(--dsh-extension-full-view-width, var(--dsh-sidebar-right-panel-width));
+  max-width: var(--dsh-extension-full-view-width, 100vw);
+}
+html body [data-rightbar-col] [data-sidebar-right-panel] {
+  transition: width var(--dsh-extension-full-view-duration) var(--ds-ease-in-out);
+}
+html body [data-dragging] [data-sidebar-right-panel],
+html body [data-extension-frame-resizing] [data-sidebar-right-panel] {
+  transition: none;
+}
+html[data-platform='darwin'] body [data-extension-retains-sidebar][data-sidebar-right-panel='fullscreen'] [data-dockkit-host='dock'][data-dockkit-column='0'] {
+  --dsh-dockkit-strip-inline-start: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body [data-rightbar-col] [data-sidebar-right-panel] {
+    transition: none;
+  }
+}

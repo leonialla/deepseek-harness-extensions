@@ -1,0 +1,99 @@
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 13px;
+  line-height: 20px;
+}
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.separator {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+}
+.crumb {
+  max-width: 260px;
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.crumb[aria-current='page'] {
+  color: var(--dsw-alias-label-primary);
+}
+.crumb:hover,
+.crumb[aria-expanded='true'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.crumb:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+  outline-offset: -2px;
+}
+.menu {
+  width: min(420px, calc(100vw - 32px));
+}
+.tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.tree [role='menuitem'] {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.tree [role='menuitem'] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tree [role='menuitem']:hover,
+.tree [role='menuitem'][aria-current='page'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.tree [role='menuitem']:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+  outline-offset: -2px;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+.notice > button {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: underline;
+}
+@media (pointer: coarse) {
+  .crumb {
+    min-height: 40px;
+  }
+}

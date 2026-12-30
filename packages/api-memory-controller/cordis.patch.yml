@@ -1,0 +1,3 @@
+- insert:
+    - id: api-memory-controller
+      name: '@dsh-extensions/api-memory-controller'

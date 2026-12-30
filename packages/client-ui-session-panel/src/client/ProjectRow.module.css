@@ -1,0 +1,92 @@
+/* [name] · [parent]: the name keeps its width up to the row, and the parent
+   fills the rest of the line and clips with an ellipsis. With less than 5em
+   left for it, the parent wraps onto a second line, which the one-line height
+   hides, so the row never shows a separator without a parent. The separator
+   is decorative, so assistive technology reads the name and the parent alone. */
+
+.folder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+  height: 1lh;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.folder:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.parent {
+  flex: 1 1 0;
+  min-width: 5em;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  text-overflow: ellipsis;
+}
+
+.parent::before {
+  padding: 0 4px;
+  content: '·' / '';
+}
+
+/* [name] [badge]: a count of the other folders, or the state of an unavailable
+   folder, in the panel's badge. The name clips with an ellipsis before a badge
+   would wrap out of sight. */
+.counted {
+  flex-wrap: nowrap;
+}
+
+.badge {
+  flex: none;
+  margin-inline-start: 8px;
+}
+
+/* Another folder of the Workspace hangs off a trunk that runs under the centre
+   of the main folder's icon: the panel row's 6px inset plus half of the 16px
+   icon. A branch turns to each folder's icon and ends 3px before it. The
+   attribute raises the padding over the panel's own row padding. */
+.child[data-session-panel-row] {
+  padding-inline-start: 26px;
+}
+
+.child::before,
+.child:not(.last)::after {
+  position: absolute;
+  inset-inline-start: 14px;
+  border-inline-start: 1px solid var(--dsw-alias-border-l4);
+  pointer-events: none;
+  content: '';
+}
+
+/* The branch: down from the row above, then across at the row's middle. */
+.child::before {
+  top: -4px;
+  box-sizing: border-box;
+  width: 9px;
+  height: 18px;
+  border-block-end: 1px solid var(--dsw-alias-border-l4);
+  border-end-start-radius: var(--dsw-radius-xs);
+}
+
+/* The trunk goes on to the next folder. */
+.child:not(.last)::after {
+  top: 9px;
+  bottom: 0;
+}
+
+/* A folder the Host does not have now: its icon turns to the warning triangle
+   in the warning color of the section's unavailable worktree row. */
+.gone [data-row-part='icon'] {
+  color: var(--dsw-alias-state-warn-primary);
+}

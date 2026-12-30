@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "packages/client-ui-*/src/client/**/*.ts",
+    "packages/client-ui-*/src/client/**/*.tsx",
+    "packages/ui-compat/src/client/**/*.ts",
+    "packages/ui-compat/src/client/**/*.tsx",
+    "packages/*/tests/**/*.client.spec.ts",
+    "packages/*/tests/**/*.client.spec.tsx",
+    "packages/interactions/src/client/**/*.ts",
+    "packages/interactions/src/client/**/*.tsx",
+    "packages/client-ui-*/src/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/lib",
+    "**/dist",
+    "**/assets",
+    ".tmp"
+  ]
+}

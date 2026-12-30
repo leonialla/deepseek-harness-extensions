@@ -1,0 +1,27 @@
+node_modules/
+dist/
+/coverage/
+.tmp/
+.cache/
+.eslintcache
+*.tsbuildinfo
+*.tgz
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+/artifacts/
+lib/
+
+# Local diagnostics, credentials and generated resources
+.vitest/
+.pnpm-store/
+.npmrc
+*.pem
+*.key
+packages/rea-resources/assets/
+packages/client-ui-file-icons/assets/current.json
+packages/client-ui-file-icons/assets/versions/
+packages/client-ui-file-icons/src/client/icons.generated.css

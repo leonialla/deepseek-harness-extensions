@@ -1,0 +1,144 @@
+/* Preserve the original buttons, expansion state, context menus and accessory seats. */
+html [data-textpreview-path] {
+  display: none;
+}
+/* The public toolbar slot holds the replacement path and the existing file actions. */
+html [data-slot='sidebar.right.tab.document.actions'] {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+}
+html [data-textpreview-path] ~ div:has(> [data-slot='sidebar.right.tab.document.actions']) {
+  flex: 1 1 auto;
+  min-width: 0;
+  order: -1;
+  margin-inline: 0 4px;
+}
+[role='treeitem'][data-row-key^='workspace:'] > span:first-child {
+  display: inline-flex;
+}
+[role='treeitem'][data-row-key^='workspace:'] > span:nth-child(2) {
+  display: none;
+}
+[role='treeitem'][data-row-key^='workspace:'] > span:first-child > svg {
+  display: none;
+}
+[role='treeitem'][data-row-key^='workspace:'] > span:first-child::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+[data-catppuccin-folder-icon] {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+[data-catppuccin-file-path] {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+[data-catppuccin-file-path]::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+[data-catppuccin-folder-icon]::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+[data-sidebar-right-guide] [data-sidebar-right-guide-entry='files'] > span:first-of-type > svg {
+  display: none;
+}
+[data-sidebar-right-guide] [data-sidebar-right-guide-entry='files'] > span:first-of-type::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+[data-presented-file] > button[title] + span > svg {
+  display: none;
+}
+[data-presented-file] > button[title] + span::after {
+  content: '';
+  width: 20px;
+  height: 20px;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+[data-files-entry] > div {
+  border-radius: var(--dsw-radius-xs);
+}
+[data-files-entry] > div > :is([type='button'], span[aria-disabled='true']) {
+  display: grid;
+  grid-template-columns: 12px 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  box-sizing: border-box;
+  border-radius: var(--dsw-radius-xs);
+  font-size: 13px;
+  line-height: 20px;
+}
+[data-files-entry] > div > :is([type='button'], span[aria-disabled='true']) > svg {
+  display: none;
+}
+[data-files-entry] > div > :is([type='button'], span[aria-disabled='true']) > span {
+  grid-column: 3;
+  grid-row: 1;
+}
+[data-files-entry] > div > :is([type='button'], span[aria-disabled='true'])::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+}
+[data-files-entry] > div > :is([type='button'], span[aria-disabled='true'])::after {
+  content: '';
+  grid-column: 2;
+  grid-row: 1;
+  width: 16px;
+  height: 16px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+[data-files-entry='directory'] > div > [type='button']::before {
+  width: 5px;
+  height: 5px;
+  border-top: 1px solid var(--dsw-alias-label-secondary);
+  border-right: 1px solid var(--dsw-alias-label-secondary);
+  transform: rotate(45deg);
+  transition: transform 120ms var(--ds-ease-in-out);
+}
+[data-files-entry='directory'] > div > [aria-expanded='true']::before {
+  transform: rotate(135deg);
+}
+[data-files-entry='directory'][data-files-path] > ul {
+  padding-left: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-files-entry='directory'] > div > [type='button']::before {
+    transition: none;
+  }
+}

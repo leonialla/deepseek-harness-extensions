@@ -1,0 +1,89 @@
+{
+  "name": "@dsh-extensions/client-ui-locale-zh",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "提供简洁自然的中文界面文案，保留 Agent、Skills 等技术名称。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "development": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "lib",
+    "src"
+  ],
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ],
+      "platform": "web",
+      "external": []
+    }
+  },
+  "scripts": {
+    "build": "tsdown --config-loader native",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-client-locale": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-chat": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings-account": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings-general": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-workspace": "0.4.0-rc.2"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@deepseek-ai/dsh-client-remote-connection": "catalog:",
+    "@deepseek-ai/dsh-client-ui-action-cards": "catalog:",
+    "@deepseek-ai/dsh-client-ui-agent-team": "catalog:",
+    "@deepseek-ai/dsh-client-ui-approval": "catalog:",
+    "@deepseek-ai/dsh-client-ui-code-viewer": "catalog:",
+    "@deepseek-ai/dsh-client-ui-commands": "catalog:",
+    "@deepseek-ai/dsh-client-ui-connectors": "catalog:",
+    "@deepseek-ai/dsh-client-ui-cordis": "catalog:",
+    "@deepseek-ai/dsh-client-ui-creation-recommendations": "catalog:",
+    "@deepseek-ai/dsh-client-ui-directory-picker-browse": "catalog:",
+    "@deepseek-ai/dsh-client-ui-exec-host": "catalog:",
+    "@deepseek-ai/dsh-client-ui-input-trigger": "catalog:",
+    "@deepseek-ai/dsh-client-ui-jobs": "catalog:",
+    "@deepseek-ai/dsh-client-ui-open-in-app": "catalog:",
+    "@deepseek-ai/dsh-client-ui-permission-presets": "catalog:",
+    "@deepseek-ai/dsh-client-ui-plugin-market": "catalog:",
+    "@deepseek-ai/dsh-client-ui-reference": "catalog:",
+    "@deepseek-ai/dsh-client-ui-schedule": "catalog:",
+    "@deepseek-ai/dsh-client-ui-settings-shell": "catalog:",
+    "@deepseek-ai/dsh-client-ui-settings-web-search": "catalog:",
+    "@deepseek-ai/dsh-client-ui-shortcuts": "catalog:",
+    "@deepseek-ai/dsh-client-ui-sidebar-documentpreview": "catalog:",
+    "@deepseek-ai/dsh-client-ui-sidebar-files": "catalog:",
+    "@deepseek-ai/dsh-client-ui-skill": "catalog:",
+    "@deepseek-ai/dsh-client-ui-slot-inspector": "catalog:",
+    "@deepseek-ai/dsh-client-ui-subagent": "catalog:",
+    "@deepseek-ai/dsh-client-ui-trajectory": "catalog:",
+    "@deepseek-ai/dsh-client-ui-user-questions": "catalog:",
+    "@deepseek-ai/dsh-client-ui-worktree": "catalog:",
+    "@deepseek-ai/dsh-experimental-client-ui-forge": "catalog:",
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev"
+  }
+}

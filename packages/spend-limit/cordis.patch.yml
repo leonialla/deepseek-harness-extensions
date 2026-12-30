@@ -1,0 +1,5 @@
+- insert:
+    - id: spend-limit
+      name: '@dsh-extensions/spend-limit'
+      config:
+        path: !!js dshHomePath('extensions', 'spending.sqlite')

@@ -1,0 +1,5 @@
+- insert:
+    - id: security-proxy
+      name: '@dsh-extensions/security-proxy-local'
+      config:
+        path: !!js dshHomePath('extensions', 'security-proxy.json')

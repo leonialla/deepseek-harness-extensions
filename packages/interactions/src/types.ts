@@ -1,0 +1,62 @@
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
+/** JSON requests for the independent interaction controller. */
+import type { InteractionLocale } from './prediction-language.ts'
+
+export type InteractionRequest =
+  | { readonly sessionId: SessionId, readonly kind: 'side' | 'btw' }
+  | { readonly sessionId: SessionId, readonly kind: 'close-btw' }
+  | { readonly sessionId: SessionId, readonly kind: 'reset', readonly cause: 'manual' | 'close' }
+  | { readonly sessionId: SessionId, readonly kind: 'predict', readonly draft: string, readonly revision: number, readonly locale: InteractionLocale }
+export interface InteractionResult {
+  readonly sessionId: SessionId
+  readonly suggestion?: string
+  readonly revision?: number
+}
+export interface InteractionConfig {
+  readonly sideContextBytes: number
+  readonly btwContextBytes: number
+  readonly btwMaxTokens: number
+  readonly btwReasoningEffort: string
+  readonly clearOnClose: boolean
+  readonly predictionReasoningEffort: string
+  readonly predictionMaxTokens: number
+  readonly predictionContextBytes: number
+  readonly predictionSuggestionBytes: number
+  readonly predictionDraftBytes: number
+  readonly predictionTimeoutMs: number
+  readonly predictionDebounceMs: number
+}
+
+/** Optional audit records retain exact auxiliary input without changing ordinary conversation messages. */
+export interface PredictionRecord {
+  readonly surface: 'main' | 'side' | 'btw'
+  readonly phase: 'request' | 'result'
+  readonly revision: number
+  readonly draft: string
+  readonly instruction: string
+  readonly context: string
+  readonly suggestion: string
+  readonly requestId: import('@deepseek-ai/dsh-brand').Branded<'PredictionRequestId'>
+  readonly request?: {
+    readonly provider: string
+    readonly model: string
+    readonly reasoningEffort?: import('@deepseek-ai/dsh-llm').ReasoningEffortId
+    readonly maxTokens: number
+    readonly message: import('@deepseek-ai/dsh-llm').UserMessage
+  }
+  readonly outcome?: 'completed' | 'cancelled' | 'failed'
+  readonly usage?: import('@deepseek-ai/dsh-llm').TokenUsage
+}
+declare module '@deepseek-ai/dsh-session/types' {
+  interface SessionEventMap { 'plugin:input/prediction': PredictionRecord }
+  interface PluginRecordMap { 'plugin:input/prediction': PredictionRecord }
+}
+
+/** Refusals owned by interaction lifecycle and input-suggestion preconditions. */
+export type InteractionRefusal = 'closing' | 'quick-only' | 'side-only' | 'draft-limit' | 'model-required' | 'persistence' | 'read-only'
+declare module '@deepseek-ai/dsh-typert-protocol' {
+  interface RemoteErrorDetailsMap {
+    /** Known interaction failures translated at the client. */
+    'extension-interactions/refused': { readonly reason: InteractionRefusal }
+  }
+}

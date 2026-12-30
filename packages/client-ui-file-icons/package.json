@@ -1,0 +1,71 @@
+{
+  "name": "@dsh-extensions/client-ui-file-icons",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "为文件入口、侧栏标签、文件树和交付卡片统一使用 Catppuccin 图标，并提供 VS Code 风格的文件树布局。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "development": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "assets",
+    "lib",
+    "src"
+  ],
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-api-workspace-files",
+        "@deepseek-ai/dsh-api-gateway",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+        "@deepseek-ai/dsh-client-ui-session"
+      ],
+      "platform": "web",
+      "external": []
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/generate-file-icons.ts && tsdown --config-loader native",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-api-gateway": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-api-workspace-files": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-config": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-locale": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-session": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-sidebar-documentpreview": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-session": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-util-workspace-path": "0.4.0-rc.2",
+    "@deepseek-ai/schemastery": "3.21.0",
+    "react": "^19"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev"
+  }
+}

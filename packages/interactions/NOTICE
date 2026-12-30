@@ -1,0 +1,4 @@
+Interaction modules derived from DeepSeek Harness Uncensored 2bd815d6a.
+Copyright Water-Run and contributors. GPL-3.0-or-later.
+Public original Harness APIs used without modifying its kernel.
+The side-question glyph and panel layout reference are retained from client/ui-commands/src/client/asides in the same source revision.

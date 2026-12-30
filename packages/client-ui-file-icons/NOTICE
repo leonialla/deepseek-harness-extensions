@@ -1,0 +1,5 @@
+File explorer icons are from Catppuccin Icons; the bundled offline seed is 1.26.0.
+Copyright (c) 2023 Catppuccin and thang-nm.
+Upstream: https://github.com/catppuccin/vscode-icons
+The SVG artwork and association manifests retain the MIT license in assets/LICENSE.catppuccin.txt.
+The integration code is GPL-3.0-or-later.

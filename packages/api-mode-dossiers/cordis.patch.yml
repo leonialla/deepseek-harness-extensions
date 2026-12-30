@@ -1,0 +1,3 @@
+- insert:
+    - id: api-mode-dossiers
+      name: '@dsh-extensions/api-mode-dossiers'

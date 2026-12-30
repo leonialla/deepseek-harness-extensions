@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "*.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "tooling/**/*.ts",
+    "packages/*/src/**/*.ts",
+    "packages/*/tests/**/*.ts",
+    "packages/*/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/lib",
+    "**/dist",
+    "**/assets",
+    ".tmp",
+    "packages/*/src/client",
+    "**/*.client.spec.ts",
+    "**/*.client.spec.tsx"
+  ]
+}

@@ -1,0 +1,5 @@
+- id: ui-agent-preset
+  disabled: true
+- insert:
+    - id: extension-ui-agent-preset
+      name: '@dsh-extensions/client-ui-agent-preset'

@@ -1,0 +1,831 @@
+.section {
+  --dsw-alias-settings-card-fill: var(--dsh-surface-raised, var(--dsw-alias-bg-layer-2));
+  --dsw-alias-settings-card-stroke: var(--dsw-alias-border-l3);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: mode-settings;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* Shared settings page heading: title 18/26 at weight 500, intro 13/20 tertiary. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 500;
+}
+
+.intro {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* Ordered mode cards retain their names and controls at narrow widths. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Group-to-group breathing room: the section's 12px gap plus 20px reads the
+   two rosters as separate blocks (32px total). */
+.group + .group {
+  margin-top: 20px;
+}
+
+.groupHead {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* Page-level block heading: the two halves of this page — which mode the
+   conversation uses, and which mode is being configured — stay visibly apart. */
+.sectionHead {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+/* Configuration for a named mode, independent of the conversation's choice.
+   A hairline closes the selection block; the heading, the mode switch and
+   the mode's own materials then stack on one 16px rhythm. */
+.config {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  scroll-margin-top: 8px;
+}
+
+.configHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.configHint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.configTabs {
+  align-self: flex-start;
+  min-width: min(100%, 360px);
+}
+
+.tabLabel {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cards {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Match neighboring cards within a row, without stretching shorter rows. */
+  gap: 12px;
+}
+
+.card {
+  --mode-fill: var(--dsw-mode-neutral-fill);
+  --mode-icon: var(--mode-fill);
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: var(--dsw-radius-xl);
+  display: flex;
+  flex-direction: column;
+  background: var(--dsw-alias-settings-card-fill);
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 200ms cubic-bezier(0.2, 0, 0, 1),
+    filter 200ms ease,
+    color 220ms ease;
+}
+
+.card[data-agent-preset-id='standard'] {
+  --mode-fill: var(--dsw-mode-standard-fill);
+  --mode-icon: light-dark(var(--dsw-mode-standard-fill), var(--dsw-mode-standard-accent-dark));
+}
+.card[data-agent-preset-id='security'] {
+  --mode-fill: var(--dsw-mode-security-fill);
+  --mode-icon: light-dark(var(--dsw-mode-security-fill), var(--dsw-mode-security-accent-dark));
+}
+.card[data-agent-preset-id='reverse'] {
+  --mode-fill: var(--dsw-mode-reverse-fill);
+  --mode-icon: light-dark(var(--dsw-mode-reverse-fill), var(--dsw-mode-reverse-accent-dark));
+}
+.card[data-agent-preset-id='writing'] {
+  --mode-fill: var(--dsw-mode-writing-fill);
+  --mode-icon: light-dark(var(--dsw-mode-writing-fill), var(--dsw-mode-writing-accent-dark));
+}
+
+.card[data-agent-preset-id='chat'] {
+  --mode-fill: var(--dsw-mode-chat-fill);
+  --mode-icon: light-dark(var(--dsw-mode-chat-fill), var(--dsw-mode-chat-accent-dark));
+}
+.card[data-agent-preset-id='ptc'] {
+  --mode-fill: var(--dsw-mode-ptc-fill);
+  --mode-icon: light-dark(var(--dsw-mode-ptc-fill), var(--dsw-mode-ptc-accent-dark));
+}
+.card[data-agent-preset-id='minimal'] {
+  --mode-fill: var(--dsw-mode-minimal-fill);
+  --mode-icon: light-dark(var(--dsw-mode-minimal-fill), var(--dsw-mode-minimal-accent-dark));
+}
+.card[data-agent-preset-id='cordis'] {
+  --mode-fill: var(--dsw-mode-cordis-fill);
+  --mode-icon: light-dark(var(--dsw-mode-cordis-fill), var(--dsw-mode-cordis-accent-dark));
+}
+
+@media (hover: hover) {
+  .card:hover:not(.cardActive) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.cardActive {
+  border-color: color-mix(in srgb, var(--mode-fill) 26%, var(--dsw-alias-settings-card-stroke));
+  background: color-mix(in srgb, var(--mode-fill) 4%, var(--dsw-alias-settings-card-fill));
+  box-shadow: none;
+}
+
+.cardReorderable {
+  touch-action: pan-y;
+}
+
+.cardReorderable[data-pressing] {
+  transform: scale(0.982);
+  border-color: color-mix(in srgb, var(--mode-fill) 42%, var(--dsw-alias-border-l2));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cardReorderable[data-pressing]::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: color-mix(in srgb, var(--mode-fill) 72%, transparent);
+  transform-origin: inline-start center;
+  animation: mode-hold-charge 200ms linear forwards;
+  pointer-events: none;
+}
+
+@keyframes mode-hold-charge {
+  from {
+    transform: scaleX(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* Zero transform transition while following the pointer so motion stays 1:1 with the cursor. */
+.cardReorderable[data-dragging] {
+  z-index: 20;
+  cursor: grabbing;
+  border-color: color-mix(in srgb, var(--mode-fill) 55%, var(--dsw-alias-border-l2));
+  box-shadow:
+    0 20px 44px -10px light-dark(rgb(15 17 21 / 22%), rgb(0 0 0 / 56%)),
+    0 6px 16px -4px light-dark(rgb(15 17 21 / 10%), rgb(0 0 0 / 32%));
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+  transition:
+    box-shadow 200ms ease,
+    border-color 180ms ease,
+    filter 180ms ease;
+}
+
+.cardReorderable[data-dragging] .cardMain,
+.cardReorderable[data-dragging] button {
+  cursor: grabbing;
+}
+
+.cardReorderable[data-over-forbidden] {
+  cursor: no-drop;
+  border-color: var(--dsw-alias-border-l3);
+  box-shadow:
+    0 12px 26px -10px light-dark(rgb(15 17 21 / 14%), rgb(0 0 0 / 38%)),
+    0 4px 10px -4px light-dark(rgb(15 17 21 / 8%), rgb(0 0 0 / 22%));
+  filter: saturate(0.65);
+}
+
+.cardReorderable[data-over-forbidden] .cardMain,
+.cardReorderable[data-over-forbidden] button {
+  cursor: no-drop;
+}
+
+.cardReorderable[data-settling] {
+  z-index: 20;
+  will-change: transform;
+  box-shadow: none;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1.04, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    filter 180ms ease;
+}
+
+.card[data-shifting] {
+  will-change: transform;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1.08, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease,
+    filter 200ms ease;
+}
+
+/* Recessed drop placeholder showing the active card's target slot. */
+.dropSlot {
+  --slot-fill: var(--dsw-mode-neutral-fill);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  border-radius: var(--dsw-radius-xl);
+  border: 1.5px dashed color-mix(in srgb, var(--slot-fill) 36%, var(--dsw-alias-border-l3));
+  background: color-mix(in srgb, var(--slot-fill) 5%, var(--dsw-alias-bg-layer-1));
+  pointer-events: none;
+  opacity: 1;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1.08, 0.36, 1),
+    opacity 160ms ease;
+}
+
+.dropSlot[data-drop-slot-mode='security'] {
+  --slot-fill: var(--dsw-mode-security-fill);
+}
+.dropSlot[data-drop-slot-mode='reverse'] {
+  --slot-fill: var(--dsw-mode-reverse-fill);
+}
+.dropSlot[data-drop-slot-mode='writing'] {
+  --slot-fill: var(--dsw-mode-writing-fill);
+}
+.dropSlot[data-drop-slot-mode='chat'] {
+  --slot-fill: var(--dsw-mode-chat-fill);
+}
+.dropSlot[data-drop-slot-mode='ptc'] {
+  --slot-fill: var(--dsw-mode-ptc-fill);
+}
+.dropSlot[data-drop-slot-mode='minimal'] {
+  --slot-fill: var(--dsw-mode-minimal-fill);
+}
+.dropSlot[data-drop-slot-mode='cordis'] {
+  --slot-fill: var(--dsw-mode-cordis-fill);
+}
+.dropSlot[data-hidden] {
+  opacity: 0;
+}
+
+/* Non-sortable slots such as Default turn neutral gray and stay pinned. */
+.card[data-drop-forbidden] {
+  cursor: no-drop;
+  filter: grayscale(1);
+  transform: scale(0.985);
+  border-style: dashed;
+  border-color: var(--dsw-alias-border-l3);
+}
+
+.card[data-drop-forbidden]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: var(--dsw-alias-bg-layer-2);
+  opacity: 0.56;
+  pointer-events: none;
+}
+
+.pinnedHint {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  corner-shape: round;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-bg-layer-1);
+  border: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+.orderBadge {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 6px;
+  border-radius: 999px;
+  corner-shape: round;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-secondary);
+  background: color-mix(in srgb, var(--mode-fill) 12%, var(--dsw-alias-settings-card-fill));
+  border: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.cardIcon {
+  flex: none;
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: var(--dsw-radius-md);
+  background: color-mix(in srgb, var(--mode-fill) 9%, transparent);
+  color: var(--mode-icon);
+}
+
+.cardActive .cardIcon {
+  animation: mode-icon-pop 520ms cubic-bezier(0.22, 0.8, 0.16, 1) both;
+}
+
+@keyframes mode-icon-pop {
+  0% {
+    transform: scale(0.6) rotate(-12deg);
+  }
+  55% {
+    transform: scale(1.22) rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.cardActive .cardName {
+  font-weight: 500;
+}
+
+/* Mode selection is off, not the preset itself: mute only the selectable
+   body while the independent view/copy/location actions stay fully usable. */
+/* A broken preset reads as damaged before anything else: the card cannot be
+   picked, so its border carries the warning the disabled body cannot. */
+.cardBroken {
+  border-color: var(--dsw-alias-state-error-primary);
+}
+
+@media (hover: hover) {
+  .cardBroken:hover {
+    border-color: var(--dsw-alias-state-error-primary);
+  }
+}
+
+.brokenBadge {
+  border-radius: 999px;
+  corner-shape: round;
+  padding: 1px 8px;
+  font-size: 11px;
+  line-height: 17px;
+  white-space: nowrap;
+  font-weight: 500;
+  background: var(--dsw-alias-state-error-primary);
+  color: var(--dsw-alias-bg-layer-3);
+}
+
+/* The discovery-reported reason, verbatim: it names the rows and the fix.
+   A real element rather than a generated tooltip, for two reasons: generated
+   content joins the card's accessible text, where this would repeat what the
+   alert already carries, and a tooltip is one `nowrap` line while this names
+   package specifiers one per line. */
+.brokenTip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1;
+  width: max-content;
+  max-width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-label-primary);
+  color: var(--dsw-alias-bg-layer-3);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+/* Focusing the card reveals it too: a broken card keeps its place in the tab
+   order (`aria-disabled`, not `disabled`), so this is the keyboard path to a
+   reason the card face no longer shows. */
+.cardMain:focus-visible .brokenTip {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .brokenBadge:hover .brokenTip {
+    opacity: 1;
+  }
+}
+
+.cardMain[aria-disabled='true'] {
+  cursor: default;
+}
+
+.cardMain:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+/* The same reason, for a screen reader. A pointer reveals the badge's tooltip
+   and a keyboard reveals it by focusing the card, but neither announces it;
+   this node is what does. Keeping it out of the card face is what lets a
+   picker card show the preset's own description rather than a package
+   specifier. */
+.cardBrokenReason {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (hover: none) {
+  .cardBrokenReason {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+}
+
+/* The card body is the control that picks the preset. */
+.cardMain {
+  flex: 1;
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--dsw-radius-xl) var(--dsw-radius-xl) 0 0;
+}
+
+.cardMain:disabled {
+  cursor: default;
+}
+
+.cardMain:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  /* Anchors the broken badge's tooltip: the badge itself stays unpositioned so
+     the tooltip resolves against the card's own width instead of against a
+     badge that sits partway across it. A tooltip grown from the badge would
+     run past the card, and past the section for a card in the last column. */
+  position: relative;
+}
+
+.cardIdentity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cardName {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bounded to four lines. A preset publishes its own description, so one long
+   one would otherwise stretch every card in its grid row. Clamping is CSS
+   alone: the whole text stays in the DOM for assistive
+   tech, and the card offers it on hover when it is actually cut off. The
+   description does not grow to fill the card — `-webkit-line-clamp` on a
+   flex-stretched box leaves the clamp height and the box height disagreeing,
+   so auto margins center the text between the header and footer instead. */
+.cardDesc {
+  margin-block: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dsw-alias-label-secondary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  /* A user-authored description may carry an unbreakable path or URL. */
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .cardDesc {
+    -webkit-line-clamp: unset;
+  }
+}
+
+.cardId {
+  flex-shrink: 0;
+  max-width: 35%;
+  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  line-height: 21px;
+  color: var(--dsw-alias-label-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The footer is one right-aligned group on every card: the same actions in the
+   same order, whatever the mode offers. */
+.cardFoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 6px 10px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.helpButton {
+  padding: 5px 6px;
+  min-height: 28px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.helpButton:focus-visible {
+  color: var(--dsw-alias-label-primary);
+}
+
+@media (hover: hover) {
+  .helpButton:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+/* Icon-only actions: the label rides the shared tooltip, which escapes the
+   card's clipping box through a body portal. */
+.iconButton {
+  position: relative;
+  appearance: none;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  padding: 6px;
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (hover: hover) {
+  .iconButton:hover {
+    background: var(--dsw-alias-bg-layer-1);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.iconButton:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -1px;
+}
+
+.dialog {
+  width: min(720px, 100%);
+}
+
+/* A declared composition can be long; the dialog scrolls it rather than grow. */
+.viewerCode {
+  margin: 0;
+  padding: 12px;
+  max-height: min(60vh, 560px);
+  overflow: auto;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre;
+  tab-size: 2;
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dsw-alias-state-error-primary);
+}
+
+/* Slot host for the current mode's own materials: it owns no chrome, so a
+   mode without materials contributes nothing to the page. */
+.materials {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.materials:empty {
+  display: none;
+}
+
+/* An in-place refusal: the click that was refused answers beside the heading
+   instead of behind a banner over the dialog. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.noticeIcon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--dsw-alias-state-warn-label);
+}
+
+.locked {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* The conversational authoring entry, after the card grid. Dashed like the
+   Models page's add affordances: it reads as a place a preset will appear,
+   not a command. */
+.creatorButton {
+  box-sizing: border-box;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  border: 1px dashed var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-lg);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .creatorButton:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.creatorButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: modeEnter 220ms var(--ds-ease-in-out) backwards;
+  }
+  .card:nth-child(2) {
+    animation-delay: 35ms;
+  }
+  .card:nth-child(3) {
+    animation-delay: 70ms;
+  }
+  .card:nth-child(4) {
+    animation-delay: 105ms;
+  }
+  .card[data-pressing],
+  .card[data-dragging],
+  .card[data-settling],
+  .card[data-shifting],
+  .card[data-drop-forbidden] {
+    animation: none;
+  }
+}
+@keyframes modeEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card::before,
+  .brokenTip,
+  .dropSlot,
+  .card[data-shifting],
+  .cardReorderable[data-dragging],
+  .cardReorderable[data-settling] {
+    transition: none;
+  }
+  .cardReorderable[data-pressing],
+  .card[data-drop-forbidden] {
+    transform: none;
+  }
+  .cardReorderable[data-pressing]::after {
+    display: none;
+    animation: none;
+  }
+  .cardIcon {
+    flex: none;
+  }
+
+  .cardActive .cardIcon {
+    animation: none;
+  }
+}
+
+@container mode-settings (max-width: 480px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Configuration reads as one page region, with the active mode picker beside its heading. */
+.sectionHeader { display: grid; gap: 6px; padding-bottom: 8px; }
+.configHead { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.configHead .sectionHead { margin: 0; }
+.configHead > :last-child { flex: 0 1 360px; min-width: 0; }
+.configHint { max-width: 64ch; }
+.cardFoot { justify-content: flex-start; background: var(--dsw-alias-bg-layer-1); }
+.cardFoot > :last-child { margin-left: auto; }
+.cardId { color: var(--dsw-alias-label-tertiary); }
+@container mode-settings (max-width: 480px) { .configHead > :last-child { flex-basis: 100%; } }
+
+.cardMain { min-height: 100px; }
+.cardFoot { min-height: 32px; padding: 4px 10px; }
+.cardFoot > :last-child { margin-left: auto; }

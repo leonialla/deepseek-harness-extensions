@@ -1,0 +1,10 @@
+- id: web-search-deepseek
+  disabled: true
+- insert:
+    - id: extension-web-search-deepseek
+      name: '@dsh-extensions/configuration'
+      config:
+        sourceId: web-search-deepseek
+        sourceName: '@deepseek-ai/dsh-web-search-deepseek'
+        provider: '@dsh-extensions/web-search'
+        preserveExpressions: false

@@ -1,0 +1,24 @@
+.back {
+  position: absolute;
+  left: 16px;
+  top: calc(max(0px, var(--dsh-frame-top-clearance, 0px) - var(--dsh-frame-chrome-top, 0px)) + 14px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  max-width: calc(var(--dsh-settings-rail-width, 196px) - 32px);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: start;
+  cursor: pointer;
+}
+.back span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.back svg { flex: none; }
+.back:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.back:focus-visible { outline: 2px solid var(--dsw-focus-ring-color); outline-offset: 2px; }

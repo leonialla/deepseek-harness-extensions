@@ -1,0 +1,14 @@
+DSH Extensions is an independently maintained, opinionated plugin collection for DeepSeek Harness.
+
+Most ported functionality derives from Water-Run/deepseek-harness-uncensored (DSHU), with the extraction baseline recorded in package notices as commit 2bd815d6a. Copyright Water-Run and DSHU contributors. Original authorship and applicable GPL-3.0-or-later or MIT notices are retained in the affected packages.
+Source: https://github.com/Water-Run/deepseek-harness-uncensored
+Contributors: https://github.com/Water-Run/deepseek-harness-uncensored/blob/main/CONTRIBUTORS.md
+
+The host APIs and additional reused code come from DeepSeek Harness. Copyright DeepSeek and contributors. Applicable MIT license texts remain in package LICENSE or LICENSE.upstream-MIT files.
+Source: https://github.com/deepseek-ai/deepseek-harness
+
+Independent integration, adaptation and extensions are maintained in this repository. The collection is maintained under GPL-3.0-or-later. Individual components retain their own licenses; the top-level license does not replace them.
+
+Third-party artwork, knowledge resources, REA/Frida dependencies and prepared Node/Kuna runtime resources retain their own license texts, source notices and resource manifests. Consult the owning package's LICENSE, NOTICE and resource inventory before redistribution.
+
+Project and product names identify their sources and compatibility. This community collection does not imply endorsement by DeepSeek, Water-Run or other upstream authors.

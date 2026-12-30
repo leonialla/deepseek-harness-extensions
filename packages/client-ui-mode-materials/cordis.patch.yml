@@ -1,0 +1,3 @@
+- insert:
+    - id: ui-mode-materials
+      name: '@dsh-extensions/client-ui-mode-materials'

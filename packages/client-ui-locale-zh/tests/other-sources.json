@@ -1,0 +1,347 @@
+{
+  "remoteConnection": {
+    "package": "@deepseek-ai/dsh-client-remote-connection",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      },
+      {
+        "path": "src/client/pairing-locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "remoteDevices": {
+    "package": "@deepseek-ai/dsh-client-remote-connection",
+    "files": [
+      {
+        "path": "src/client/device-locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "connectors": {
+    "package": "@deepseek-ai/dsh-client-ui-connectors",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "worktreeUi": {
+    "package": "@deepseek-ai/dsh-client-ui-worktree",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "skill": {
+    "package": "@deepseek-ai/dsh-client-ui-skill",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "slash.menu": {
+    "package": "@deepseek-ai/dsh-client-ui-input-trigger",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "reference": {
+    "package": "@deepseek-ai/dsh-client-ui-reference",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "subagent": {
+    "package": "@deepseek-ai/dsh-client-ui-subagent",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "agent-team": {
+    "package": "@deepseek-ai/dsh-client-ui-agent-team",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "permission.access": {
+    "package": "@deepseek-ai/dsh-client-ui-permission-presets",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "accessZh"
+      }
+    ]
+  },
+  "settings.permission": {
+    "package": "@deepseek-ai/dsh-client-ui-permission-presets",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "schedule.manager": {
+    "package": "@deepseek-ai/dsh-client-ui-schedule",
+    "files": [
+      {
+        "path": "src/client/task-manager-locales.ts",
+        "dictionary": "zh"
+      },
+      {
+        "path": "src/client/frequency-locales.ts",
+        "dictionary": "frequencyZh"
+      },
+      {
+        "path": "src/client/recommendation-locales.ts",
+        "dictionary": "recommendationZh"
+      }
+    ]
+  },
+  "settings.shell": {
+    "package": "@deepseek-ai/dsh-client-ui-settings-shell",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "settings.webSearch": {
+    "package": "@deepseek-ai/dsh-client-ui-settings-web-search",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "shortcuts": {
+    "package": "@deepseek-ai/dsh-client-ui-shortcuts",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "sidebarFiles": {
+    "package": "@deepseek-ai/dsh-client-ui-sidebar-files",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "codeViewer": {
+    "package": "@deepseek-ai/dsh-client-ui-code-viewer",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "sidebarDocumentPreview": {
+    "package": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "sidebarExcel": {
+    "package": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+    "files": [
+      {
+        "path": "src/client/excel/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "documentHtml": {
+    "package": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+    "files": [
+      {
+        "path": "src/client/html/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "sidebarImage": {
+    "package": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+    "files": [
+      {
+        "path": "src/client/image/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "sidebarOffice": {
+    "package": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+    "files": [
+      {
+        "path": "src/client/office/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "sidebarPdf": {
+    "package": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+    "files": [
+      {
+        "path": "src/client/pdf/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "open-in-app": {
+    "package": "@deepseek-ai/dsh-client-ui-open-in-app",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "execHost": {
+    "package": "@deepseek-ai/dsh-client-ui-exec-host",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "job": {
+    "package": "@deepseek-ai/dsh-client-ui-jobs",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "pluginMarket": {
+    "package": "@deepseek-ai/dsh-client-ui-plugin-market",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "directory-browser": {
+    "package": "@deepseek-ai/dsh-client-ui-directory-picker-browse",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "actionCards": {
+    "package": "@deepseek-ai/dsh-client-ui-action-cards",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "creationRecommendations": {
+    "package": "@deepseek-ai/dsh-client-ui-creation-recommendations",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "approval": {
+    "package": "@deepseek-ai/dsh-client-ui-approval",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "command": {
+    "package": "@deepseek-ai/dsh-client-ui-commands",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "question": {
+    "package": "@deepseek-ai/dsh-client-ui-user-questions",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "trajectory": {
+    "package": "@deepseek-ai/dsh-client-ui-trajectory",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "slotInspector": {
+    "package": "@deepseek-ai/dsh-client-ui-slot-inspector",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "cordis": {
+    "package": "@deepseek-ai/dsh-client-ui-cordis",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  },
+  "forgePanel": {
+    "package": "@deepseek-ai/dsh-experimental-client-ui-forge",
+    "files": [
+      {
+        "path": "src/client/locales.ts",
+        "dictionary": "zh"
+      }
+    ]
+  }
+}

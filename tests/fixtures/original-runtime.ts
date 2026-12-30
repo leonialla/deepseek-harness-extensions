@@ -1,0 +1,287 @@
+/** Keyless acceptance plugin loaded by the installed original application, with its own SDK peers. */
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/cordis-plugin-loader'
+import type { AgentHandle } from '@deepseek-ai/dsh-agent'
+import type {} from '@deepseek-ai/dsh-agent-preset-registry'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
+import type {} from '@deepseek-ai/dsh-sandbox-policy'
+import type {} from '@deepseek-ai/dsh-tool-todo'
+import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
+import type {} from '@deepseek-ai/dsh-workspace'
+import type {} from '../../packages/client-ui-agent-preset/src/index.ts'
+import type {} from '../../packages/interactions/src/index.ts'
+import { once } from 'node:events'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { join } from 'node:path'
+import process from 'node:process'
+import { installModelSelection } from '@deepseek-ai/dsh-agent'
+import { createSystemMessage, createUserMessage, LlmAdapter, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
+
+export const inject = [
+  'agents',
+  'agentPresets',
+  'interactions',
+  'sessions',
+  'sessionPersistence',
+  'sessionController',
+  'sandboxPolicy',
+  'loader',
+  'llm',
+  'tools',
+  'extensionModes',
+  'settings',
+  'workspaceRegistry',
+]
+
+/** @param ctx - Installed original runtime. @returns Observed runtime facts without sending any model requests. */
+async function qualify(ctx: Context): Promise<object> {
+  const handles: AgentHandle[] = []
+  try {
+    await ctx.loader.await()
+    const workspace = await ctx.workspaceRegistry.create(process.env.DSH_HOME!, 'Extension acceptance workspace')
+    const roster = await ctx.agentPresets.list()
+    const modes = [
+      'standard',
+      'security',
+      'reverse',
+      'writing',
+    ]
+    for (const id of modes) {
+      const row = roster.find(row => row.id === id)
+      if (!row || row.broken !== undefined) {
+        const entries = [
+          ...ctx.loader.entries(),
+        ].filter(entry => entry.options.name === '@dsh-extensions/configuration').map(entry => ({
+          id: entry.id,
+          config: entry.options.config as object,
+          state: entry.fiber?.state,
+        }))
+        throw new Error(`Mode ${id} is unavailable: ${JSON.stringify({ row, roster, entries })}`)
+      }
+      const handle = await ctx.agents.create({
+        sessionId: SessionId(`acceptance-${id}`),
+        meta: { cwd: process.env.DSH_HOME!, agentPreset: id },
+        setup: async (scope) => {
+          installModelSelection(scope)
+          await ctx.agentPresets.mount(scope, id)
+        },
+      })
+      handles.push(handle)
+      await workspace.attachSession(handle.agent.id)
+      if (id === 'standard') {
+        handle.agent.session.append('turn/start', { turn: 1 })
+        handle.agent.session.append('step/start', { turn: 1, step: 1 })
+        handle.agent.session.append('system/message', {
+          turn: 1,
+          step: 1,
+          message: createSystemMessage(''),
+        }, { surfaceOp: 'append' })
+        handle.agent.session.append('step/end', { turn: 1, step: 1 })
+        handle.agent.session.append('user/message', createUserMessage({
+          source: { kind: 'user' },
+          content: [
+            { type: 'text', text: 'Extension layout verification' },
+          ],
+        }), { surfaceOp: 'append' })
+        handle.agent.session.append('todo/write', {
+          todos: [
+            { content: 'Inspect extension settings', status: 'completed' },
+            { content: 'Verify layout and scrolling', status: 'in_progress' },
+            { content: 'Complete original-runtime acceptance', status: 'pending' },
+          ],
+        })
+        handle.agent.session.append('turn/end', {
+          turn: 1,
+          reason: { kind: 'completed' },
+        })
+      }
+      if (!await ctx.sessions.flush(handle.agent.session))
+        throw new Error(`Mode ${id} did not persist`)
+    }
+    const primary = handles[0]!
+    await primary.dispose()
+    const restored = await ctx.sessionController.resolveAgent(primary.agent.id)
+    if ('error' in restored)
+      throw restored.error
+    const parent = restored.agent
+    const signal = new AbortController().signal
+    setSandboxMode(parent.session, 'danger-full-access')
+    setApprovalPolicy(parent.session, 'never')
+    let toolSequence = 0
+    const runTool = async (name: string, args: object): Promise<ToolExecutionResult> => {
+      const output = await ctx.tools.execute({
+        agent: parent,
+        signal,
+        calls: [
+          {
+            type: 'tool-call',
+            id: ToolCallId(`rtk-acceptance-${++toolSequence}`),
+            name,
+            arguments: JSON.stringify(args),
+          },
+        ],
+      })
+      const result = output.results[0]?.result
+      if (result === undefined || result.isError)
+        throw new Error(`Native ${name} failed: ${JSON.stringify(result)}`)
+      return result
+    }
+    const text = (result: ToolExecutionResult): string => result.content.flatMap(block => block.type === 'text'
+      ? [block.text]
+      : []).join('\n')
+    const line = 'rtk acceptance progress line with all original bytes retained'
+    const command = `for i in {1..100}; do printf '%s\n' '${line}'; done; printf '%s\n' 'fixture-finished'`
+    const original = `${`${line}\n`.repeat(100)}fixture-finished\n`
+    const compressed = await runTool('bash', { command })
+    const locator = /original: ([^;\n]+);/u.exec(text(compressed))?.[1]
+    if (locator === undefined || await readFile(locator, 'utf8') !== original)
+      throw new Error('RTK original output could not be recovered exactly')
+    const recovered = await runTool('read', { file_path: locator })
+    if (!text(recovered).includes('fixture-finished'))
+      throw new Error('Native read did not recover the RTK original')
+    await runTool('rtk_control', { action: 'bypass_next', tool: 'bash' })
+    const bypassed = await runTool('bash', { command })
+    if (text(bypassed) !== original || JSON.stringify(bypassed.value) !== JSON.stringify(compressed.value))
+      throw new Error('RTK bypass changed the command result')
+    const failed = await runTool('bash', { command: 'printf \'%s\n\' \'expected-fixture-failure\'; exit 7' })
+    if (!text(failed).includes('[exit code: 7]') || text(failed).includes('[rtk-hooks:'))
+      throw new Error('RTK changed a failed command')
+    const searchRoot = join(process.env.DSH_HOME!, 'rtk-native-search-fixture-with-long-directory-name')
+    await mkdir(searchRoot, { recursive: true })
+    await Promise.all(Array.from({ length: 60 }, async (_, i) => writeFile(join(searchRoot, `sample-${i}.txt`), 'fixture-search-marker\n')))
+    const glob = await runTool('glob', { pattern: '*.txt', path: searchRoot })
+    if (!text(glob).includes('rtk-hooks: native-glob'))
+      throw new Error('RTK did not compress the current native glob result')
+    await writeFile(join(searchRoot, 'grep.txt'), 'fixture-search-marker\n'.repeat(200))
+    const grep = await runTool('grep', {
+      pattern: 'fixture-search-marker',
+      path: join(searchRoot, 'grep.txt'),
+    })
+    if (!text(grep).includes('rtk-hooks: native-grep'))
+      throw new Error('RTK did not compress the current native grep result')
+    await ctx.extensionModes.change(parent.id, 'reverse', signal)
+    const changedMode = ctx.agentPresets.presetForSession(parent.session)
+    if (changedMode !== 'reverse')
+      throw new Error('Existing-conversation mode change was not recorded')
+    await ctx.extensionModes.change(parent.id, 'standard', signal)
+
+    const side = await ctx.interactions.execute({ kind: 'side', sessionId: parent.id }, signal)
+    const reset = await ctx.interactions.execute({ kind: 'reset', sessionId: side.sessionId, cause: 'manual' }, signal)
+    const quick = await ctx.interactions.execute({ kind: 'btw', sessionId: parent.id }, signal)
+    const quickAgent = ctx.agents.get(quick.sessionId)
+    if (!quickAgent)
+      throw new Error('Quick question Agent was not retained')
+    const quickPermission = ctx.sandboxPolicy.resolve({ session: quickAgent.session }).mode
+    await ctx.interactions.execute({ kind: 'close-btw', sessionId: quick.sessionId }, signal)
+    parent.model.select({ provider: 'extension-acceptance', model: 'fixture' })
+    class PredictionAdapter extends LlmAdapter {
+      override async resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
+        return Promise.resolve({
+          provider,
+          id: model,
+          name: model,
+          reasoning: {
+            efforts: ['off', 'low', 'high'].map(id => ({
+              id: ReasoningEffortId(id),
+              name: id,
+            })),
+            defaultEffort: ReasoningEffortId('high'),
+          },
+        })
+      }
+
+      override async* stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
+        if (options.reasoningEffort !== 'off' || options.maxTokens !== 512)
+          throw new Error('Input prediction inherited an expensive conversation budget')
+        yield { type: 'text-delta', index: 0, text: ' continue' }
+        yield {
+          type: 'finish',
+          reason: { kind: 'stop' },
+        }
+      }
+    }
+    const disposeStream = ctx.llm.registerAdapter(['extension-acceptance'], new PredictionAdapter())
+    let prediction: string | undefined
+    try {
+      prediction = (await ctx.interactions.execute({
+        kind: 'predict',
+        sessionId: parent.id,
+        draft: 'Please',
+        revision: 1,
+        locale: 'en',
+      }, signal)).suggestion
+    }
+    finally {
+      disposeStream()
+    }
+    if (!await ctx.sessions.flush(parent.session))
+      throw new Error('Acceptance history did not persist')
+    const durable = await ctx.sessionPersistence.open(parent.id, 'read')
+    try {
+      const { events } = await durable.read()
+      if (!events.some(event => event.type === 'system/message') || !events.some(event => event.type === 'plugin:input/prediction'))
+        throw new Error('Durable acceptance history is incomplete')
+    }
+    finally {
+      await durable.close()
+    }
+    return {
+      durableReadback: true,
+      modes,
+      rtk: {
+        originalRecovered: true,
+        bypassed: true,
+        failurePreserved: true,
+        nativeSearch: true,
+      },
+      changedMode,
+      restored: true,
+      prediction,
+      predictionRecords: (await parent.session.readEvents()).filter(event => event.type === 'plugin:input/prediction').length,
+      standardModules: ctx.agentPresets.inspectCompositions(parent.ctx).flatMap(row => row.modules.map(module => module.moduleName)),
+      professionalMetadata: roster.filter(row => ['security', 'reverse', 'writing'].includes(row.id)),
+      sideReset: side.sessionId !== reset.sessionId,
+      oldSidePreserved: await ctx.sessionPersistence.stat(side.sessionId) !== undefined,
+      quickPermission,
+      quickClosed: ctx.agents.get(quick.sessionId) === undefined,
+    }
+  }
+  finally {
+    await Promise.all(handles.map(async handle => handle.dispose()))
+  }
+}
+
+/** @param ctx - Test plugin scope owned by dsh. @returns Completion of the loopback acceptance endpoint registration. */
+export async function apply(ctx: Context): Promise<void> {
+  const info = process.env.DSH_EXTENSION_ACCEPTANCE_INFO
+  if (info === undefined || info === '')
+    throw new Error('Acceptance endpoint file is required')
+  const server = createServer((request, response) => {
+    if (request.url !== '/acceptance') {
+      response.writeHead(404).end()
+      return
+    }
+    void qualify(ctx).then((report) => {
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(report))
+    }, (error: unknown) => {
+      response.writeHead(500, { 'content-type': 'text/plain' }).end(error instanceof Error
+        ? error.stack
+        : String(error))
+    })
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  ctx.effect(() => async () => new Promise<void>((resolve, reject) => {
+    server.close(error => error
+      ? reject(error)
+      : resolve())
+  }))
+  const address = server.address()
+  if (address === null || typeof address === 'string')
+    throw new Error('Acceptance endpoint did not bind to TCP')
+  await writeFile(info, `http://127.0.0.1:${address.port}/acceptance`)
+}

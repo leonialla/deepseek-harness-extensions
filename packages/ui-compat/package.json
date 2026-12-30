@@ -1,0 +1,54 @@
+{
+  "name": "@dsh-extensions/ui-compat",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "提供共享界面控件、浮层辅助和按应用语言格式化的日期、数字与精确小数。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "development": "./src/client/index.tsx",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    }
+  },
+  "files": [
+    "LICENSE",
+    "LICENSE.upstream-MIT",
+    "NOTICE",
+    "README.md",
+    "lib",
+    "src"
+  ],
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ],
+      "external": []
+    }
+  },
+  "scripts": {
+    "build": "tsdown --config-loader native"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.2.1 || 4.3.0",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.3.1"
+  },
+  "dependencies": {
+    "clsx": "catalog:"
+  },
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev"
+  }
+}

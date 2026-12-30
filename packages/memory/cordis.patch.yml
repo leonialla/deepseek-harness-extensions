@@ -1,0 +1,5 @@
+- insert:
+    - id: memory
+      name: '@dsh-extensions/memory'
+      config:
+        enabled: false

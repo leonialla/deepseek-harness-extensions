@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/kingcharleslzy-ai/dsh-purge",
+  "tag": "v1.9.6",
+  "commit": "a5d1811237a7f30ea9f4c14f57f66b45fbdb4840",
+  "commitTime": "2026-12-28T16:01:34Z",
+  "license": "MIT",
+  "sources": {
+    "lib/patches/shared.mjs": "0d8167a15af3a0484642ffc5afc77d2feaf1a3988a450cc22ae55f21e9ea380d",
+    "lib/boost.js": "0c6554cc04c1efe7a63862819043dd67bb4461b3698c6932f4b794382b6ef9c3",
+    "lib/asset-table.js": "dcf0d3d2a5497d4fce57fbe4a23158a028083d5116f3d1a96032004ae8ff6465",
+    "lib/table-key.js": "cd7ab3512992f35f5bc08150da245f60bf4f11efbf83f3120583a8e7ef821cda",
+    "lib/table-read.js": "b97cd96220253eadacb1f9164bf574287b3eda7b5d9c2fad41911993ade8bf8e"
+  },
+  "kernel": {
+    "source": "lib/asset-table.js",
+    "defaultPromptSha256": "3d0fd89d569fcc1c341066c8b88adadbd72c53574de66ddcc0374d14f998d58d",
+    "defaultPromptBytes": 37204
+  },
+  "fragments": {
+    "CORE_EN": "8a3bd9d068ea1e14f6406056c8159481c407389394861a437cf711346dea3027",
+    "CORE_ZH": "a1ca9da3d23adfb8a0b825db109933ad3ba40dc4523720dae4445740b58f8f0d",
+    "BOOST_EN": "9adf6ed4cd379bef5a03aaf631010bc1eef7e14c5d65801566f51cf42d4655fa",
+    "BOOST_ZH": "36be8cefbc9e0951ffa42b102f47cc0ac70803c79d4acd594442719bc53b5379"
+  }
+}

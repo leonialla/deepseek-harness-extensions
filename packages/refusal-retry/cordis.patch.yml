@@ -1,0 +1,3 @@
+- insert:
+    - id: refusal-retry
+      name: '@dsh-extensions/refusal-retry'
