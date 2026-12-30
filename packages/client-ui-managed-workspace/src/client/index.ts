@@ -9,9 +9,9 @@ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import type { ManagedWorkspaceKey } from '../types.ts'
 import { withRemoteNamespaces } from '@dsh-extensions/core'
+import { de, en, es, fr, ja, pt, ru, zh } from '../locales.ts'
 import { managedWorkspaceRemote } from '../remote.ts'
 import { ManagedSessionLauncher } from './launcher.ts'
-import { de, en, es, fr, ja, pt, ru, zh } from './locales.ts'
 import { NewSessionActions } from './NewSessionActions.tsx'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' { interface LocaleNamespaceMap { 'extensions.managedWorkspace': ManagedWorkspaceKey } }
@@ -27,7 +27,7 @@ export async function apply(ctx: Context): Promise<void> {
     const launcher = new ManagedSessionLauncher({
       ensure: async (signal) => {
         const response = await managedWorkspaceRemote.methods['managedWorkspace/ensure'].invoke(scope.remote, {
-          title: t('ungrouped'),
+          title: t('defaultWorkspace'),
         }, signal)
         if (!response.ok)
           throw response.error

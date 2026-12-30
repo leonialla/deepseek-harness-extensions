@@ -1,5 +1,12 @@
 /** Settled-width detection with drag suppression and a manual-exit rearm distance. */
-import type { FullViewSample } from '../types.ts'
+import type { FullViewActiveTab, FullViewSample } from '../types.ts'
+
+/** Every dockable provider can fill the workspace, including an empty file tree. */
+export function fullViewTarget(sessionId: string | undefined, tab: FullViewActiveTab | undefined): string | undefined {
+  return sessionId === undefined || tab === undefined
+    ? undefined
+    : JSON.stringify([sessionId, tab.kind, tab.id])
+}
 
 /** Wait for an eligible geometry to settle; disposal cancels every pending entry. */
 export class FullViewTrigger {

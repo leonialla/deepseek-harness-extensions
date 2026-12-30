@@ -17,7 +17,7 @@
 | [client-ui-finance](../packages/client-ui-finance/README.md) | 提供余额、费用报表与使用限额的统一设置入口。 | balance、client-ui-balance、client-ui-costs、client-ui-finance-core、client-ui-spend-limit、core、spend-limit |
 | [client-ui-finance-core](../packages/client-ui-finance-core/README.md) | 提供费用界面的通用控件、图标与时间范围选择。 | — |
 | [client-ui-locale-zh](../packages/client-ui-locale-zh/README.md) | 提供简洁自然的简体中文界面。 | — |
-| [client-ui-managed-workspace](../packages/client-ui-managed-workspace/README.md) | 提供免选项目的新会话，自动维护未分组目录。 | core |
+| [client-ui-managed-workspace](../packages/client-ui-managed-workspace/README.md) | 提供免选项目的新会话，自动维护默认工作区目录。 | core |
 | [client-ui-mode-materials](../packages/client-ui-mode-materials/README.md) | 提供专业模式的资料管理与工具状态界面。 | api-mode-dossiers、client-ui-agent-preset、client-ui-settings-memory、core、ui-compat |
 | [client-ui-model-selection](../packages/client-ui-model-selection/README.md) | 提供模型搜索、排序、选择与来源标记。 | client-ui-model-source、core、ui-compat |
 | [client-ui-model-source](../packages/client-ui-model-source/README.md) | 提供模型来源分类与渠道标记。 | — |

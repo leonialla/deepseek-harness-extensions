@@ -24,4 +24,4 @@ SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和�
 
 full view 保留左侧菜单，并在内容区顶部提供并列的「对话」「工作区」标签。切换时通过原版面板命令显示已有内容，保留会话草稿、文件、浏览器、终端及其标签状态；退出后恢复原版并排布局。收起菜单后随可用空间扩展，窗口尺寸变化和拖动期间不播放宽度过渡，减少动态尺寸下的追赶。进入与退出使用同一段宽度过渡，系统减少动态效果时直接切换。
 
-自动 full view 根据预览实际宽度、用户请求的拖动宽度和扣除左侧菜单后的可用宽度判断：达到 `autoFullViewWidth`（默认 900px）或内容区的 `autoFullViewRatio`（默认 0.72）时（包含对话最小宽度导致预览被夹紧的情况），等拖动结束并稳定 `autoFullViewDelayMs`（默认 180ms）后进入。设宽度为 0 可关闭自动进入。手动退出后，须先缩窄超过 `autoFullViewHysteresis`（默认 48px）再重新跨过阈值才会再次触发；隐藏面板、浮动面板与非文件标签不自动进入。`fullViewTransitionMs` 默认 220ms；所有选项均可在 profile 中配置。
+自动 full view 根据预览实际宽度、用户请求的拖动宽度和扣除左侧菜单后的可用宽度判断：达到 `autoFullViewWidth`（默认 900px）或内容区的 `autoFullViewRatio`（默认 0.72）时（包含对话最小宽度导致预览被夹紧的情况），等拖动结束并稳定 `autoFullViewDelayMs`（默认 180ms）后进入。设宽度为 0 可关闭自动进入。手动退出后，须先缩窄超过 `autoFullViewHysteresis`（默认 48px）再重新跨过阈值才会再次触发；文件树（包括空目录）、文本预览、终端、浏览器及其他可停靠标签均可自动进入；隐藏或浮动面板不自动进入。`fullViewTransitionMs` 默认 220ms；所有选项均可在 profile 中配置。

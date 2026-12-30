@@ -12,6 +12,7 @@ import { FULL_VIEW_DEFAULTS } from '../types.ts'
 import { FileBreadcrumbs } from './FileBreadcrumbs.tsx'
 import { FilesTabTitle } from './FilesTabTitle.tsx'
 import { FileTabTitle } from './FileTabTitle.tsx'
+import { fullViewTarget } from './full-view-trigger.ts'
 import fullView from './full-view.css?inline'
 import { FullViewCoordinator } from './FullViewCoordinator.tsx'
 import icons from './icons.generated.css?inline'
@@ -39,9 +40,7 @@ export function apply(ctx: Context, config: SyncedConfig<FileNavigationConfig>):
   const target = (): string | undefined => {
     const sessionId = ctx.sidebarRight.mounted.getSnapshot()
     const tab = ctx.sidebarRight.active()
-    return sessionId !== undefined && tab?.kind === 'text'
-      ? `${sessionId}:${tab.id}`
-      : undefined
+    return fullViewTarget(sessionId, tab)
   }
   const controls: FullViewControls = {
     read: () => ({

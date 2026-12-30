@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { WorkspaceId } from '@deepseek-ai/dsh-workspace'
 import { afterEach, expect, it, vi } from 'vitest'
+import { de, en, es, fr, ja, pt, ru, zh } from '../src/locales.ts'
 import { ManagedWorkspace } from '../src/managed.ts'
 
 const roots: string[] = []
@@ -22,6 +23,7 @@ async function fixture() {
       const value = {
         id: WorkspaceId('managed'),
         title,
+        setTitle: async (next: string) => { Object.assign(value, { title: next }) },
       } as Workspace
       records.set(path, value)
       return value
@@ -40,15 +42,44 @@ async function fixture() {
 it('creates one real managed directory and reuses the native account across requests and plugin restarts', async () => {
   const f = await fixture()
   const signal = new AbortController().signal
-  const results = await Promise.all(Array.from({ length: 4 }, async () => f.managed.ensure('未分组', signal)))
+  const results = await Promise.all(Array.from({ length: 4 }, async () => f.managed.ensure('默认工作区', signal)))
   expect(new Set(results.map(row => row.workspaceId)).size).toBe(1)
-  expect(f.registry.create).toHaveBeenCalledExactlyOnceWith(results[0]!.path, '未分组')
+  expect(f.registry.create).toHaveBeenCalledExactlyOnceWith(results[0]!.path, '默认工作区')
   await writeFile(join(f.path, 'notes.txt'), 'existing user content')
   const restarted = new ManagedWorkspace(f.path, f.registry)
-  expect(await restarted.ensure('Ungrouped', signal)).toEqual(results[0])
+  expect(await restarted.ensure('Default workspace', signal)).toEqual(results[0])
   expect(f.registry.create).toHaveBeenCalledTimes(1)
   expect(await readFile(join(f.path, 'notes.txt'), 'utf8')).toBe('existing user content')
-  expect(f.records.get(results[0]!.path)?.title).toBe('未分组')
+  expect(f.records.get(results[0]!.path)?.title).toBe('默认工作区')
+})
+
+it.each([
+  ['未分组', zh],
+  ['Ungrouped', en],
+  ['未分類', ja],
+  ['Sin agrupar', es],
+  ['Sans groupe', fr],
+  ['Nicht gruppiert', de],
+  ['Без группы', ru],
+  ['Sem grupo', pt],
+] as const)('renames the legacy %s title without recreating its workspace or moving files', async (oldTitle, messages) => {
+  const f = await fixture()
+  const signal = new AbortController().signal
+  const original = await f.managed.ensure(oldTitle, signal)
+  await writeFile(join(f.path, 'notes.txt'), 'preserve me')
+  expect(await new ManagedWorkspace(f.path, f.registry).ensure(messages.defaultWorkspace, signal)).toEqual(original)
+  expect(f.records.get(original.path)?.title).toBe(messages.defaultWorkspace)
+  expect(f.registry.create).toHaveBeenCalledTimes(1)
+  expect(await readFile(join(f.path, 'notes.txt'), 'utf8')).toBe('preserve me')
+})
+
+it('preserves a title chosen by the user', async () => {
+  const f = await fixture()
+  const signal = new AbortController().signal
+  const original = await f.managed.ensure('我的工作台', signal)
+  await f.managed.ensure('默认工作区', signal)
+  expect(f.records.get(original.path)?.title).toBe('我的工作台')
+  expect(f.registry.create).toHaveBeenCalledTimes(1)
 })
 
 it('does no work for a cancelled call and can recover after a failed registry operation', async () => {
@@ -60,4 +91,11 @@ it('does no work for a cancelled call and can recover after a failed registry op
   f.registry.create.mockRejectedValueOnce(new Error('disk unavailable'))
   await expect(f.managed.ensure('未分组', new AbortController().signal)).rejects.toThrow('disk unavailable')
   expect(await f.managed.ensure('未分组', new AbortController().signal)).toMatchObject({ workspaceId: 'managed' })
+})
+
+it.each(Object.entries({ en, zh, ja, es, fr, de, ru, pt }))('creates the managed workspace with the %s locale title', async (_locale, messages) => {
+  const f = await fixture()
+  const result = await f.managed.ensure(messages.defaultWorkspace, new AbortController().signal)
+  expect(f.records.get(result.path)?.title).toBe(messages.defaultWorkspace)
+  expect(f.registry.create).toHaveBeenCalledExactlyOnceWith(result.path, messages.defaultWorkspace)
 })

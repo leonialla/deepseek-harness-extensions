@@ -21,6 +21,7 @@ import { createSystemMessage, createUserMessage, LlmAdapter, ReasoningEffortId, 
 import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
+import { zh as managedWorkspaceChinese, en as managedWorkspaceEnglish } from '../../packages/client-ui-managed-workspace/src/locales.ts'
 
 export const inject = [
   'agents',
@@ -253,10 +254,10 @@ async function qualify(ctx: Context): Promise<object> {
     finally {
       await durable.close()
     }
-    const managed = await ctx.managedWorkspace.ensure('未分组', signal)
+    const managed = await ctx.managedWorkspace.ensure(managedWorkspaceEnglish.defaultWorkspace, signal)
     const note = join(managed.path, 'acceptance-note.txt')
     await writeFile(note, 'Preserved managed workspace content')
-    const repeated = await ctx.managedWorkspace.ensure('Another display language', signal)
+    const repeated = await ctx.managedWorkspace.ensure(managedWorkspaceChinese.defaultWorkspace, signal)
     const created = await ctx.sessionController.create({ workspaceId: managed.workspaceId, agentPreset: 'standard' })
     const managedAgent = await ctx.sessionController.resolveAgent(created.sessionId)
     if ('error' in managedAgent)

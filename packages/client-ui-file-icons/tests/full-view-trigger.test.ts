@@ -1,10 +1,36 @@
 import type { FullViewSample } from '../src/types.ts'
 import { afterEach, expect, it, vi } from 'vitest'
-import { FullViewTrigger } from '../src/client/full-view-trigger.ts'
+import { fullViewTarget, FullViewTrigger } from '../src/client/full-view-trigger.ts'
 import { FULL_VIEW_DEFAULTS } from '../src/types.ts'
 
 afterEach(() => {
   vi.useRealTimers()
+})
+
+it.each([
+  'files',
+  'text',
+  'terminal',
+  'browser',
+  'guide',
+  'third-party-resource',
+])('automatically expands the %s provider after a settled drag', (kind) => {
+  const target = fullViewTarget('session', { id: 'tab', kind })
+  const s = scenario({
+    target,
+    dragging: true,
+    width: 832,
+    requestedWidth: 1117,
+    availableWidth: 1299,
+  })
+  s.trigger.sample()
+  vi.advanceTimersByTime(500)
+  expect(s.enter).not.toHaveBeenCalled()
+  s.update({ dragging: false })
+  vi.advanceTimersByTime(180)
+  expect(s.enter).toHaveBeenCalledExactlyOnceWith(target)
+  expect(fullViewTarget(undefined, { id: 'tab', kind })).toBeUndefined()
+  expect(fullViewTarget('session', undefined)).toBeUndefined()
 })
 
 function scenario(overrides: Partial<FullViewSample> = {}) {

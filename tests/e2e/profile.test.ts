@@ -11,6 +11,7 @@ import { promisify } from 'node:util'
 import { build } from 'tsdown'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
+import { en as managedWorkspaceEnglish } from '../../packages/client-ui-managed-workspace/src/locales.ts'
 
 function installedCli(): string {
   const executable = process.env.DSH_EXTENSION_DSH_CLI
@@ -206,7 +207,7 @@ it('loads the full extension bundle in original dsh and restores the profile aft
       managedWorkspace: {
         reused: true,
         preserved: true,
-        title: '未分组',
+        title: managedWorkspaceEnglish.defaultWorkspace,
         member: true,
         preset: 'standard',
         directory: true,

@@ -2,6 +2,17 @@ import type WorkspaceRegistry from '@deepseek-ai/dsh-workspace'
 import type { ManagedWorkspaceResult } from './types.ts'
 import { mkdir, realpath } from 'node:fs/promises'
 
+const legacyTitles = new Set([
+  'Ungrouped',
+  '未分组',
+  '未分類',
+  'Sin agrupar',
+  'Sans groupe',
+  'Nicht gruppiert',
+  'Без группы',
+  'Sem grupo',
+])
+
 /** Resolves one durable real workspace without storing a parallel membership index. */
 export class ManagedWorkspace {
   private pending: Promise<ManagedWorkspaceResult> | undefined
@@ -22,6 +33,8 @@ export class ManagedWorkspace {
     await mkdir(this.path, { recursive: true })
     const path = await realpath(this.path)
     const workspace = await this.registry.resolveByPath(path) ?? await this.registry.create(path, title)
+    if (legacyTitles.has(workspace.title) && workspace.title !== title)
+      await workspace.setTitle(title)
     return { workspaceId: workspace.id, path }
   }
 }

@@ -55,3 +55,6 @@ export interface FullViewSample {
   readonly dragging: boolean
   readonly options: FullViewOptions
 }
+
+/** Public docked-tab identity, independent of the resource provider. */
+export interface FullViewActiveTab { readonly id: string, readonly kind: string }

@@ -24,7 +24,7 @@ project, without an implication of endorsement by either upstream.
 
 | Area                | Included capabilities                                                                                                             |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| Conversations | Managed Ungrouped sessions without choosing a project, Standard mode for new tasks, side conversations, inline next-message suggestions, and optional memory |
+| Conversations | Managed Default workspace sessions without choosing a project, Standard mode for new tasks, side conversations, inline next-message suggestions, and optional memory |
 | Modes               | Security, reverse engineering, and writing presets with their own materials and settings; mode colors in session rows and pickers |
 | Models and spending | Provider badges, model and reasoning controls, Agent team settings, balance history, spending reports, and optional limits        |
 | Tools               | Optional session proxy integration, RTK output compression, REA integration, and offline reference material                       |
@@ -41,7 +41,7 @@ pnpm version declared in [package.json](package.json).
 Install the prebuilt release directly into your DSH profile:
 
 ```sh
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.2/dsh-extensions-0.1.2.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.3/dsh-extensions-0.1.3.tgz --ignore-scripts
 ```
 
 The archive contains all internal plugins, including RTK output compression and the terminal interface. No source
