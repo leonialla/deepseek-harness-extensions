@@ -1,4 +1,5 @@
 import type { Agent } from '@deepseek-ai/dsh-agent'
+import type {} from '../../../tooling/test-support/runtime-context.ts'
 import { Context } from '@deepseek-ai/cordis'
 import { mountAgentLoopTestDependencies, scopedAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'

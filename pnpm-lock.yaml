@@ -1901,6 +1901,9 @@ importers:
       '@deepseek-ai/dsh-typert-protocol':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
+      '@deepseek-ai/dsh-typert-registry':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@deepseek-ai/dsh-util-values':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
@@ -1938,6 +1941,9 @@ importers:
       '@deepseek-ai/cordis':
         specifier: 4.2.1 || 4.3.0
         version: 4.3.0(@deepseek-ai/cordis-plugin-include@1.3.0)(@deepseek-ai/cordis-plugin-loader@1.3.0)
+      '@deepseek-ai/dsh-client-locale':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@deepseek-ai/dsh-client-store':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
@@ -1993,6 +1999,9 @@ importers:
       '@deepseek-ai/dsh-api-remotes':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-scope@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
+      '@deepseek-ai/dsh-client-locale':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@deepseek-ai/dsh-client-resources':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
@@ -2213,6 +2222,9 @@ importers:
         specifier: 4.2.1 || 4.3.0
         version: 4.3.0(@deepseek-ai/cordis-plugin-include@1.3.0)(@deepseek-ai/cordis-plugin-loader@1.3.0)
       '@deepseek-ai/dsh-client-ui-primitives':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-ui-slots':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
     devDependencies:
@@ -2513,6 +2525,9 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1
     devDependencies:
+      '@deepseek-ai/dsh-client-resources':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@dsh-extensions/build-config':
         specifier: workspace:*
         version: link:../../tooling/build-config
@@ -2591,6 +2606,9 @@ importers:
       '@deepseek-ai/dsh-typert-protocol':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
+      '@deepseek-ai/dsh-typert-registry':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@deepseek-ai/dsh-util-values':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
@@ -2714,6 +2732,9 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1
     devDependencies:
+      '@deepseek-ai/dsh-client-resources':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@dsh-extensions/build-config':
         specifier: workspace:*
         version: link:../../tooling/build-config
@@ -3835,6 +3856,9 @@ importers:
         specifier: workspace:*
         version: link:../uncensored-armor
     devDependencies:
+      '@deepseek-ai/dsh-tools':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(2bd84152111edd266fc063e424ec975d)
       '@dsh-extensions/build-config':
         specifier: workspace:*
         version: link:../../tooling/build-config

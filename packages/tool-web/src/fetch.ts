@@ -1,3 +1,4 @@
+/// <reference path="./turndown-plugin-gfm.d.ts" />
 import type { Context } from '@deepseek-ai/cordis'
 /**
  * The model-facing `web_fetch` tool. This module owns its schema, validation, and presentation;

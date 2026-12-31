@@ -32,13 +32,6 @@ const commands: Record<string, string[]> = {
     'run',
     'build',
   ],
-  'typecheck': [
-    'exec',
-    'tsc',
-    '--project',
-    'tsconfig.host.json',
-    '--noEmit',
-  ],
   'lint': [
     'exec',
     'eslint',
@@ -97,6 +90,7 @@ const commands: Record<string, string[]> = {
   ],
 }
 const scripts: Record<string, string[]> = {
+  'typecheck': ['scripts/typecheck.ts'],
   'check': ['scripts/quality-gate.ts'],
   'check:full': ['scripts/quality-gate.ts', '--integration'],
   'test:native': ['scripts/run-native-tests.ts'],
@@ -141,15 +135,6 @@ async function execute(context: IsolationContext, marker: string): Promise<void>
       ...commands[task]!,
       ...args,
     ], { cwd: root, env, stdio: 'inherit' })
-    if (task === 'typecheck') {
-      runPnpm([
-        'exec',
-        'tsc',
-        '--project',
-        'tsconfig.client.json',
-        '--noEmit',
-      ], { cwd: root, env, stdio: 'inherit' })
-    }
   }
 }
 

@@ -1,3 +1,4 @@
+import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { AccountKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {

@@ -8,10 +8,10 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { ContextSnapshotSection, UserMessage } from '@deepseek-ai/dsh-llm'
+import type { UserMessage } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-session-projection'
 import type {} from '@deepseek-ai/dsh-tools'
-import type { MemoryId, MemoryRecord, MemoryScope, MemoryType } from './types.ts'
+import type { MemoryRecord, MemoryScope, MemoryType } from './types.ts'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import z from '@deepseek-ai/schemastery'
@@ -19,23 +19,6 @@ import { extractionProjection } from './extraction-projection.ts'
 import { extractionStatus, extractTurn } from './extraction.ts'
 import { resolveSessionScope } from './scope.ts'
 import { MEMORY_TYPES } from './spec.ts'
-
-declare module '@deepseek-ai/dsh-llm/types' {
-  interface MessageSourceMap {
-    /**
-     * Memory records retrieved for one request. The entries name every record
-     * and revision the message carried, so the exact set is reconstructable
-     * from the Session log.
-     * @persistenceAttribution
-     */
-    'memory-context': {
-      kind: 'memory-context'
-      form: 'snapshot'
-      sections: readonly ContextSnapshotSection[]
-      entries: readonly { readonly id: MemoryId, readonly version: number }[]
-    }
-  }
-}
 
 /** Cordis plugin name used by loader diagnostics. */
 export const name = 'memory-agent'

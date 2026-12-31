@@ -86,6 +86,7 @@ export default defineConfig({
         'tooling/*/src/**/*.ts',
         'scripts/package-catalog.ts',
         'scripts/repository-structure.ts',
+        'scripts/typecheck.ts',
         'scripts/*file-icons.ts',
         'scripts/isolation-context.ts',
         'scripts/isolated-workspace.ts',

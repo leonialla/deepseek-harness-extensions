@@ -32,6 +32,7 @@
   "peerDependencies": {
     "@deepseek-ai/cordis": "4.2.1 || 4.3.0",
     "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-client-locale": "0.4.0-rc.2",
     "@deepseek-ai/dsh-client-resources": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
     "@deepseek-ai/dsh-client-store": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
     "@deepseek-ai/dsh-client-ui-conversation": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",

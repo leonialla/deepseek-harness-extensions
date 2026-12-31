@@ -1,3 +1,4 @@
+import type {} from '@deepseek-ai/dsh-client-resources/client'
 import type {
   SecurityProxyCaptureExport,
   SecurityProxyFlowDetail,

@@ -63,6 +63,7 @@
     "@dsh-extensions/uncensored-armor": "workspace:*"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-tools": "catalog:",
     "@dsh-extensions/build-config": "workspace:*",
     "tsdown": "catalog:dev",
     "typescript": "catalog:dev"

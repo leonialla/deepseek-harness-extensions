@@ -1,6 +1,8 @@
 import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type {} from '@deepseek-ai/dsh-client-ui-settings-account/client'
+import type {} from '@dsh-extensions/balance/remote'
 import type { BalancePreferences } from '@dsh-extensions/balance/types'
 import type { BalanceViewState } from './balance-controller.ts'
 import type { BalanceInjected } from './BalanceView.tsx'

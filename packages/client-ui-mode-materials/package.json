@@ -85,6 +85,7 @@
     "@dsh-extensions/ui-compat": "workspace:*"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-client-resources": "catalog:",
     "@dsh-extensions/build-config": "workspace:*",
     "tsdown": "catalog:dev",
     "typescript": "catalog:dev"

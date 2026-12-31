@@ -1,4 +1,5 @@
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type {} from '@deepseek-ai/dsh-client-resources/client'
 import type {
   CaseCollectionView,
   CaseSummary,
