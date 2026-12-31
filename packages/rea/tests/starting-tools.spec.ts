@@ -1,4 +1,4 @@
-/** The reverse preset's first move: one `rea_tools` call that enables the starting set. */
+/** REA discovery and sample-state guidance stays conditional on the current task. */
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { REA_STARTING_TOOLS, REA_TOOLS_DESCRIPTION } from '../src/starting-tools.ts'
@@ -17,15 +17,12 @@ it('names every starting tool in the tool description, in the order the first ca
   expect(REA_TOOLS_DESCRIPTION).toContain('reset closes')
 })
 
-it('tells the model to enable the set in the first call and open the sample before reading it', () => {
-  expect(persona).toContain('Start every sample analysis with one `rea_tools` call')
-  expect(persona).toContain('listed in that tool\'s description')
-  expect(persona).toContain('`open_binary` first, then the inspection tools')
-  expect(persona).toContain('do not search the catalog first')
-  // The failure rule from the plan: name what is missing and continue, never stall on one call.
-  expect(persona).toContain('name what is missing and continue')
-  expect(persona).toContain('query `rea_tools`')
-  expect(persona).toContain('proactively call `kb_search`')
-  expect(persona).toContain('`kb_read`')
-  expect(persona).toContain('`offset`')
+it('uses task-matched skills and supports existing evidence without forcing a backend call', () => {
+  expect(persona).toContain('Load a matching skill before its workflow')
+  expect(persona).toContain('general questions, or an unavailable backend')
+  expect(persona).not.toContain('Start every sample analysis')
+  expect(persona).not.toContain('do not search the catalog first')
+  expect(REA_TOOLS_DESCRIPTION).toContain('Enable only the subset needed')
+  expect(REA_TOOLS_DESCRIPTION).toContain('unless it is already loaded')
+  expect(REA_TOOLS_DESCRIPTION).toContain('only when project writes are requested and permitted')
 })

@@ -1,13 +1,18 @@
 import type { Config as MandateConfig } from '../src/index.ts'
 import type { MandateAssemblyContext } from '../src/mandates.ts'
 import { Context } from '@deepseek-ai/cordis'
+import { Loader } from '@deepseek-ai/cordis-plugin-loader'
 import { createVolatile, updateVolatile } from '@deepseek-ai/cosmokit'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { MemorySessionDataService, mountAgentLoopTestDependencies, scopedAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentPresetRegistry from '@deepseek-ai/dsh-agent-preset-registry'
+import PlanMode from '@deepseek-ai/dsh-plan-mode'
 
 import { SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import * as NativeRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import Tools, { defineTool } from '@deepseek-ai/dsh-tools'
 import { describe, expect, it, vi } from 'vitest'
 import { publishMemorySession } from '../../../tooling/test-support/memory-session.ts'
 import { apply, Config, inject, name } from '../src/index.ts'
@@ -33,6 +38,33 @@ interface Section {
   readonly text: string
 }
 
+async function mountTools(ctx: Context, allow?: string[]): Promise<void> {
+  if (ctx.get('tools'))
+    return
+  await ctx.plugin(Tools)
+  await ctx.plugin(NativeRegistry, { allow })
+  for (const tool of [
+    'rea_tools',
+    'kb_search',
+    'kb_read',
+    'pat_search',
+    'pat_read',
+  ]) {
+    ctx.tools.register(defineTool({
+      name: tool,
+      description: 'Read test evidence.',
+      parameters: {},
+      output: {
+        schema: { type: 'string' },
+        render: (_args, value) => [
+          { type: 'text', text: value },
+        ],
+      },
+      execute: async () => 'evidence',
+    }))
+  }
+}
+
 /**
  * Assemble one session's prompt with the plugin mounted, or without it when no
  * configuration is supplied.
@@ -48,6 +80,7 @@ async function sectionsOf(config: MandateConfig | undefined, preset: string): Pr
       await ctx.plugin(MemorySessionDataService)
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
+    await mountTools(ctx)
     if (config !== undefined)
       await ctx.plugin({ name, inject, apply, Config }, config)
     const registry = ctx.get('systemPrompt')
@@ -78,6 +111,120 @@ function headerContext(preset?: string): MandateAssemblyContext {
 }
 
 describe('mode tool mandates', () => {
+  it.each([false, true])('uses pending plan entry and exit before pre-step commits them (isolated=%s)', async (isolated) => {
+    const ctx = new Context()
+    try {
+      await mountAgentLoopTestDependencies(ctx)
+      await mountTools(ctx)
+      // Test dependencies already mounted the registry; contribute one available tool.
+      ctx.tools.register(defineTool({
+        name: 'rea_tools',
+        description: 'Read test evidence.',
+        parameters: {},
+        output: {
+          schema: { type: 'string' },
+          render: (_args, value) => [
+            { type: 'text', text: value },
+          ],
+        },
+        execute: async () => 'evidence',
+      }))
+      if (isolated) {
+        await ctx.plugin(Loader)
+        ctx.loader.builtins.plan = PlanMode
+        await ctx.plugin(AgentPresetRegistry, {})
+        await ctx.agentPresets.register({
+          id: 'reverse',
+          plugins: [
+            {
+              id: 'plan',
+              name: 'cordis:plan',
+              isolate: { planMode: true },
+              config: { section: 'Plan before execution.' },
+            },
+          ],
+        })
+      }
+      else {
+        await ctx.plugin(PlanMode, { section: 'Plan before execution.' })
+      }
+      await ctx.plugin({ name, inject, apply, Config }, { reaTools: true })
+      const agent = await scopedAgent(ctx, publishMemorySession(ctx, SessionId('reverse-pending-plan'), {
+        meta: { agentPreset: 'reverse' },
+      }))
+      if (isolated)
+        await ctx.agentPresets.mount(agent.ctx, 'reverse')
+      const controller = isolated
+        ? ctx.agentPresets.serviceFor(agent, 'planMode')!
+        : ctx.planMode
+      if (isolated)
+        expect(agent.ctx.get('planMode')).toBeUndefined()
+      // No pre-step has run: entry is queued while the logged selection is false.
+      agent.session.append('turn/start', { turn: 1 })
+      const text = async () => (await ctx.systemPrompt.assemble({ agent, scope: agent, session: agent.session })).sections.find(section => section.name === REA_SECTION)?.text
+      expect(await text()).toBe(REA_MANDATE)
+      expect(controller.set(agent, true)).toBe('queued')
+      expect(controller.get(agent)).toEqual({ active: false, pending: true })
+      expect(await text()).toBe('')
+      agent.session.append('plan/mode', { active: true })
+      expect(controller.set(agent, false)).toBe('queued')
+      expect(controller.get(agent)).toEqual({ active: true, pending: false })
+      expect(await text()).toBe(REA_MANDATE)
+    }
+    finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
+  it('generates no mandate while planning or answering a quick question, and resumes after plan exit', async () => {
+    const ctx = new Context()
+    try {
+      await ctx.plugin(SessionStore)
+      await ctx.plugin(MemorySessionDataService)
+      await ctx.plugin(SessionProjectionRegistry)
+      await ctx.plugin(SystemPrompt)
+      await mountTools(ctx)
+      apply(ctx, { reaTools: true, seepKnowledge: true })
+      const session = publishMemorySession(ctx, SessionId('reverse-plan'), {
+        meta: { agentPreset: 'reverse' },
+      })
+      const names = async (current = session) => (await ctx.systemPrompt.assemble({ session: current })).sections.filter(section => section.text !== '' && section.name.startsWith('mode-mandate:')).map(section => section.name)
+      expect(await names()).toEqual([REA_SECTION, SEEP_SECTION])
+      session.append('plan/mode', { active: true })
+      expect(await names()).toEqual([])
+      session.append('plan/mode', { active: false })
+      expect(await names()).toEqual([REA_SECTION, SEEP_SECTION])
+      const quick = publishMemorySession(ctx, SessionId('session-btw-00000000-0000-4000-8000-000000000000'), {
+        meta: { parentSession: session.id, agentPreset: 'reverse' },
+      })
+      expect(await names(quick)).toEqual([])
+    }
+    finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
+  it('does not generate requirements for tools excluded from the active registry', async () => {
+    const ctx = new Context()
+    try {
+      await ctx.plugin(SessionStore)
+      await ctx.plugin(MemorySessionDataService)
+      await ctx.plugin(SessionProjectionRegistry)
+      await ctx.plugin(SystemPrompt)
+      await mountTools(ctx, [])
+      apply(ctx, { payloadsKnowledge: true })
+      const session = publishMemorySession(ctx, SessionId('security-no-tools'), {
+        meta: { agentPreset: 'security' },
+      })
+      const result = await ctx.systemPrompt.assemble({ session })
+      expect(result.tools).toEqual([])
+      expect(result.sections.find(section => section.name === PAYLOADS_SECTION)?.text).toBe('')
+    }
+    finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
   it('leaves the assembled prompt untouched while every switch is off', async () => {
     const baseline = await sectionsOf(undefined, 'reverse')
     expect(await sectionsOf({}, 'reverse')).toEqual(baseline)
@@ -119,6 +266,7 @@ describe('mode tool mandates', () => {
         await ctx.plugin(MemorySessionDataService)
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SystemPrompt)
+      await mountTools(ctx)
       await ctx.plugin({ name, inject, apply, Config }, {})
       const registry = ctx.get('systemPrompt')
       if (registry === undefined)
@@ -203,6 +351,7 @@ describe('mode tool mandates', () => {
         await ctx.plugin(MemorySessionDataService)
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SystemPrompt)
+      await mountTools(ctx)
       const reaTools = createVolatile(false)
       const seepKnowledge = createVolatile(false)
       const payloadsKnowledge = createVolatile(false)

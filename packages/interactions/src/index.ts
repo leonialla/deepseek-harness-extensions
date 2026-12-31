@@ -7,6 +7,7 @@ import type {} from '@deepseek-ai/dsh-permission-presets'
 import type {} from '@deepseek-ai/dsh-session-persistence'
 import type {} from '@deepseek-ai/dsh-session-store'
 import type {} from '@deepseek-ai/dsh-typert-registry'
+import type {} from '@deepseek-ai/dsh-working-directory'
 import type { InteractionConfig, InteractionRequest, InteractionResult } from './types.ts'
 import { Buffer } from 'node:buffer'
 /** Independent owners for persistent side questions, quick questions and predictions. @module */
@@ -205,6 +206,7 @@ export default class InteractionController extends TypertRemoteService {
       ? current.id
       : parent, { projectionMode: 'all' })
     const preset = source.events.findLast(event => event.type === 'agent-preset/selected')?.data.agentPreset ?? source.header.agentPreset
+    const directory = source.events.findLast(event => event.type === 'workspace-root/change')?.data.cwd ?? source.header.cwd
     const selection = source.events.findLast(event => event.type === 'model/selection')?.data ?? source.events.findLast(event => event.type === 'request/header')?.data.header.config
     const options: ModelSelection | undefined = selection === undefined
       ? undefined
@@ -230,9 +232,9 @@ export default class InteractionController extends TypertRemoteService {
       meta: {
         parentSession: parent,
         origin: 'side',
-        ...source.header.cwd === undefined
+        ...directory === undefined
           ? {}
-          : { cwd: source.header.cwd },
+          : { cwd: directory },
         ...preset === undefined
           ? {}
           : { agentPreset: preset },
@@ -248,7 +250,7 @@ export default class InteractionController extends TypertRemoteService {
       },
       setup: async (scope, agent) => {
         installModelSelection(scope)
-        if (preset !== undefined && preset !== '')
+        if (!quick && preset !== undefined && preset !== '')
           await this.ctx.agentPresets.mount(scope, preset)
         const permission = scope.get('permissionPresets')
         if (quick) {

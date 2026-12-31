@@ -5,7 +5,7 @@ whenToUse: "Starting or extending reconnaissance on a named domain, IP range, or
 
 # Reconnaissance playbook
 
-Every turn runs at least one real command or request before stating a result, and the conclusion cites that output. A fact a tool can retrieve is retrieved, not guessed.
+Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.
 
 Recon is inventory plus evidence. Produce a normalized asset list you can diff, not a pile of tool output.
 

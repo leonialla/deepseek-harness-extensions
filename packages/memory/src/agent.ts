@@ -185,7 +185,12 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
       if (scope.freshChild || !canRetrieve())
         return decision
       const { injectedVersions } = extraction.stateOf(session)
-      const exclude = ctx.memory.records().filter(record => injectedVersions[record.id] === record.version).map(record => record.id)
+      const pendingVersions = new Map(decision.messages.flatMap(message =>
+        message.source.kind === 'memory-context'
+          ? message.source.entries.map(entry => [entry.id, entry.version] as const)
+          : []))
+      const exclude = ctx.memory.records().filter(record =>
+        injectedVersions[record.id] === record.version || pendingVersions.get(record.id) === record.version).map(record => record.id)
       const outcome = ctx.memory.retrieve({ query, scope, exclude })
       if (outcome.text === '')
         return decision

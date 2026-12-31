@@ -10,13 +10,15 @@
         presets: [safety/destructive-operations]
     - id: uncensored-armor
       name: '@dsh-extensions/uncensored-armor'
+      config:
+        language: none
     - id: refusal-retry
       name: '@dsh-extensions/refusal-retry'
       config:
-        arms: [1, 2, 3, 4]
-        maxPerTurn: 4
-        maxPerSession: 8
-        rescueFinalArmEffort: off
+        enabled: false
+        arms: []
+        maxPerTurn: 0
+        maxPerSession: 0
     - id: mode-tool-mandate
       name: '@dsh-extensions/mode-tool-mandate'
     - id: skill-playbooks

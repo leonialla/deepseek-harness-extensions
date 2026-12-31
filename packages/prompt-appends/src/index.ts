@@ -11,13 +11,14 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type { PresetLanguage } from './presets.ts'
 import z from '@deepseek-ai/schemastery'
+import { appendSources } from './history.ts'
 import { isPresetId, PRESET_IDS, presetText } from './presets.ts'
 
 /** Stable Cordis plugin name. */
 export const name = 'prompt-appends'
 
 /** The prompt registry this plugin contributes to. */
-export const inject = ['systemPrompt']
+export const inject = ['systemPrompt', 'sessionProjections']
 
 /** Section-name prefix; each append owns `prompt-append:<id>`. */
 export const SECTION_PREFIX = 'prompt-append:'
@@ -130,6 +131,8 @@ function assertMountable(entries: readonly ResolvedAppend[]): void {
   const ids = new Set<string>()
   const orders = new Set<number>()
   for (const entry of entries) {
+    if (!Number.isFinite(entry.order) || entry.order < APPEND_OFFSET || entry.order >= 1000)
+      throw new Error(`prompt-append order must be finite and between ${APPEND_OFFSET} (inclusive) and 1000 (exclusive)`)
     if (!ID_PATTERN.test(entry.id)) {
       throw new Error(`prompt-append id "${entry.id}" must be lower-case segments joined by "/" or "-"`)
     }
@@ -149,17 +152,43 @@ function assertMountable(entries: readonly ResolvedAppend[]): void {
  * @param ctx - plugin context with the `systemPrompt` registry.
  * @param config - validated plugin configuration.
  */
-export function apply(ctx: Context, config: Config): void {
+export async function apply(ctx: Context, config: Config): Promise<void> {
   const entries = resolve(config)
   assertMountable(entries)
+  const history = await ctx.sessionProjections.register(appendSources)
+  // An omitted section leaves its logged instruction active. Withdraw only our
+  // removed sources, including when configuration changed while the app was shut down.
+  ctx.on('system-prompt/assemble', async (_current, context, next) => {
+    const assembly = await next()
+    const session = context.agent?.session ?? context.session
+    if (session === undefined)
+      return assembly
+    const mounted = new Set(assembly.sections.map(section => section.name))
+    return {
+      ...assembly,
+      sections: [
+        ...assembly.sections,
+        ...Object.entries(history.stateOf(session)).flatMap(([name, order]) => mounted.has(name)
+          ? []
+          : [
+              { name, order, text: '' },
+            ]),
+      ],
+    }
+  })
   const base = ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX')
+  const texts = new Set<string>()
   for (const entry of entries) {
+    const normalized = entry.text.trim()
+    const duplicate = texts.has(normalized)
+    texts.add(normalized)
     ctx.systemPrompt.section({
       name: SECTION_PREFIX + entry.id,
       order: base + entry.order,
       // Operator and preset prose may contain `{{`, which must stay literal.
       interpolate: false,
-      text: entry.text,
+      // Keep an empty owned source for a duplicate so old admissions are revoked.
+      text: duplicate ? '' : entry.text,
     })
   }
 }

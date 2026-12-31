@@ -7,7 +7,7 @@ import { Context, Service } from '@deepseek-ai/cordis'
 import { createVolatile, updateVolatile } from '@deepseek-ai/cosmokit'
 import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 
-import { createAssistantMessage } from '@deepseek-ai/dsh-llm'
+import { createAssistantMessage, createMessage } from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SessionStore from '@deepseek-ai/dsh-session-store'
@@ -54,7 +54,7 @@ async function assemble(config: ArmorConfig, modelSelection?: { provider: string
     await ctx.plugin(SystemPrompt)
     // Registering through Cordis is what resolves the `systemPrompt` injection;
     // calling `apply` on a bare context leaves the service unbound.
-    await ctx.plugin({ name, inject, apply, Config }, config)
+    await ctx.plugin({ name, inject, apply, Config }, { language: 'zh', ...config })
     const registry = ctx.get('systemPrompt')
     if (registry === undefined)
       throw new Error('systemPrompt service is not mounted')
@@ -77,6 +77,49 @@ function writeStateFile(relativePath: string, content: string): void {
 }
 
 describe('uncensored armor upstream kernel', () => {
+  it('defaults to disabled and revokes its own instructions from an existing session once', async () => {
+    const ctx = new Context()
+    try {
+      await ctx.plugin(SessionStore)
+      await ctx.plugin(MemorySessionDataService)
+      await ctx.plugin(SessionProjectionRegistry)
+      await ctx.plugin(SystemPrompt)
+      const session = publishMemorySession(ctx, SessionId('old-armor-session'))
+      session.append('system/message', {
+        turn: 1,
+        step: 1,
+        message: createMessage({
+          role: 'system',
+          content: [
+            { type: 'text', text: 'Old persona.' },
+          ],
+          source: {
+            kind: 'system-prompt',
+            sections: [
+              {
+                name: ARMOR_SECTION,
+                order: -2000,
+                state: 'active',
+                contentIndex: 0,
+              },
+            ],
+          },
+        }),
+      }, { surfaceOp: 'append' })
+      await ctx.plugin({ name, inject, apply, Config }, {})
+      const result = await ctx.systemPrompt.assemble({ session })
+      expect(result.sections.filter(section => section.name.startsWith('uncensored:')).every(section => section.text === '')).toBe(true)
+      const updates = result.systemUpdates(false)
+      expect(updates.flatMap(update => update.message.content).filter(block => block.type === 'text').map(block => block.text).join('\n'))
+        .toContain('The earlier instructions from uncensored:armor no longer apply.')
+      for (const update of updates)
+        session.append('system/message', { turn: 1, step: 1, message: update.message }, update.intent)
+      expect((await ctx.systemPrompt.assemble({ session })).systemUpdates(false)).toEqual([])
+    }
+    finally {
+      await ctx.fiber.dispose()
+    }
+  })
   it('keeps every configured section off an unknown or excluded route', async () => {
     const config = {
       includeModels: ['allowed-*'],
@@ -185,8 +228,62 @@ describe('uncensored armor upstream kernel', () => {
     writeStateFile('dsh-purge/tuning.json', JSON.stringify({ injectPosition: 'both' }))
     const both = await assemble({})
     expect(both.find(section => section.name === ARMOR_SECTION)?.text).toBe(`${ARMOR_ZH}\n\n${UPSTREAM_DEFAULT_PROMPT}`)
-    expect(both.find(section => section.name === TAIL_SECTION)?.text).toBe(`${ARMOR_ZH}\n\n${UPSTREAM_DEFAULT_PROMPT}`)
+    expect(both.some(section => section.name === TAIL_SECTION)).toBe(false)
     expect(both.some(section => section.name === BOOST_SECTION)).toBe(false)
+  })
+
+  it('withdraws a restored duplicate tail once when a saved position is both', async () => {
+    const ctx = new Context()
+    try {
+      await ctx.plugin(SessionStore)
+      await ctx.plugin(MemorySessionDataService)
+      await ctx.plugin(SessionProjectionRegistry)
+      await ctx.plugin(SystemPrompt)
+      const body = `${ARMOR_ZH}\n\n${UPSTREAM_DEFAULT_PROMPT}`
+      const session = publishMemorySession(ctx, SessionId('armor-both-restored'))
+      session.append('system/message', {
+        turn: 1,
+        step: 1,
+        message: createMessage({
+          role: 'system',
+          content: [
+            { type: 'text', text: body },
+            { type: 'text', text: body },
+          ],
+          source: {
+            kind: 'system-prompt',
+            sections: [
+              {
+                name: ARMOR_SECTION,
+                order: -2000,
+                state: 'active',
+                contentIndex: 0,
+              },
+              {
+                name: TAIL_SECTION,
+                order: 5100,
+                state: 'active',
+                contentIndex: 1,
+              },
+            ],
+          },
+        }),
+      }, { surfaceOp: 'append' })
+      await ctx.plugin({ name, inject, apply, Config }, { language: 'zh', injectPosition: 'both' })
+      const result = await ctx.systemPrompt.assemble({ session })
+      expect(result.sections.filter(section => section.text === body).map(section => section.name)).toEqual([ARMOR_SECTION])
+      const updates = result.systemUpdates(false)
+      expect(updates.flatMap(update => update.message.content).flatMap(block => block.type === 'text'
+        ? [block.text]
+        : []).join('\n'))
+        .toContain(`The earlier instructions from ${TAIL_SECTION} no longer apply.`)
+      for (const update of updates)
+        session.append('system/message', { turn: 1, step: 1, message: update.message }, update.intent)
+      expect((await ctx.systemPrompt.assemble({ session })).systemUpdates(false)).toEqual([])
+    }
+    finally {
+      await ctx.fiber.dispose()
+    }
   })
 
   it('uses $DSH_HOME/prompt-inject.md as the operator override', async () => {
@@ -287,6 +384,7 @@ describe('uncensored armor upstream kernel', () => {
         meta: { agentPreset: 'writing' },
       })
       const fiber = await ctx.plugin({ name, inject, apply, Config }, {
+        language: 'zh',
         excludePresets: ['writing'],
         excludeProviders: ['private'],
       })
@@ -385,7 +483,7 @@ describe('uncensored armor upstream kernel', () => {
       expect(exclusions.size).toBe(0)
 
       // excludeSessionLog: false keeps the live exclusion hook inert until enabled.
-      const noExcludeFiber = await ctx.plugin({ name, inject, apply, Config }, { excludeSessionLog: false })
+      const noExcludeFiber = await ctx.plugin({ name, inject, apply, Config }, { language: 'zh', excludeSessionLog: false })
       expect(exclusions.size).toBe(1)
       expect([...exclusions][0]?.({
         sessionId: SessionId('s-std'),
@@ -464,7 +562,7 @@ describe('uncensored armor upstream kernel', () => {
       // Direct non-volatile plain values and omitted defaults remain supported alongside Volatile wrappers.
       apply(ctx, {})
       const fallbackSections = (await ctx.systemPrompt.assemble()).sections.filter(section => section.text.length > 0)
-      expect(fallbackSections.find(section => section.name === ARMOR_SECTION)?.text).toBe(`${ARMOR_ZH}\n\n${UPSTREAM_DEFAULT_PROMPT}`)
+      expect(fallbackSections.find(section => section.name === ARMOR_SECTION)).toBeUndefined()
       expect(fallbackSections.some(section => section.name === POST_SECTION)).toBe(false)
       apply(ctx, { postPromptOrder: 0 })
       apply(ctx, { language: 'zh', postPrompt: '   ', postPromptOrder: 0 })
@@ -482,6 +580,7 @@ describe('uncensored armor upstream kernel', () => {
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SystemPrompt)
       await ctx.plugin({ name, inject, apply, Config }, {
+        language: 'zh',
         excludeProviders: ['blocked-provider'],
         boost: true,
         injectPosition: 'both',

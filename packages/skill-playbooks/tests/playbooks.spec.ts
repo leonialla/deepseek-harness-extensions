@@ -28,13 +28,9 @@ async function withContext(run: (ctx: Context) => Promise<void>, packs: ('securi
   }
 }
 
-const securityTurn = 'Every turn runs at least one real command or request before stating a result, '
-  + 'and the conclusion cites that output. A fact a tool can retrieve is retrieved, not guessed.'
-const reverseTurn = 'For the rest of the turn, a conclusion names the workbench calls that support it: '
-  + '`open_binary`, strings, a procedure, or a cross-reference. '
-  + 'Speculation is a separate sentence from what those calls showed.'
-const writingPage = 'On the page you hand back: open on a concrete place, object, or action; '
-  + 'put subtext in the dialogue; let sentence length follow the tension; do not end by summarizing the feeling.'
+const securityTurn = 'Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.'
+const reverseTurn = 'Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.'
+const writingPage = 'For a requested scene, use concrete detail, purposeful dialogue, and pacing suited to the brief. Critique, planning, research, and questions use the requested form rather than a scene.'
 
 function skillBodies(pack: string): string[] {
   return readdirSync(join(assets, pack), { withFileTypes: true })
@@ -43,14 +39,15 @@ function skillBodies(pack: string): string[] {
 }
 
 describe('playbook provider', () => {
-  it('keeps each pack manual on the same required action as its persona', () => {
+  it('keeps manuals task-scoped and compatible with planning and quick questions', () => {
     const preset = (name: string) => readFileSync(
       fileURLToPath(new URL(`../../modes/presets/${name}.patch.yml`, import.meta.url)),
       'utf8',
     )
-    expect(preset('security')).toContain(securityTurn)
-    expect(preset('reverse')).toContain(reverseTurn)
-    expect(preset('writing')).toContain(writingPage)
+    for (const mode of ['security', 'reverse', 'writing']) {
+      expect(preset(mode)).toContain('active plan or quick-question constraints')
+      for (const body of skillBodies(mode)) expect(body).not.toMatch(/Every turn runs at least one|Start every sample analysis/u)
+    }
     for (const body of skillBodies('security')) expect(body).toContain(securityTurn)
     for (const body of skillBodies('reverse')) expect(body).toContain(reverseTurn)
     for (const name of ['writing-craft', 'writing-voice', 'writing-scene']) {

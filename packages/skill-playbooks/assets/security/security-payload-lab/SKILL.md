@@ -5,7 +5,7 @@ whenToUse: "A working payload is needed: shell, loader, encoded request, WAF byp
 
 # Payload lab playbook
 
-Every turn runs at least one real command or request before stating a result, and the conclusion cites that output. A fact a tool can retrieve is retrieved, not guessed.
+Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.
 
 A payload is finished when it ran in a controlled replica and produced the expected callback. Everything before that is a draft.
 

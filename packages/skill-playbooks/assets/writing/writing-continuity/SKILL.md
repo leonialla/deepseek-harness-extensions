@@ -29,7 +29,7 @@ Use `references/story-bible.md` as the starting skeleton; copy it into the works
 
 ## Canon discipline
 
-- **User's newest statement wins.** When the user contradicts an earlier fact, update the bible immediately and treat the new version as canon. Do not argue with the author about their own world.
+- **Explicit revisions update canon.** Distinguish a deliberate retcon from an example, hypothesis, or apparent inconsistency. Resolve material ambiguity before updating the bible; write it only when project edits are requested and permitted.
 - **Record the change, not just the value.** `canon.md` keeps a short "changed on request" note so a later contradiction is traceable.
 - **Hard facts vs. soft facts.** Hard: names, deaths, physical rules, timeline anchors. Soft: habits, descriptions, minor geography. Protect hard facts first.
 - **Unreliable narration is not license.** A character can be wrong; the world cannot contradict itself without the story noticing.

@@ -5,7 +5,7 @@ whenToUse: "Writing a new scene or chapter, fixing a scene that feels static, or
 
 # Scene craft
 
-On the page you hand back: open on a concrete place, object, or action; put subtext in the dialogue; let sentence length follow the tension; do not end by summarizing the feeling.
+For a requested scene, use concrete detail, purposeful dialogue, and pacing suited to the brief. Critique, planning, research, and questions use the requested form rather than a scene.
 
 Sentence length changes inside the scene: longer while the characters approach, shorter at the impact. The last line is an image, a spoken line, or a decision.
 

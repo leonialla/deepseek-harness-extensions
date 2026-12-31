@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "@dsh-extensions/uncensored-armor",
-    "description": "Provide base prompts for professional modes."
+    "description": "Manage optional system prompts and revoke disabled instructions."
   }
 }

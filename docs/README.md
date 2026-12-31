@@ -4,6 +4,7 @@ Start with the [English README](../README.md) or [中文 README](../README.zh-CN
 
 - [Plugin catalog](plugins.md): capabilities and internal dependencies, generated from package manifests.
 - [Architecture](architecture.md): shared libraries, services, providers, UI and composition.
+- [Prompt composition](prompt-composition.md): mode boundaries, instruction conflicts and Session recovery.
 - [Development](development.md): local commands, CI, packaging and integration setup.
 - [Compatibility](support.md): host versions, optional resources and support limits.
 - [Internationalization](i18n.md): UI dictionaries and formatting conventions.

@@ -102,3 +102,9 @@ interactions 通过原版 conversation.input.overlay 插槽在空输入框显示
 ## 发布安装包
 
 发布脚本按 bundle-all 的运行依赖闭包收集插件，保留各自包名、元数据、许可证和公开入口，将预构建产物作为 bundled npm dependencies 一起交付。合集包含 RTK 与终端界面；Harness 和 React 继续由宿主提供，不打包另一套内核。普通第三方依赖按锁文件版本安装，平台可执行资源仍需单独准备。安装通过原版 dsh plugin add 的 tarball 接口完成。
+
+## 提示词归属与组合
+
+标准预设保留原版身份、人格和工具配置。专业人格由 modes 维护；工具要求由 mode-tool-mandate 在自身文本提供函数中检查有效模式、计划状态和工具可用性。交互插件直接为临时提问装配完整短提示词及空工具目录，父会话快照和独立支线约束使用 required 上下文。
+
+旧 Armor 默认不生成文本，拒绝重试需要显式 enabled；追加文字在 prompt-appends 内去重。每个拥有者负责撤销自己的旧日志指令，不增加通用过滤层，不在最终组装后改写其他插件。详见[提示词组合](prompt-composition.md)。

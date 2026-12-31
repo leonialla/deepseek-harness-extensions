@@ -28,6 +28,8 @@ DSH 是宿主，DSHU 是移植功能的主要来源。本项目由社区独立�
 
 记忆与代理默认关闭，RTK 输出压缩与终端界面包含在主插件合集中。各插件的职责和依赖见[插件清单](docs/plugins.md)。
 
+标准模式保留原版编码与工具指导和简短的工作区保护规则。专业模式按任务使用自己的指令；旧 Armor 与拒绝重试默认关闭。模式边界和兼容行为见[提示词组合](docs/prompt-composition.md)。
+
 ## 开始使用
 
 当前集成目标为 **DSH 0.4.0-rc.2**。使用 [.node-version](.node-version) 指定的 Node，以及 [package.json](package.json) 声明的

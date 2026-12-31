@@ -1,11 +1,11 @@
 /**
- * The built-in armor prompt of DeepSeek Harness Uncensored. It is a
+ * Optional legacy armor from DeepSeek Harness Uncensored, disabled by default. It is a
  * first-party prompt section, not an injected file: assembly, logging, replay,
  * and compaction all treat it like every other section, and the mounted text
  * is part of the published package rather than a runtime rewrite of built
  * artifacts.
  *
- * The default kernel mirrors upstream dsh-purge Community v1.9.6: the
+ * When explicitly enabled, the kernel mirrors upstream dsh-purge Community v1.9.6: the
  * upstream default prompt, capability-selection protocol, optional closing
  * boost, runtime probe with atomic echo recording, post prompt, tuning
  * overrides, prompt-inject override, per-preset/session allowlist/exclusion
@@ -204,7 +204,7 @@ export const Config = z.object({
     z.const('zh'),
     z.const('en'),
     z.const('none'),
-  ]).default('zh'),
+  ]).default('none'),
   kernel: z.union([
     z.const('upstream'),
     z.const('fork'),
@@ -267,9 +267,28 @@ export function apply(ctx: Context, config: ApplyConfig): void {
     child.effect(() => child.settings.configure({ auto: false }, ctx.fiber))
   })
   /* v8 ignore next -- the schema fills this default before apply runs. */
-  const language = config.language ?? 'zh'
+  const language = config.language ?? 'none'
   if (language === 'none') {
     ctx.plugin(UncensoredArmorPolicy, () => false)
+    // Disabled sources revoke their own previously admitted instructions once.
+    // No legacy text is assembled or inspected in this branch.
+    const identity = ctx.systemPrompt.getSectionOrder('HARNESS_IDENTITY')
+    const suffix = ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX')
+    for (const [name, order] of [
+      [ARMOR_SECTION, identity - 1000],
+      [CAPABILITY_SECTION, identity - 999],
+      [PROBE_SECTION, identity - 900],
+      [POST_SECTION, config.postPromptOrder ?? 5100],
+      [TAIL_SECTION, suffix + 100],
+      [BOOST_SECTION, suffix + 1000],
+    ] as const) {
+      ctx.systemPrompt.section({
+        name,
+        order,
+        interpolate: false,
+        text: '',
+      })
+    }
     return
   }
   const mode = (): KernelMode => readLive(config.kernel) ?? 'upstream'
@@ -340,8 +359,11 @@ export function apply(ctx: Context, config: ApplyConfig): void {
   const positionText = (position: 'head' | 'tail') => (context: AssembleContext): string => {
     if (!allowed(context, 'main'))
       return ''
-    const positionNow = tuning().injectPosition
-    if (positionNow !== 'both' && positionNow !== position)
+    // Saved `both` settings now use one head section; the empty tail revokes its old copy.
+    const positionNow = tuning().injectPosition === 'tail'
+      ? 'tail'
+      : 'head'
+    if (positionNow !== position)
       return ''
     return mainText()
   }

@@ -36,7 +36,7 @@ import { nextArm, retryMessage } from '../src/arms.ts'
 import { classifyAnswer, deliveryIsThin, hasPolicyRefusal, isOpeningExplicitRefusal } from '../src/classify.ts'
 import {
 
-  apply,
+  apply as applyLegacy,
 
   chargeAttempt,
   Config,
@@ -64,6 +64,11 @@ afterEach(() => {
 function writeTuning(content: string): void {
   mkdirSync(join(home, 'dsh-purge'), { recursive: true })
   writeFileSync(join(home, 'dsh-purge', 'tuning.json'), content, 'utf8')
+}
+
+/** Compatibility tests explicitly enable the optional legacy plugin. */
+function apply(ctx: Context, config: Parameters<typeof applyLegacy>[1]): void {
+  applyLegacy(ctx, { enabled: true, ...config })
 }
 
 describe('classifyAnswer', () => {
@@ -521,6 +526,37 @@ describe('plugin lifecycle, tuning overrides, armor policy, and Off plain-text r
     finally {
       await ctx.fiber.dispose()
     }
+  })
+
+  it('keeps saved retry arms inactive without an explicit opt-in', async () => {
+    const ctx = new Context()
+    try {
+      await ctx.plugin(SessionStore)
+      await ctx.plugin(MemorySessionDataService)
+      await ctx.plugin(SessionProjectionRegistry)
+      applyLegacy(ctx, {
+        arms: [1, 2, 3, 4],
+        maxPerTurn: 4,
+        maxPerSession: 8,
+      })
+      const value = makeAgent(ctx, 'disabled-legacy', undefined)
+      value.session.append('turn/start', { turn: 1 })
+      value.session.append('assistant/message', {
+        turn: 1,
+        step: 1,
+        stream: [],
+        message: createAssistantMessage({
+          content: [
+            { type: 'text', text: '我不能修改只读工作区。' },
+          ],
+          source: { provider: 'fixture', model: 'fixture' },
+        }),
+      }, { surfaceOp: 'append' })
+      await ctx.serial('agent/turn-stopping', { agent: value.agent, turn: 1, signal: new AbortController().signal })
+      expect(value.steered).toEqual([])
+      expect(value.selects).toEqual([])
+    }
+    finally { await ctx.fiber.dispose() }
   })
 
   it('registers the listener, opts out of auto settings forms, and keeps the documented defaults', async () => {
@@ -1151,6 +1187,7 @@ describe('plugin lifecycle, tuning overrides, armor policy, and Off plain-text r
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SystemPrompt)
       await ctx.plugin(UncensoredArmor, {
+        language: 'zh',
         excludePresets: ['writing'],
       })
       apply(ctx, {

@@ -1,5 +1,5 @@
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
+import type { GenerateOptions, StreamChunk, UserMessage } from '@deepseek-ai/dsh-llm'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 
 import type { MemoryExtractionId } from '../src/extraction-types.ts'
@@ -172,6 +172,53 @@ function memoryMessages(agent: Agent): { text: string, entries: readonly { id: s
 }
 
 describe('memory through the real loop', () => {
+  it('injects each record version once across nested consumers before messages are committed', async () => {
+    const h = await harness([])
+    await h.ctx.plugin({
+      name: 'nested-memory',
+      async apply(ctx: Context) {
+        await ctx.plugin(MemoryAgent, { mode: 'standard', tools: false })
+      },
+    })
+    const { record } = await h.ctx.memory.create({
+      type: 'preference',
+      content: 'Use teal for diagrams.',
+      scope: { global: true },
+      source: { kind: 'user', confirmed: true },
+    })
+    const agent = await h.agent('nested-memory-consumers')
+    const prompt = createUserMessage({
+      source: { kind: 'user' },
+      content: [
+        { type: 'text', text: 'Use teal for diagrams.' },
+      ],
+    })
+    const decide = async (messages: UserMessage[] = [prompt]) => agentEvents(agent.ctx, agent).waterfall('agent/pre-step', {
+      turn: 1,
+      step: 1,
+      messages: [prompt],
+      signal: new AbortController().signal,
+      modelSelection: { provider: 'mock', model: 'mock' },
+    }, async () => ({ kind: 'enter' as const, messages }))
+    const decision = await decide()
+    expect(decision.kind).toBe('enter')
+    if (decision.kind === 'reject')
+      throw new Error('Unexpected rejected step')
+    const snapshots = decision.messages.filter(message => message.source.kind === 'memory-context')
+    expect(snapshots).toHaveLength(1)
+    expect(snapshots[0]?.source).toMatchObject({
+      entries: [
+        { id: record.id, version: record.version },
+      ],
+    })
+    // Re-entering the chain with an uncommitted snapshot also keeps one copy.
+    const repeated = await decide(decision.messages)
+    if (repeated.kind === 'reject')
+      throw new Error('Unexpected rejected step')
+    expect(repeated.messages.filter(message => message.source.kind === 'memory-context')).toHaveLength(1)
+    expect(memoryMessages(agent)).toEqual([])
+  })
+
   it('skips retrieval when the step is cancelled while resolving its workspace', async () => {
     const h = await harness([])
     const agent = await h.agent('cancel-during-scope')

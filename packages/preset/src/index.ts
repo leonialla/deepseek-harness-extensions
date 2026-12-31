@@ -25,7 +25,10 @@ export function extendPreset(definition: PresetDefinition): PresetDefinition {
   const plugins = [
     ...rows(definition.plugins),
   ]
-  if (!plugins.some(row => row.name === '@dsh-extensions/memory/agent')) {
+  const hasMemory = (entries: PresetDefinition['plugins']): boolean => entries.some(row =>
+    row.name === '@dsh-extensions/memory/agent'
+    || (row.group === true && Array.isArray(row.config) && hasMemory(row.config)))
+  if (!hasMemory(plugins)) {
     plugins.push({
       id: 'extension-memory-agent',
       name: '@dsh-extensions/memory/agent',

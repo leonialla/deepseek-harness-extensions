@@ -5,7 +5,7 @@ whenToUse: "The task is to patch behavior, remove a check, restore a trial, or b
 
 # Patching and key generation
 
-For the rest of the turn, a conclusion names the workbench calls that support it: `open_binary`, strings, a procedure, or a cross-reference. Speculation is a separate sentence from what those calls showed.
+Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
 
 ## 1. Localize the decision
 

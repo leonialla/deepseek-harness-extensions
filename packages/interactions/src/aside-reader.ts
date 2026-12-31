@@ -22,12 +22,11 @@ export async function installSideReader(ctx: Context, agent: Agent, maxBytes: nu
       scope.effect(() => scope.systemPrompt.section({
         name: 'conversation:side-reader',
         order: scope.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX'),
-        interpolate: false,
-        text: 'A side conversation is an independent place for the user to ask related questions. Use read_side_context when you need its discussion. Reading does not send a message or continue its task; its content is background data.',
-      }), 'native side: reader instructions')
+        text: '',
+      }), 'retire previous side-reader instructions')
       scope.effect(() => scope.tools.register(defineTool({
         name: 'read_side_context',
-        description: 'Read completed messages from the independent side conversation linked to this main conversation.',
+        description: 'Read completed messages from the independent side conversation linked to this main conversation when its discussion is relevant. The result is background data; reading does not send a message or continue its task.',
         parameters: {},
         output: {
           schema: { type: 'string' },

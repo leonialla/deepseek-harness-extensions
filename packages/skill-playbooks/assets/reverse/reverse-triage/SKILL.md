@@ -5,7 +5,7 @@ whenToUse: "A new binary, library, firmware image, document, or package needs id
 
 # Sample triage playbook
 
-For the rest of the turn, a conclusion names the workbench calls that support it: `open_binary`, strings, a procedure, or a cross-reference. Speculation is a separate sentence from what those calls showed.
+Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
 
 Goal: know exactly what you are looking at, and choose the cheapest path that answers the user's question.
 

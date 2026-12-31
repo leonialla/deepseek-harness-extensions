@@ -55,5 +55,5 @@
 | [tool-pwsh](../packages/tool-pwsh/README.md) | 提供 PowerShell 命令执行与代理设置。 | security-proxy |
 | [tool-web](../packages/tool-web/README.md) | 提供网页读取与代理设置。 | security-proxy |
 | [ui-compat](../packages/ui-compat/README.md) | 提供通用界面控件、浮层与日期和数字格式化。 | — |
-| [uncensored-armor](../packages/uncensored-armor/README.md) | 提供各专业模式的基础提示词。 | — |
+| [uncensored-armor](../packages/uncensored-armor/README.md) | 管理可选系统提示词的启停与旧指令撤销。 | — |
 | [web-search](../packages/web-search/README.md) | 提供网页搜索与搜索请求的费用管理。 | configuration |

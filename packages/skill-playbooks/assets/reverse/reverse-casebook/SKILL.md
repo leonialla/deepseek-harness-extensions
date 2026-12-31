@@ -5,7 +5,7 @@ whenToUse: "Starting a multi-session analysis, returning to an old sample, or ha
 
 # Reverse-engineering casebook
 
-For the rest of the turn, a conclusion names the workbench calls that support it: `open_binary`, strings, a procedure, or a cross-reference. Speculation is a separate sentence from what those calls showed.
+Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
 
 Analysis dies when it lives only in a chat transcript. Everything durable goes on disk, keyed by sample hash.
 

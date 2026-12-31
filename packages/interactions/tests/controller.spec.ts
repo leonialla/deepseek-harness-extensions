@@ -78,6 +78,27 @@ it('publishes one durable side generation, resets without deleting history and p
     const agent = ctx.agents.get(quick.sessionId)!
     expect(ctx.sandboxPolicy.resolve({ session: agent.session }).mode).toBe('read-only')
     expect(agent.session.snapshotEvents().find(event => event.type === 'permission/preset')?.data).toEqual({ preset: 'read-only' })
+    for (const complete of [false, true]) {
+      const disposePersona = ctx.systemPrompt.section({
+        name: 'deployment:persona-prefix',
+        order: 0,
+        text: 'Chat persona.',
+        complete,
+      })
+      const restoreContext = ctx.systemPrompt.suppressRuntimeContext()
+      try {
+        const assembly = await ctx.systemPrompt.assemble({ scope: agent, agent, session: agent.session })
+        expect(assembly.sections.map(section => section.text)).toEqual([
+          expect.stringContaining('no tool calls'),
+        ])
+        expect(assembly.tools).toEqual([])
+        expect(assembly.contexts.some(context => context.name === 'conversation:main-progress')).toBe(true)
+      }
+      finally {
+        restoreContext()
+        disposePersona()
+      }
+    }
     await controller.execute({ kind: 'close-btw', sessionId: quick.sessionId }, signal)
     expect(ctx.agents.get(quick.sessionId)).toBeUndefined()
     expect(await ctx.sessionPersistence.stat(quick.sessionId)).toBeDefined()

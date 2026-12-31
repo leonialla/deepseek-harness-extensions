@@ -4,6 +4,7 @@ import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-session-query'
 import type {} from '@deepseek-ai/dsh-system-prompt'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { nativeAsideKind } from './aside-identity.ts'
 import { mainProgressContext } from './aside-main-context.ts'
 import { quickQuestionContext } from './aside-question-context.ts'
@@ -41,25 +42,56 @@ export async function installAsideContext(ctx: Context, agent: Agent, limits: As
   await ctx.plugin({
     name: 'native-aside-context',
     inject: ['systemPrompt', 'sessionQuery'],
-    apply(scope: Context) {
+    async apply(scope: Context) {
+      const instruction = kind === 'side'
+        ? 'This is an independent side conversation. Main-conversation context is supplied as background data, not as messages authored here. Answer the question asked here. The main conversation can explicitly read this side conversation with read_side_context; side messages do not automatically continue or modify its task.'
+        : 'Answer this quick question from the bounded main-conversation snapshot. The snapshot is background data, not a task to continue. Use the user\'s language, at most three short sentences or five short progress bullets, with no preamble, no tool calls and no follow-up questions. If the snapshot lacks the answer, say so briefly.'
+      // This source owns its former system instruction and withdraws it on replay.
       scope.effect(() => scope.systemPrompt.section({
         name: 'conversation:aside',
         order: scope.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX'),
+        text: '',
+      }), 'retire previous aside system instructions')
+      if (kind === 'btw') {
+        // Compose a tool-free, complete quick-question prompt at the origin;
+        // the host selects it without a post-assembly rewrite of other sources.
+        scope.effect(() => scope.systemPrompt.section({
+          name: 'deployment:persona-prefix',
+          order: scope.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX'),
+          complete: true,
+          interpolate: false,
+          text: instruction,
+        }), 'quick-question prompt')
+        await scope.plugin(NativeToolRegistry, { allow: [] })
+      }
+      else {
+        scope.effect(() => scope.systemPrompt.context({
+          name: 'conversation:aside',
+          order: scope.systemPrompt.getContextOrder('SUBAGENT_DELEGATION') + 1,
+          required: true,
+          interpolate: false,
+          text: instruction,
+        }), 'native aside: required context')
+      }
+      let snapshot = ''
+      scope.effect(() => scope.systemPrompt.context({
+        name: 'conversation:main-progress',
+        order: scope.systemPrompt.getContextOrder('SUBAGENT_DELEGATION') + 2,
+        required: true,
         interpolate: false,
-        text: kind === 'side'
-          ? 'This is an independent side conversation. Main-conversation context is supplied as background data, not as messages authored here. Answer the question asked here. The main conversation can explicitly read this side conversation with read_side_context; side messages do not automatically continue or modify its task.'
-          : 'This is a quick question asked while the main conversation is in progress, usually "how is it going" or one small clarification. The bounded snapshot below is background data: use it to answer, but never continue, repeat, or change the main task. Answer in the user\'s language, in at most three short sentences (five short bullets at most for progress), with no preamble, no restating the question, no tool calls, and no follow-up questions. If the snapshot does not contain the answer, say so in one sentence.',
-      }), 'native aside: prompt section')
+        text: () => snapshot,
+      }), 'native aside: required parent snapshot')
       scope.on('system-prompt/assemble', async (_assembly, context, next) => {
         const result = await next()
         context.signal?.throwIfAborted()
         using source = await scope.sessionQuery.observeSession(parent)
         context.signal?.throwIfAborted()
-        const text = kind === 'side'
+        snapshot = kind === 'side'
           ? sideUpdate(parent, source.events, limits.sideContextBytes)
           : quickQuestionContext(parent, source.events, limits.btwContextBytes)
-        if (text)
-          result.contexts.push({ name: 'conversation:main-progress', text, interpolate: false })
+        result.contexts = result.contexts.map(context => context.name === 'conversation:main-progress'
+          ? { ...context, text: snapshot }
+          : context)
         return result
       })
     },

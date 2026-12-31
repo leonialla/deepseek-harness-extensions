@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "提供各专业模式的基础提示词。",
+  "description": "管理可选系统提示词的启停与旧指令撤销。",
   "license": "MIT",
   "exports": {
     ".": {

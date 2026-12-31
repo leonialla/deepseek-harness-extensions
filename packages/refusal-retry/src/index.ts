@@ -55,6 +55,9 @@ function readLive<T>(value: Volatile<T> | T): T | ReturnType<Volatile<T>['get']>
 
 /** Validated runtime configuration delivered to {@link apply}, accepting plain or volatile fields. */
 export interface ApplyConfig {
+  /** Explicit opt-in for legacy retry behavior; defaults to false. */
+  enabled?: Volatile<boolean> | boolean
+
   /** Arm order to escalate through; an empty list disables the guard. */
   arms?: Volatile<number[]> | number[] | undefined
   /** Attempts allowed in one turn. */
@@ -81,6 +84,9 @@ export interface ApplyConfig {
 
 /** Plugin configuration. */
 export interface Config {
+  /** Explicit opt-in for legacy retry behavior; defaults to false. */
+  enabled?: boolean
+
   /** Arm order to escalate through; an empty list disables the guard. */
   arms?: number[]
   /** Attempts allowed in one turn. */
@@ -117,6 +123,7 @@ const effortSchema = z.union([
 /** Schema validating static and live volatile refusal-retry configuration fields. */
 // eslint-disable-next-line ts/no-redeclare -- Cordis requires a public Config schema alongside its TypeScript interface.
 export const Config = z.object({
+  enabled: z.boolean().default(false).volatile(),
   arms: z.array(z.number().step(1).min(1).max(4)).default([1]).volatile(),
   maxPerTurn: z.number().step(1).min(0).max(8).default(2).volatile(),
   maxPerSession: z.number().step(1).min(0).max(32).default(6).volatile(),
@@ -621,6 +628,10 @@ export function apply(ctx: Context, config: ApplyConfig): void {
 
   ctx.on('agent/request', async ({ agent, turn, step, signal }, next) => {
     const requestConfig = await next()
+    if (readLive(config.enabled) !== true) {
+      restoreSelection(agent.session)
+      return requestConfig
+    }
     if (signal.aborted || pluginAbort.signal.aborted)
       return requestConfig
     const pending = pendingShadows.get(agent.session)
@@ -638,6 +649,11 @@ export function apply(ctx: Context, config: ApplyConfig): void {
     const isAborted = (): boolean => combinedSignal.aborted
     if (isAborted())
       return
+    // Enabling arms in an older saved configuration is not an opt-in.
+    if (readLive(config.enabled) !== true) {
+      restoreSelection(agent.session)
+      return
+    }
     const baseArms = configuredArms(readLive(config.arms) ?? [1])
     if (baseArms.length === 0) {
       restoreSelection(agent.session)

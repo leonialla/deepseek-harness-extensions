@@ -65,28 +65,26 @@ async function extendRequest(
 ): Promise<PreStepDecision> {
   const decision = await next()
   const cancelled = (): boolean => signal.aborted
-  if (decision.kind === 'reject' || cancelled() || contextBytes === 0)
+  if (decision.kind === 'reject' || cancelled())
     return decision
-  if (ctx.get('agentPresets')?.composedPreset(agent.ctx) !== WRITING_PRESET)
-    return decision
+  const quick = agent.session.header.parentSession !== undefined && agent.id.startsWith('session-btw-')
+  const active = ctx.get('agentPresets')?.composedPreset(agent.ctx) === WRITING_PRESET && !quick && contextBytes > 0
   const rootPath = agent.session.header.cwd ?? ctx.get('sandboxPolicy')?.workspaceRoot
-  if (rootPath === undefined)
-    return decision
-  let text: string
+  let text = ''
   try {
-    text = await writingMaterialsText(ctx.fs, rootPath, WRITING_PRESET, contextBytes, signal)
+    if (active && rootPath !== undefined)
+      text = await writingMaterialsText(ctx.fs, rootPath, WRITING_PRESET, contextBytes, signal)
   }
   catch (error: unknown) {
-    // Selected materials are optional context: a broken store must not fail the turn it would have joined.
+    // A broken optional store must not fail the turn or leave old material instructions active.
     ctx.logger.warn('mode-dossiers: writing materials could not be read: %o', error)
-    return decision
   }
   if (cancelled())
     return decision
   const previous = agent.session.deriveMessages().findLast(message => message.role === 'user' && message.source.kind === 'mode-dossiers')
   if (!text && !admitted.stateOf(agent.session))
     return decision
-  const current = text || 'No writing materials are currently selected. Disregard earlier writing-material instructions.'
+  const current = text || 'Writing materials are inactive for this request. Disregard earlier writing-material instructions.'
   const block = previous?.content[0]
   if (block?.type === 'text' && block.text === current)
     return decision
@@ -98,7 +96,13 @@ async function extendRequest(
         content: [
           { type: 'text', text: current },
         ],
-        source: { kind: 'mode-dossiers', form: 'instructions' },
+        source: {
+          kind: 'mode-dossiers',
+          form: 'snapshot',
+          sections: [
+            { name: 'writing-materials', text: current },
+          ],
+        },
       }),
     ],
   }
@@ -110,8 +114,6 @@ async function extendRequest(
  * @param contextBytes - maximum serialized material bytes for a writing step.
  */
 export async function installWritingContext(ctx: Context, contextBytes: number): Promise<void> {
-  if (contextBytes === 0)
-    return
   const admitted = await ctx.sessionProjections.register({
     key: 'writingMaterialsAdmitted',
     stateVersion: 1,

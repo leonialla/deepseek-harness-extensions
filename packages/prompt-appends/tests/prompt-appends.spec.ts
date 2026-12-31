@@ -1,9 +1,13 @@
 import type { Config as AppendsConfig } from '../src/index.ts'
 import { Context } from '@deepseek-ai/cordis'
 import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createMessage } from '@deepseek-ai/dsh-llm'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionStore from '@deepseek-ai/dsh-session-store'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import { describe, expect, it } from 'vitest'
+import { publishMemorySession } from '../../../tooling/test-support/memory-session.ts'
 import { apply, Config, inject, MAX_APPENDS, name, SECTION_PREFIX } from '../src/index.ts'
 import { PRESET_IDS } from '../src/presets.ts'
 import { DESTRUCTIVE_OPERATIONS_EN } from '../src/text/destructive-operations.en.ts'
@@ -35,6 +39,88 @@ async function assemble(config: AppendsConfig, prepare?: (ctx: Context) => void)
 const PRESET_SECTION = `${SECTION_PREFIX}safety/destructive-operations`
 
 describe('prompt appends', () => {
+  it.each([
+    {
+      before: {
+        appends: [
+          { id: 'deployment/removed', text: 'Removed operator instruction.' },
+        ],
+      },
+      after: {},
+    },
+    {
+      before: {
+        presets: ['safety/destructive-operations'],
+      },
+      after: { presets: [] },
+    },
+    {
+      before: {
+        presets: ['safety/destructive-operations'],
+      },
+      after: { language: 'none' as const },
+    },
+  ])('withdraws removed own sources after restart without touching other plugins: $after', async ({ before, after }) => {
+    const first = new Context()
+    const restored = new Context()
+    try {
+      for (const ctx of [first, restored]) {
+        await ctx.plugin(SessionStore)
+        await ctx.plugin(MemorySessionDataService)
+        await ctx.plugin(SessionProjectionRegistry)
+        await ctx.plugin(SystemPrompt)
+      }
+      await first.plugin({ name, inject, apply, Config }, before)
+      const session = publishMemorySession(first, SessionId('append-restart'))
+      session.append('system/message', {
+        turn: 1,
+        step: 1,
+        message: createMessage({
+          role: 'system',
+          source: {
+            kind: 'system-prompt',
+            sections: [
+              {
+                name: 'third-party:instructions',
+                order: 123,
+                state: 'active',
+                contentIndex: 0,
+              },
+            ],
+          },
+          content: [
+            { type: 'text', text: 'Third-party instruction.' },
+          ],
+        }),
+      }, { surfaceOp: 'append' })
+      for (const update of (await first.systemPrompt.assemble({ session })).systemUpdates(false))
+        session.append('system/message', { turn: 1, step: 1, message: update.message }, update.intent)
+      const replay = publishMemorySession(restored, session.id, {
+        meta: session.header,
+        seed: session.snapshotEvents(),
+      })
+      await restored.plugin({ name, inject, apply, Config }, after)
+      const updates = (await restored.systemPrompt.assemble({ session: replay })).systemUpdates(false)
+      const text = updates.flatMap(update => update.message.content).flatMap(block => block.type === 'text'
+        ? [block.text]
+        : []).join('\n')
+      expect(text).toContain('The earlier instructions from prompt-append:')
+      expect(text).not.toContain('third-party')
+      for (const update of updates)
+        replay.append('system/message', { turn: 1, step: 1, message: update.message }, update.intent)
+      expect((await restored.systemPrompt.assemble({ session: replay })).systemUpdates(false)).toEqual([])
+      // Reintroducing the same ID restores its current instruction normally.
+      await restored.plugin({ name, inject, apply, Config }, before)
+      const resumed = await restored.systemPrompt.assemble({ session: replay })
+      expect(resumed.sections.some(section => section.name.startsWith(SECTION_PREFIX) && section.text !== '')).toBe(true)
+      expect(resumed.systemUpdates(false).length).toBeGreaterThan(0)
+    }
+    finally {
+      await first.fiber.dispose()
+      await restored.fiber.dispose()
+    }
+  })
+
   it('mounts nothing without configuration', async () => {
     const sections = await assemble({})
     expect(sections.some(section => section.name.startsWith(SECTION_PREFIX))).toBe(false)
@@ -46,6 +132,7 @@ describe('prompt appends', () => {
     })
     const append = sections.find(section => section.name === PRESET_SECTION)
     expect(append?.text).toBe(DESTRUCTIVE_OPERATIONS_ZH)
+    expect(append?.text.length).toBeLessThan(500)
   })
 
   it('removes its sections when the plugin fiber is disposed', async () => {
@@ -111,6 +198,17 @@ describe('prompt appends', () => {
     expect(sections.find(section => section.name === `${SECTION_PREFIX}deployment/braces`)?.text).toBe('keep {{this}} literal')
   })
 
+  it('does not generate repeated append text and keeps its source available for revocation', async () => {
+    const sections = await assemble({
+      appends: [
+        { id: 'deployment/first', text: 'Use the current brief.' },
+        { id: 'deployment/repeated', text: '  Use the current brief.  ' },
+      ],
+    })
+    expect(sections.find(section => section.name === `${SECTION_PREFIX}deployment/first`)?.text).toBe('Use the current brief.')
+    expect(sections.find(section => section.name === `${SECTION_PREFIX}deployment/repeated`)?.text).toBe('')
+  })
+
   it('honours an explicit order', async () => {
     const sections = await assemble({
       appends: [
@@ -165,6 +263,14 @@ describe('prompt appends', () => {
         { id: 'deployment/b', text: 'b', order: 150 },
       ],
     })).rejects.toThrow(/duplicate prompt-append order/u)
+  })
+
+  it.each([99, 1000, -1000])('rejects order %s outside the reserved append band', async (order) => {
+    await expect(assemble({
+      appends: [
+        { id: 'deployment/outside', text: 'outside', order },
+      ],
+    })).rejects.toThrow(/between 100.*1000/u)
   })
 
   it('stays last when another plugin owns an earlier section', async () => {

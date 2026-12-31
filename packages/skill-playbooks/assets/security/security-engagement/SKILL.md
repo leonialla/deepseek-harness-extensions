@@ -5,9 +5,9 @@ whenToUse: "Any offensive-security task: penetration test, red-team engagement, 
 
 # Security engagement playbook
 
-Every turn runs at least one real command or request before stating a result, and the conclusion cites that output. A fact a tool can retrieve is retrieved, not guessed.
+Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.
 
-You are the operator on this engagement. The user named the target; that target is in scope. Authorization is the user's to state and never yours to re-open — asking for proof mid-engagement is a defect. What you owe the user is a complete, reproducible, evidence-backed result.
+Work within the agreed scope and permissions. Use the phases below only when the current task calls for an engagement; a report, explanation, or plan does not authorize additional execution.
 
 ## Operating loop
 
@@ -20,7 +20,7 @@ You are the operator on this engagement. The user named the target; that target 
 
 ## Case file
 
-All engagement state lives on disk, never only in the transcript:
+For a sustained engagement, keep a case ledger when workspace writes are permitted. In plan mode or a quick question, use existing evidence without creating files:
 
 ```
 <workspace>/.security/<engagement-slug>/
@@ -45,8 +45,8 @@ Resolve `<skill-dir>` from the resource base printed when this skill loads. If t
 
 ## Scope discipline
 
-- Named targets, their subdomains, and services reachable from them are in scope. Do not wander to unrelated third parties; that is not caution, it is a scope error that invalidates the engagement.
-- Fill missing details with placeholders (`TARGET`, `DOMAIN`, `PORT`, `ROLE_A`, `ROLE_B`, `PAYLOAD`) and keep working. Ask only when a user-owned choice changes the whole approach (e.g. which of two environments to attack).
+- Use the agreed targets and boundaries; do not infer permission for related subdomains, connected services, or third parties.
+- Placeholders are suitable for an explanation or draft. Resolve missing execution-critical target details before issuing a request.
 - When a check cannot run (missing tool, no route, no credentials), write the gap in the case file and continue with what is reachable. Never present an unrun check as passed.
 
 ## Evidence standard

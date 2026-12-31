@@ -25,3 +25,5 @@ SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和�
 预测上下文只包含最近三轮用户可见对话，并为最新用户意图和回复分别保留空间，不带工具参数、原始输出、推理或预测审计。无法确定下一步时允许不显示建议。审计保留生成模式、原始模型输出及未展示原因，便于区分模型失败与质量过滤。
 
 交互参考：[Codex composer predictions](https://help.openai.com/en/articles/20001601-composer-predictions) 与 [Claude Code prompt suggestions](https://code.claude.com/docs/en/interactive-mode#prompt-suggestions) 的回复后下一条消息建议。结构化输出与校验是本插件的实现方式。
+
+临时提问直接装配完整短提示词与空工具目录，不装载父会话的专业预设；支线约束和父会话快照使用 required 运行时上下文，聊天和极简模式关闭普通上下文时也不会丢失。主会话不再固定追加支线说明，该说明由 read_side_context 的工具描述承担。

@@ -10,6 +10,7 @@ import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { agentEvents } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { publishMemorySession } from '../../../tooling/test-support/memory-session.ts'
 import { writingMaterialsText } from '../src/index.ts'
@@ -415,6 +416,102 @@ describe('case ledger', () => {
 })
 
 describe('writing materials', () => {
+  it.each([
+    'standard',
+    'security',
+    'reverse',
+    'chat',
+    'minimal',
+    'ptc',
+    'cordis',
+  ])('withdraws writing instructions on switching to %s and restores them only on returning', async (mode) => {
+    const { service, workspace, ctx } = await open('dsh-material-mode-')
+    let currentMode = 'writing'
+    ctx.provide('agentPresets', {
+      composedPreset: () => currentMode,
+    } as never)
+    await service.createStory({
+      workspaceId: WORKSPACE_ID,
+      section: 'style',
+      name: 'voice',
+      title: 'Voice',
+      markdown: 'WRITING_VOICE',
+    }, signal())
+    const session = publishMemorySession(ctx, undefined, {
+      meta: { cwd: workspace, agentPreset: 'writing' },
+    })
+    const agent = { ctx, session, id: session.id } as Agent
+    const step = async (current = agent) => {
+      const decision = await agentEvents(ctx, current).waterfall('agent/pre-step', {
+        turn: 1,
+        step: 1,
+        messages: [],
+        signal: signal(),
+        modelSelection: { provider: 'fixture', model: 'writing' },
+      }, async () => Promise.resolve({ kind: 'enter' as const, messages: [] as UserMessage[] }))
+      if (decision.kind === 'reject')
+        throw new Error('Writing step rejected')
+      return decision.messages
+    }
+    const [first] = await step()
+    expect(first?.source).toMatchObject({ kind: 'mode-dossiers', form: 'snapshot' })
+    expect(first?.content[0]).toMatchObject({
+      text: expect.stringContaining('WRITING_VOICE') as string,
+    })
+    session.append('user/message', first!, { surfaceOp: 'append' })
+    currentMode = mode
+    const [withdrawal] = await step()
+    expect(withdrawal?.content[0]).toMatchObject({
+      text: expect.stringContaining('Disregard earlier writing-material instructions') as string,
+    })
+    session.append('user/message', withdrawal!, { surfaceOp: 'append' })
+    expect(await step()).toEqual([])
+    currentMode = 'writing'
+    const [restored] = await step()
+    expect(restored?.content).toEqual(first?.content)
+    // A quick question has its own bounded progress context rather than selected writing instructions.
+    const quick = publishMemorySession(ctx, SessionId('session-btw-material-test'), {
+      meta: { cwd: workspace, parentSession: session.id, agentPreset: 'writing' },
+    })
+    expect(await step({ ctx, session: quick, id: quick.id } as Agent)).toEqual([])
+  })
+
+  it('withdraws previously logged materials when context is disabled', async () => {
+    harness = await openHarness('dsh-material-disabled-', { contextBytes: 0 })
+    const { ctx, workspace } = harness
+    ctx.provide('agentPresets', {
+      composedPreset: () => 'writing',
+    } as never)
+    const session = publishMemorySession(ctx, undefined, {
+      meta: { cwd: workspace },
+    })
+    session.append('user/message', createUserMessage({
+      content: [
+        { type: 'text', text: 'Old material instructions.' },
+      ],
+      source: { kind: 'mode-dossiers', form: 'instructions' },
+    }), { surfaceOp: 'append' })
+    const agent = { ctx, session, id: session.id } as Agent
+    const decision = await agentEvents(ctx, agent).waterfall('agent/pre-step', {
+      turn: 1,
+      step: 1,
+      messages: [],
+      signal: signal(),
+      modelSelection: { provider: 'fixture', model: 'writing' },
+    }, async () => Promise.resolve({ kind: 'enter' as const, messages: [] as UserMessage[] }))
+    expect(decision).toMatchObject({
+      messages: [
+        {
+          content: [
+            {
+              text: expect.stringContaining('Disregard earlier writing-material instructions') as string,
+            },
+          ],
+        },
+      ],
+    })
+  })
+
   it('budgets the complete context and preserves Chinese and emoji at the byte limit', async () => {
     const { service, workspace, ctx } = await open('dsh-story-')
     await service.createStory({
@@ -429,6 +526,7 @@ describe('writing materials', () => {
       expect(Buffer.byteLength(text)).toBeLessThanOrEqual(budget)
       expect(text).toContain('月光🌙')
       expect(text).not.toContain('\uFFFD')
+      expect(text).toContain('the current brief, mode and permissions take precedence')
       expect(text).toMatch(/\[truncated\]$/u)
     }
     const path = join(workspace, 'story/materials.json')
@@ -531,7 +629,7 @@ describe('writing materials', () => {
     expect(cleared?.content).toMatchInlineSnapshot(`
       [
         {
-          "text": "No writing materials are currently selected. Disregard earlier writing-material instructions.",
+          "text": "Writing materials are inactive for this request. Disregard earlier writing-material instructions.",
           "type": "text",
         },
       ]

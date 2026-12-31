@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "@dsh-extensions/uncensored-armor",
-    "description": "提供各专业模式的基础提示词。"
+    "description": "管理可选系统提示词的启停与旧指令撤销。"
   }
 }

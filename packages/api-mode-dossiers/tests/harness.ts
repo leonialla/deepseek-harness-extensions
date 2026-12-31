@@ -38,9 +38,10 @@ export interface Harness {
  * @param prefix - temp directory prefix naming the suite.
  * @param config - service limits a suite needs to exercise.
  * @param config.maxCases - Maximum cases for the fixture.
+ * @param config.contextBytes - Optional writing-material context budget.
  * @returns the harness; dispose it in `afterEach`.
  */
-export async function openHarness(prefix: string, config: { maxCases?: number } = {}): Promise<Harness> {
+export async function openHarness(prefix: string, config: { maxCases?: number, contextBytes?: number } = {}): Promise<Harness> {
   const root = await mkdtemp(join(tmpdir(), prefix))
   const workspace = join(root, 'workspace')
   await mkdir(workspace, { recursive: true })
