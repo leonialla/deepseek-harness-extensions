@@ -274,8 +274,8 @@ catalogs:
       specifier: 0.8.4
       version: 0.8.4
     immer:
-      specifier: 10.1.1
-      version: 10.1.1
+      specifier: 11.2.26
+      version: 11.2.26
     jsdom:
       specifier: 31.3.0
       version: 31.3.0
@@ -1407,7 +1407,7 @@ importers:
         version: 0.8.4
       immer:
         specifier: 'catalog:'
-        version: 10.1.1
+        version: 11.2.26
       jiti:
         specifier: catalog:dev
         version: 2.7.0
@@ -1503,7 +1503,7 @@ importers:
         version: 4.6.6
       zustand:
         specifier: 'catalog:'
-        version: 4.5.7(@types/react@19.3.4)(immer@10.1.1)(react@19.3.1)
+        version: 4.5.7(@types/react@19.3.4)(immer@11.2.26)(react@19.3.1)
 
   packages/api-memory-controller:
     dependencies:
@@ -10349,8 +10349,8 @@ packages:
     resolution: {integrity: sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==}
     engines: {node: '>= 4'}
 
-  immer@10.1.1:
-    resolution: {integrity: sha512-s2MPrmjovJcoMaHtx6K11Ra7oD05NT97w1IC5zpMkT6Atjr7H8LjaDd81iIxUYpMKSRRNMJE703M1Fhr/TctHw==}
+  immer@11.2.26:
+    resolution: {integrity: sha512-NHZ1azJ8XTJY0eShnZuSFlvWY+jwtmpx1J69sXHssT9Fl9teTT1en/Majtd/2Ya6JlQwdlwBgKXECybMjgPdqw==}
 
   import-without-cache@0.4.1:
     resolution: {integrity: sha512-vXoV9PjKHEednCUu01e98TkImxy67e3BJXbTIOmIq4Hyzw3IAwYRcuPkfeTzJzwyyts4kjuA73x+pWJLc4f86A==}
@@ -19198,7 +19198,7 @@ snapshots:
 
   ignore@7.0.18: {}
 
-  immer@10.1.1: {}
+  immer@11.2.26: {}
 
   import-without-cache@0.4.1: {}
 
@@ -20838,12 +20838,12 @@ snapshots:
 
   zod@4.6.6: {}
 
-  zustand@4.5.7(@types/react@19.3.4)(immer@10.1.1)(react@19.3.1):
+  zustand@4.5.7(@types/react@19.3.4)(immer@11.2.26)(react@19.3.1):
     dependencies:
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.4
-      immer: 10.1.1
+      immer: 11.2.26
       react: 19.3.1
 
   zwitch@2.0.4: {}
