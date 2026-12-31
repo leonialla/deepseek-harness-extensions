@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.8
+
+- Apply code font weight, ligatures, and custom OpenType features to command-card directories, commands, and output rendered by the original TerminalBlock.
+- Preserve ANSI bold and colors, original command text and blank lines, copying, and output scrolling. Interface controls and the independent interactive terminal retain their own typography.
+
 ## v0.1.7
 
 - Use English for the built-in model instructions enabled by default across all eight modes, independently of interface and response languages.

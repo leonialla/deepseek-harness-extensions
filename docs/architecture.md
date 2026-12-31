@@ -52,7 +52,7 @@ client-ui-theme 拥有字体配置与代码字体的 CSS 呈现，并通过只�
 特性。client-ui-terminal 作为独立 bundle，通过公开插槽取代默认终端 UI，继续消费官方终端控制器；卸载后恢复默认 UI。两个插件均不修改应用
 ASAR 或官方服务实现。
 
-会话内的命令卡片继续使用官方 TerminalBlock；client-ui-theme 通过公开终端 DOM 标记将目录与命令改为上下排列，保留原始命令行、复制、状态与输出生命周期。
+会话内的命令卡片继续使用官方 TerminalBlock；client-ui-theme 通过公开终端 DOM 标记将目录与命令改为上下排列，并让目录、命令和输出沿用代码字重、连字与 OpenType 特性。保留输出中的 ANSI 字重与颜色，以及原始命令行、复制、状态与输出生命周期。
 
 ## 文件树图标
 

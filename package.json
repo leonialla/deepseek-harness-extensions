@@ -1,7 +1,7 @@
 {
   "name": "deepseek-harness-extensions",
   "type": "module",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "private": true,
   "packageManager": "pnpm@12.31.0",
   "description": "An opinionated DSH plugin collection, mostly extracted and ported from DSHU.",

@@ -30,9 +30,9 @@ body[data-ds-dark-theme] {
   --shiki-token-link: #74c0fc;
 }
 
-/* CodeMirror disables contextual ligatures by default. These code-only settings
-   override that rule and font shorthands without changing interface text. */
-body :is(pre, code, .cm-editor .cm-content, .cm-editor .cm-line, .cm-editor .cm-gutters) {
+/* CodeMirror and TerminalBlock use font shorthands that reset OpenType features.
+   TerminalBlock renders div/span text, so include its public content markers. */
+body :is(pre, code, .cm-editor .cm-content, .cm-editor .cm-line, .cm-editor .cm-gutters, [data-terminal-prompt], [data-command-text], [data-terminal-output]) {
   font-weight: var(--dsh-code-font-weight, normal) !important;
   font-feature-settings: var(--dsh-code-font-features, "liga" off, "calt" off) !important;
   font-variant-ligatures: normal !important;

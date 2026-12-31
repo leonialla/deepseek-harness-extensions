@@ -6,7 +6,7 @@
 
 SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和检查命令见[根 README](../../README.md)。
 
-设置 → 通用 → 更多字体设置分别配置正文、代码和终端字体。代码与终端的字重支持 normal、bold 和 1–1000；连字支持 true、false 或 CSS font-feature-settings 字符串，例如 `"'cv01', 'cv02', 'cv08', 'cv11', 'cv12', 'cv14', 'cv18', 'cv19', 'cv20'"`。标签可附带 on、off 或整数值；不会过滤成单一变体。所选字体必须已安装且包含相应特性。代码设置作用于代码块、行内代码和 CodeMirror 文件查看器。终端设置需要 [client-ui-terminal](../client-ui-terminal/README.md) 提供渲染；它通过只读 terminalTypography 服务订阅主题设置。
+设置 → 通用 → 更多字体设置分别配置正文、代码和终端字体。代码与终端的字重支持 normal、bold 和 1–1000；连字支持 true、false 或 CSS font-feature-settings 字符串，例如 `"'cv01', 'cv02', 'cv08', 'cv11', 'cv12', 'cv14', 'cv18', 'cv19', 'cv20'"`。标签可附带 on、off 或整数值；不会过滤成单一变体。所选字体必须已安装且包含相应特性。代码设置作用于代码块、行内代码、CodeMirror 文件查看器，以及会话命令卡片的目录、命令和输出文本；输出中的 ANSI 字重与颜色保留。终端设置需要 [client-ui-terminal](../client-ui-terminal/README.md) 提供渲染；它通过只读 terminalTypography 服务订阅主题设置。
 
 代码与终端使用同行字体和字重菜单，右侧箭头展开连字、字符变体和自定义值。字体菜单预设可通过 fontFamilyOptions 配置；自定义输入继续支持任意已安装字体及逗号分隔的后备字体列表。
 
