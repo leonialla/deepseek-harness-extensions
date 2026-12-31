@@ -40,7 +40,7 @@ pnpm 版本。
 将预构建的 Release 包直接安装到 DSH profile：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.9/dsh-extensions-0.1.9.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.10/dsh-extensions-0.1.10.tgz --ignore-scripts
 ```
 
 安装包包含全部内部插件，包括 RTK 输出压缩与终端界面，无需克隆源码或构建。`--ignore-scripts` 不执行 Frida 等第三方原生依赖的安装脚本，这些可选能力可按需单独授权安装，普通第三方运行依赖会正常安装；RTK 命令需位于 PATH 中，
@@ -57,7 +57,7 @@ pnpm install:local desktop
 macOS 安装脚本会查找标准位置的 DSH 应用。其他安装位置需通过 `DSH_EXTENSION_DSH_CLI` 指定已安装 DSH 可执行文件的绝对路径；
 `DSH_HOME` 可指定其他数据目录。
 
-安装通过 DSH 插件管理器完成，先备份 profile 配置，再链接本仓库。请保留仓库所在目录，安装后重启 DSH 加载插件，无需重建宿主。
+安装通过 DSH 插件管理器完成，先备份 profile 配置，再安装最近一次隔离检查通过的预构建包，不再链接开发目录。仅在明确要求安装后重启 DSH；构建、测试和发布不会安装或重启当前应用。
 
 源码仓库不包含平台可执行文件。需要独立 Node/Kuna 运行时的逆向能力须先[准备原生资源](docs/development.md#native-resources)
 ，其他受支持的 REA 引擎可在插件设置中配置。
@@ -71,9 +71,9 @@ pnpm test:coverage
 pnpm pack:release
 ```
 
-`pnpm check` 执行仓库与发布文件检查、类型检查、lint、单元及 Host/Client 测试、生产构建和隔离包消费测试，并记录安装脚本核对的源码指纹。打包命令生成可直接安装的预构建合集与 SHA-256 清单，各包保持私有，不会发布到 npm。
+`pnpm check` 执行仓库与发布文件检查、类型检查、lint、单元及 Host/Client 测试、生产构建和隔离包消费测试。所有构建和测试均在独立快照中运行，依赖、产物和 DSH 数据独立存放，不把生成文件写回当前仓库。安装脚本核对已接受快照的源码指纹和安装包校验和。打包命令生成可直接安装的预构建合集与 SHA-256 清单，各包保持私有，不会发布到 npm。
 
-CI 在 Linux 上构建和打包，不运行测试；版本标签会将预构建包附加到 GitHub Release。本地验证与运行时检查见[开发指南](docs/development.md)。
+CI 使用相同的独立快照入口在 Linux 上构建和打包，不运行测试；版本标签会将预构建包附加到 GitHub Release。本地验证与运行时检查见[开发指南](docs/development.md)。
 
 ## 文档
 

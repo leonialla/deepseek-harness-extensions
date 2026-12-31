@@ -7,6 +7,9 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import process from 'node:process'
 import { parseAllDocuments } from 'yaml'
+import { assertIsolatedRepository } from './isolation-context.ts'
+
+assertIsolatedRepository(resolve(import.meta.dirname, '..'))
 
 const root = resolve(import.meta.dirname, '..')
 const collection = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as ReleasePackageManifest

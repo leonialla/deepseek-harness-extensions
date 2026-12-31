@@ -1,5 +1,7 @@
 import type { UserConfig } from 'tsdown'
 import type { ExtensionBuildOptions } from './types.ts'
+import { resolve } from 'node:path'
+import { assertIsolatedRepository } from '../../../scripts/isolation-context.ts'
 
 export type { ExtensionBuildOptions, ExtensionPlatform } from './types.ts'
 
@@ -9,6 +11,7 @@ export type { ExtensionBuildOptions, ExtensionPlatform } from './types.ts'
  * @returns A tsdown production configuration.
  */
 export function extensionConfig(options: ExtensionBuildOptions = {}): UserConfig {
+  assertIsolatedRepository(resolve(import.meta.dirname, '../../..'))
   const platform = options.platform ?? 'node'
   return {
     entry: options.entry ?? { index: 'src/index.ts' },

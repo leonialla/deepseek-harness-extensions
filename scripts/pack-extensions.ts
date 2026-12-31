@@ -4,7 +4,10 @@ import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
 import process from 'node:process'
+import { assertIsolatedRepository } from './isolation-context.ts'
 import { runPnpm } from './pnpm.ts'
+
+assertIsolatedRepository(resolve(import.meta.dirname, '..'))
 
 const root = resolve(import.meta.dirname, '..')
 const directory = resolve(root, 'artifacts', new Date().toISOString().replaceAll(':', '-'))

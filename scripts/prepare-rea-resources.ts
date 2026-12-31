@@ -3,8 +3,11 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { chmod, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
+import { assertIsolatedRepository } from './isolation-context.ts'
+
+assertIsolatedRepository(resolve(import.meta.dirname, '..'))
 
 const [nodePath, nodeLicense, kunaPath, kunaLicense, kunaNotice] = process.argv.slice(2)
 if (nodePath === undefined || nodePath === '' || nodeLicense === undefined || nodeLicense === '' || kunaPath === undefined || kunaPath === '' || kunaLicense === undefined || kunaLicense === '' || kunaNotice === undefined || kunaNotice === '')
@@ -14,6 +17,7 @@ const kunaVersion = execFileSync(kunaPath, ['--version'], { encoding: 'utf8', ti
 if (!/^v(?:24|26)\./u.test(nodeVersion) || !/^kuna 1\.1000\b/u.test(kunaVersion))
   throw new Error('Resource versions are not the qualified Node/Kuna versions')
 const destination = resolve('packages/rea-resources/assets', `${process.platform}-${process.arch}`)
+await mkdir(dirname(destination), { recursive: true })
 await mkdir(destination, { recursive: false })
 const suffix = process.platform === 'win32'
   ? '.exe'

@@ -32,16 +32,13 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
-      - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Build production plugins
-        run: pnpm build
-      - name: Assemble prebuilt DSH release
-        run: pnpm pack:release
+      - name: Build and package in an independent checkout
+        id: isolated
+        run: node scripts/isolated.ts ci:release
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dsh-extensions-${{ github.sha }}
-          path: artifacts/release/*
+          path: ${{ steps.isolated.outputs.release_directory }}/*
           if-no-files-found: error
           retention-days: 14
 

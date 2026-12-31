@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { unzipSync } from 'fflate'
 import { z } from 'zod'
 import { generateIconCss, parseIconManifest, resolveIconAssets } from './generate-file-icons.ts'
+import { assertIsolatedRepository } from './isolation-context.ts'
 
 const RELEASE = 'https://open-vsx.org/api/Catppuccin/catppuccin-vsc-icons/latest'
 const MAX_ARCHIVE_BYTES = 32 * 1024 * 1024
@@ -246,5 +247,7 @@ async function update(): Promise<void> {
   process.stdout.write(`Catppuccin icons: ${release.version} (${present ? 'cached' : 'downloaded'}), SHA-256 verified\n`)
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  assertIsolatedRepository(resolve(import.meta.dirname, '..'))
   void update()
+}

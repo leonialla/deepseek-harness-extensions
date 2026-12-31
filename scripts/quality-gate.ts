@@ -1,17 +1,21 @@
 // @env node
 /** Run portable checks, optionally qualify installed runtimes, and record the accepted source. */
 import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import process from 'node:process'
 import { sourceFingerprint } from './fingerprint.ts'
+import { assertIsolatedRepository } from './isolation-context.ts'
 import { runPnpm } from './pnpm.ts'
+
+assertIsolatedRepository(resolve(import.meta.dirname, '..'))
 
 const commands = [
   'check:structure',
   'check:release',
   'typecheck',
   'lint',
-  'test',
   'build',
+  'test',
   'test:artifacts',
   ...process.argv.includes('--integration')
     ? ['test:profile', 'test:native']

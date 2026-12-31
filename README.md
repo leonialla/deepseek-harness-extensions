@@ -45,7 +45,7 @@ pnpm version declared in [package.json](package.json).
 Install the prebuilt release directly into your DSH profile:
 
 ```sh
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.9/dsh-extensions-0.1.9.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.10/dsh-extensions-0.1.10.tgz --ignore-scripts
 ```
 
 The archive contains all internal plugins, including RTK output compression and the terminal interface. No source
@@ -64,8 +64,7 @@ pnpm install:local desktop
 On macOS, the installer finds the standard DSH application path. For another installation, set `DSH_EXTENSION_DSH_CLI`
 to the absolute path of the installed DSH executable. `DSH_HOME` selects a different DSH data directory.
 
-Installation uses DSH's plugin manager, backs up the profile configuration, and links the checkout. Keep the checkout in
-place. Restart DSH after installation to load the updated plugins. No host rebuild is required.
+Installation uses DSH's plugin manager, backs up the profile configuration, and installs the prebuilt archive accepted by the latest isolated check. It does not link the checkout. Restart DSH after an explicitly requested installation. Builds, tests and publishing do not install or restart the application.
 
 The source repository excludes platform executables. Reverse engineering features that need a separate Node/Kuna runtime
 require [resource preparation](docs/development.md#native-resources). Other supported REA engines can be configured in
@@ -81,10 +80,9 @@ pnpm pack:release
 ```
 
 `pnpm check` runs repository and publication checks, type checking, lint, unit/Host/Client tests, a production build,
-and isolated package-consumer tests. It records a source fingerprint that the local installer verifies. Packaging
-produces an installable prebuilt bundle and SHA-256 manifest; packages remain private and are not published to npm.
+and isolated package-consumer tests. All builds and tests run in independent snapshots with their own dependencies, outputs and DSH data. No generated files are copied back to this checkout. The local installer verifies the accepted snapshot fingerprint and archive checksum. Packaging produces an installable prebuilt bundle and SHA-256 manifest; packages remain private and are not published to npm.
 
-CI builds and packages the release on Linux without running tests. Version tags attach the prebuilt bundle to a
+CI uses the same independent snapshot runner to build and package on Linux without running tests. Version tags attach the prebuilt bundle to a
 GitHub Release. Local verification and runtime checks are described in the [development guide](docs/development.md).
 
 ## Documentation

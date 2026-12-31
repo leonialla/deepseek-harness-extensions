@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { z } from 'zod'
+import { assertIsolatedRepository } from './isolation-context.ts'
 
 const associations = z.record(z.string(), z.string())
 const manifest = z.object({
@@ -151,5 +152,7 @@ async function main(): Promise<void> {
   await writeFile(resolve(root, 'src/client/icons.generated.css'), await generateIconCss(resolve(root, 'assets')))
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  assertIsolatedRepository(resolve(import.meta.dirname, '..'))
   void main()
+}

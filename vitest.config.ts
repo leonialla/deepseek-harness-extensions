@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitest/config'
+import { assertIsolatedRepository } from './scripts/isolation-context.ts'
 import { harnessClientSources } from './tooling/testing/client-resolver.ts'
+
+assertIsolatedRepository(import.meta.dirname)
 
 export default defineConfig({
   test: {
@@ -84,6 +87,9 @@ export default defineConfig({
         'scripts/package-catalog.ts',
         'scripts/repository-structure.ts',
         'scripts/*file-icons.ts',
+        'scripts/isolation-context.ts',
+        'scripts/isolated-workspace.ts',
+        'scripts/fingerprint.ts',
       ],
       exclude: ['**/*.test.ts', '**/types.ts'],
       reporter: ['text', 'html', 'json-summary'],

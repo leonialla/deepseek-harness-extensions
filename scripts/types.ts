@@ -32,3 +32,18 @@ export interface ReleasePackageManifest extends PackageDeclaration {
 export interface ReleaseLock {
   importers: Record<string, { dependencies?: Record<string, { version: string }> }>
 }
+
+/** Runner-owned checkout, separate from any installed source links. */
+export interface IsolationContext {
+  version: 1
+  source: string
+  workspace: string
+  sourceSha256: string
+}
+
+/** Result retained next to the independent workspace. */
+export interface IsolationResult extends IsolationContext {
+  task: string
+  status: 'success' | 'failed'
+  finishedAt: string
+}

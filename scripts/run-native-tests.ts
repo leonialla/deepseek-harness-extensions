@@ -5,11 +5,16 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import process from 'node:process'
 import { packagedResources } from '../packages/rea-resources/src/index.ts'
+import { assertIsolatedRepository } from './isolation-context.ts'
 import { runPnpm } from './pnpm.ts'
+
+assertIsolatedRepository(resolve(import.meta.dirname, '..'))
 
 const resources = packagedResources()
 if (!resources)
   throw new Error('Prepare the current platform REA resources before running native acceptance')
+// Ordinary checks skip dependency scripts; native acceptance prepares Frida only in its owned snapshot.
+runPnpm(['rebuild', 'frida'], { stdio: 'inherit' })
 const directory = resolve('.tmp/native-acceptance')
 await mkdir(directory, { recursive: true })
 const binary = resolve(directory, process.platform === 'win32'
