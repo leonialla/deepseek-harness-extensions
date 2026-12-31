@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.6
+
+- Place the command card's directory on its own first line and start the command below it, so long workspace names cannot squeeze the command into a narrow column.
+- Preserve authored command lines and blank lines while retaining the original copy control, status, and output scrolling.
+
 ## v0.1.5
 
 - Keep common professional-mode guidance in the preset persona and remove repeated paragraphs from field manuals. Respect the requested output format, make calibration drafts optional, and save project files only for requested, permitted persistent work.

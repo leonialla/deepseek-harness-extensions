@@ -12,6 +12,7 @@ import onboarding from '../styles/onboarding.css?inline'
 import scrollbar from '../styles/scrollbar.css?inline'
 import settings from '../styles/settings.css?inline'
 import shiki from '../styles/shiki.css?inline'
+import terminalBlock from '../styles/terminal-block.css?inline'
 import { GUIDE_ICONS_CSS } from './guide-icons.ts'
 
 const PLUGIN_ID = '@dsh-extensions/client-ui-theme'
@@ -31,6 +32,7 @@ const STYLES = [
   ['shiki.css', shiki],
   ['settings.css', settings],
   ['compact.css', compact],
+  ['terminal-block.css', terminalBlock],
   ['guide-icons.css', GUIDE_ICONS_CSS],
 ] as const
 

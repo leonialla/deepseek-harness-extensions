@@ -1,0 +1,26 @@
+/* The directory belongs to the call header, not to a column beside its command. */
+html [data-terminal-banner] :has(> [data-terminal-prompt]) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+html [data-terminal-banner] [data-terminal-prompt] {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html [data-terminal-banner] :has(> [data-terminal-prompt]):first-of-type > [data-terminal-prompt] {
+  margin-bottom: 4px;
+}
+
+/* Later rows already carry authored command lines; extra shell prompts would add blank metadata rows. */
+html [data-terminal-banner] :has(> [data-terminal-prompt]):not(:first-of-type) > [data-terminal-prompt] {
+  display: none;
+}
+
+html [data-terminal-banner] [data-command-text] {
+  min-height: var(--dsl-terminal-line-height, 22px);
+}
