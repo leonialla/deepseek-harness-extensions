@@ -974,7 +974,7 @@ catalog:
   '@lexical/plain-text': ^0.49.0
   '@lexical/text': ^0.49.0
   '@lexical/utils': ^0.49.0
-  '@modelcontextprotocol/client': 2.2.0
+  '@modelcontextprotocol/client': 2.6.0
   '@shikijs/langs': ^4.4.3
   '@testing-library/react': ^16.3.3
   '@types/big.js': 6.2.2
