@@ -7,6 +7,7 @@ import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepse
 import type {} from '@deepseek-ai/dsh-sandbox-policy'
 import type {} from '@deepseek-ai/dsh-tool-todo'
 import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
+import type {} from '@deepseek-ai/dsh-working-directory'
 import type {} from '@deepseek-ai/dsh-workspace'
 import type {} from '../../packages/client-ui-agent-preset/src/index.ts'
 import type {} from '../../packages/client-ui-managed-workspace/src/index.ts'
@@ -14,7 +15,7 @@ import type {} from '../../packages/interactions/src/index.ts'
 import { once } from 'node:events'
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import process from 'node:process'
 import { installModelSelection } from '@deepseek-ai/dsh-agent'
 import { createSystemMessage, createUserMessage, LlmAdapter, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
@@ -38,6 +39,7 @@ export const inject = [
   'settings',
   'workspaceRegistry',
   'managedWorkspace',
+  'workingDirectory',
 ]
 
 /** @param ctx - Installed original runtime. @returns Observed runtime facts without sending any model requests. */
@@ -115,9 +117,9 @@ async function qualify(ctx: Context): Promise<object> {
     setSandboxMode(parent.session, 'danger-full-access')
     setApprovalPolicy(parent.session, 'never')
     let toolSequence = 0
-    const runTool = async (name: string, args: object): Promise<ToolExecutionResult> => {
+    const runTool = async (name: string, args: object, agent = parent): Promise<ToolExecutionResult> => {
       const output = await ctx.tools.execute({
-        agent: parent,
+        agent,
         signal,
         calls: [
           {
@@ -262,9 +264,69 @@ async function qualify(ctx: Context): Promise<object> {
     const managedAgent = await ctx.sessionController.resolveAgent(created.sessionId)
     if ('error' in managedAgent)
       throw managedAgent.error
+    const secondCreated = await ctx.sessionController.create({ workspaceId: managed.workspaceId, agentPreset: 'standard' })
+    const secondAgent = await ctx.sessionController.resolveAgent(secondCreated.sessionId)
+    if ('error' in secondAgent)
+      throw secondAgent.error
+    const firstDirectory = ctx.workingDirectory.get(managedAgent.agent.session)
+    const secondDirectory = ctx.workingDirectory.get(secondAgent.agent.session)
+    for (const agent of [managedAgent.agent, secondAgent.agent]) {
+      setSandboxMode(agent.session, 'danger-full-access')
+      setApprovalPolicy(agent.session, 'never')
+    }
+    const firstPwd = text(await runTool('bash', { command: 'printf A > session-marker.txt; pwd' }, managedAgent.agent))
+    const secondPwd = text(await runTool('bash', { command: 'printf B > session-marker.txt; pwd' }, secondAgent.agent))
+    const managedSide = await ctx.interactions.execute({ kind: 'side', sessionId: created.sessionId }, signal)
+    const sideAgent = ctx.agents.get(managedSide.sessionId)
+    const sideDirectory = sideAgent === undefined
+      ? undefined
+      : ctx.workingDirectory.get(sideAgent.session)
     if (!await ctx.sessions.flush(managedAgent.agent.session))
       throw new Error('Managed conversation could not persist')
+    if (!await ctx.sessions.flush(secondAgent.agent.session))
+      throw new Error('Second managed conversation could not persist')
+    const forked = await ctx.sessionController.fork({ sessionId: created.sessionId, atSeq: managedAgent.agent.session.snapshotEvents().at(-1)!.seq })
+    const forkAgent = await ctx.sessionController.resolveAgent(forked.sessionId)
+    if ('error' in forkAgent)
+      throw forkAgent.error
+    const forkDirectory = ctx.workingDirectory.get(forkAgent.agent.session)
+    const inheritedFile = await readFile(join(forkDirectory, 'session-marker.txt'), 'utf8')
+    await writeFile(join(forkDirectory, 'session-marker.txt'), 'fork')
+    const isolatedLog = await ctx.sessionPersistence.open(created.sessionId, 'read')
+    let durableDirectory = false
+    try {
+      const { events } = await isolatedLog.read()
+      durableDirectory = events.some(event => event.type === 'workspace-root/change' && event.data.cwd === firstDirectory)
+    }
+    finally {
+      await isolatedLog.close()
+    }
     const managedAccount = ctx.workspaceRegistry.get(managed.workspaceId)
+    const resumeDirectory = async (legacy: boolean): Promise<boolean> => {
+      const setup = async (scope: Context): Promise<void> => {
+        installModelSelection(scope)
+        await ctx.agentPresets.mount(scope, 'standard')
+      }
+      const owned = await ctx.agents.create({
+        sessionId: SessionId(legacy ? 'acceptance-managed-legacy' : 'acceptance-managed-resume'),
+        meta: { cwd: managed.path, agentPreset: 'standard' },
+        setup,
+      })
+      handles.push(owned)
+      await managedAccount!.attachSession(owned.agent.id)
+      if (legacy)
+        await ctx.workingDirectory.set(owned.agent, managed.path)
+      const recorded = ctx.workingDirectory.get(owned.agent.session)
+      if (!await ctx.sessions.flush(owned.agent.session))
+        throw new Error('Managed resume fixture did not persist')
+      await owned.dispose()
+      const resumed = await ctx.agents.resume({ resumeSessionId: owned.agent.id, setup })
+      handles.push(resumed)
+      return ctx.workingDirectory.get(resumed.agent.session) === recorded
+        && (!legacy || recorded === managed.path)
+    }
+    const restoredDirectory = await resumeDirectory(false)
+    const legacyDirectoryPreserved = await resumeDirectory(true)
     return {
       durableReadback: true,
       managedWorkspace: {
@@ -274,6 +336,22 @@ async function qualify(ctx: Context): Promise<object> {
         member: managedAccount?.sessionIds.includes(created.sessionId),
         preset: ctx.agentPresets.presetForSession(managedAgent.agent.session),
         directory: managed.path === await realpath(join(process.env.DSH_HOME!, 'workspaces', 'ungrouped')),
+        isolated: firstDirectory !== secondDirectory
+          && dirname(firstDirectory) === await realpath(join(process.env.DSH_HOME!, 'workspaces'))
+          && basename(firstDirectory).startsWith('default-')
+          && await readFile(join(firstDirectory, 'session-marker.txt'), 'utf8') === 'A'
+          && await readFile(join(secondDirectory, 'session-marker.txt'), 'utf8') === 'B',
+        sameAccount: managedAccount?.sessionIds.includes(created.sessionId) === true && managedAccount.sessionIds.includes(secondCreated.sessionId),
+        terminalDirectories: firstPwd.includes(firstDirectory) && secondPwd.includes(secondDirectory),
+        nativeRoots: ctx.sandboxPolicy.resolve({ session: managedAgent.agent.session }).workspaceRoot === firstDirectory
+          && ctx.sandboxPolicy.resolve({ session: secondAgent.agent.session }).workspaceRoot === secondDirectory,
+        durableDirectory,
+        restoredDirectory,
+        legacyDirectoryPreserved,
+        sideDirectoryInherited: sideDirectory === firstDirectory && sideAgent?.session.header.cwd === firstDirectory,
+        forkIsolated: forkDirectory !== firstDirectory && inheritedFile === 'A'
+          && await readFile(join(firstDirectory, 'session-marker.txt'), 'utf8') === 'A'
+          && managedAccount?.sessionIds.includes(forked.sessionId) === true,
       },
       modes,
       rtk: {

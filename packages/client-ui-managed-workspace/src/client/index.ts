@@ -34,7 +34,8 @@ export async function apply(ctx: Context): Promise<void> {
         return response.value
       },
       selection: () => `${scope.layout.panelInfo.getSnapshot().activePanelId ?? ''}:${Object.values(scope.sessions.list.getSnapshot().byId).find(row => (row.retainedBy.mainView ?? 0) > 0)?.id ?? ''}`,
-      open: async id => scope.uiWorkspace.openWorkspace(id, undefined, { agentPreset: 'standard' }),
+      create: async id => scope.sessions.create({ workspaceId: id, agentPreset: 'standard' }),
+      open: id => scope.uiWorkspace.openSession(id),
     })
     scope.effect(() => () => {
       launcher.close()

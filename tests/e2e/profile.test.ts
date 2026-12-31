@@ -211,6 +211,15 @@ it('loads the full extension bundle in original dsh and restores the profile aft
         member: true,
         preset: 'standard',
         directory: true,
+        isolated: true,
+        sameAccount: true,
+        terminalDirectories: true,
+        nativeRoots: true,
+        durableDirectory: true,
+        restoredDirectory: true,
+        legacyDirectoryPreserved: true,
+        sideDirectoryInherited: true,
+        forkIsolated: true,
       },
     })
     expect(report).toHaveProperty('standardModules', expect.arrayContaining(['@dsh-extensions/tool-bash', '@dsh-extensions/tool-web', '@dsh-extensions/memory/agent']))
