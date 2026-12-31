@@ -100,7 +100,7 @@ A profile installed with `pnpm install:local` contains source links. Stop DSH an
 
 ```sh
 dsh plugin --profile desktop remove deepseek-harness-extensions @dsh-extensions/bundle-all
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.6/dsh-extensions-0.1.6.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.7/dsh-extensions-0.1.7.tgz --ignore-scripts
 ```
 
 Remove only entries actually present in the profile. Use the same procedure with `--profile web` if that profile was linked too. `--ignore-scripts` applies to `add`; the plugin manager's `remove` command does not accept it. Replacing the dependency specifier alone can leave an existing pnpm source symlink in place, so verify that `node_modules/@dsh-extensions/bundle-all/package.json` resolves inside the installed profile and reports the collection's Release version.

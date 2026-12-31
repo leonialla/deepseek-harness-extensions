@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.7
+
+- Use English for the built-in model instructions enabled by default across all eight modes, independently of interface and response languages.
+- Default workspace protection to English and accept legacy `prompt-appends` `language: zh` settings as an English alias. Replace previously logged Chinese presets through the original same-source Session update mechanism.
+- Use an English scene example in follow-up prediction while preserving localized suggestions, custom prompt text, project instructions, and quoted material.
+- Verify legacy configuration, Session replay, literal custom text, and English workspace protection in the original runtime's mode assemblies.
+
 ## v0.1.6
 
 - Place the command card's directory on its own first line and start the command below it, so long workspace names cannot squeeze the command into a narrow column.
