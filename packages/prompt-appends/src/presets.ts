@@ -7,9 +7,8 @@
  */
 
 import { DESTRUCTIVE_OPERATIONS_EN } from './text/destructive-operations.en.ts'
-import { DESTRUCTIVE_OPERATIONS_ZH } from './text/destructive-operations.zh.ts'
 
-/** Languages every shipped preset carries. */
+/** Accepted configuration values; legacy `zh` also selects English built-in text. */
 export type PresetLanguage = 'zh' | 'en'
 
 /** Ids of the presets this build ships. */
@@ -18,22 +17,18 @@ export const PRESET_IDS = ['safety/destructive-operations'] as const
 /** One shipped preset id. */
 export type PresetId = (typeof PRESET_IDS)[number]
 
-/** Text of each shipped preset per language. */
-const PRESET_TEXT: Record<PresetId, Record<PresetLanguage, string>> = {
-  'safety/destructive-operations': {
-    zh: DESTRUCTIVE_OPERATIONS_ZH,
-    en: DESTRUCTIVE_OPERATIONS_EN,
-  },
+/** Built-in model instructions are independent of the interface language. */
+const PRESET_TEXT: Record<PresetId, string> = {
+  'safety/destructive-operations': DESTRUCTIVE_OPERATIONS_EN,
 }
 
 /**
  * Resolve one preset's text.
  * @param id - preset id from configuration.
- * @param language - language to render.
- * @returns The preset text.
+ * @returns The English preset text.
  */
-export function presetText(id: PresetId, language: PresetLanguage): string {
-  return PRESET_TEXT[id][language]
+export function presetText(id: PresetId): string {
+  return PRESET_TEXT[id]
 }
 
 /**

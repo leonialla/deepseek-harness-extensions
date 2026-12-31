@@ -30,6 +30,8 @@ DSH 是宿主，DSHU 是移植功能的主要来源。本项目由社区独立�
 
 标准模式保留原版编码与工具指导和简短的工作区保护规则。专业模式按任务使用自己的指令；旧 Armor 与拒绝重试默认关闭。主 Agent 仅在团队协作开启时接收协作身份说明。模式边界和兼容行为见[提示词组合](docs/prompt-composition.md)。
 
+默认启用的内置模型指令统一使用英文，与界面语言和回复语言独立。自定义提示词与引用资料保留原文；历史 `prompt-appends` 配置中的 `language: zh` 兼容使用英文预设。
+
 ## 开始使用
 
 当前集成目标为 **DSH 0.4.0-rc.2**。使用 [.node-version](.node-version) 指定的 Node，以及 [package.json](package.json) 声明的

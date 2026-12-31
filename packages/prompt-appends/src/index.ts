@@ -38,7 +38,7 @@ export const MAX_APPENDS = 90
 /** Character set of an append id: lower-case segments joined by `/` or `-`. */
 const ID_PATTERN = /^[a-z0-9]+(?:[/-][a-z0-9]+)*$/u
 
-/** Which shipped preset text this deployment mounts; `none` mounts no preset. */
+/** English presets, the legacy `zh` alias, or `none` to mount no preset. */
 export type AppendLanguage = PresetLanguage | 'none'
 
 /** One operator-supplied append mounted from configuration. */
@@ -53,7 +53,7 @@ export interface AppendEntry {
 
 /** Plugin configuration. */
 export interface Config {
-  /** Preset language, or `none` to mount no preset. */
+  /** Built-ins use English; legacy `zh` is an alias and `none` disables presets. */
   language?: AppendLanguage
   /** Shipped presets to mount, in reading order. */
   presets?: string[]
@@ -67,7 +67,7 @@ export const Config: z<Config> = z.object({
     z.const('zh'),
     z.const('en'),
     z.const('none'),
-  ]).default('zh'),
+  ]).default('en'),
   presets: z.array(z.string()).default([]),
   appends: z.array(z.object({
     id: z.string(),
@@ -90,7 +90,7 @@ interface ResolvedAppend {
  * @throws Error when the configuration names a preset this build does not ship.
  */
 function resolve(config: Config): ResolvedAppend[] {
-  const language = config.language ?? 'zh'
+  const language = config.language ?? 'en'
   const entries: { id: string, text: string, requested?: number }[] = []
   if (language !== 'none') {
     for (const id of config.presets ?? []) {
@@ -99,7 +99,7 @@ function resolve(config: Config): ResolvedAppend[] {
       }
       entries.push({
         id,
-        text: presetText(id, language),
+        text: presetText(id),
       })
     }
   }

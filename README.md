@@ -35,6 +35,8 @@ the [package catalog](docs/plugins.md) for each plugin's responsibilities and de
 
 Standard mode keeps the host coding and tool guidance plus concise workspace protection. Professional modes use task-scoped instructions; legacy Armor and refusal retries are disabled by default. A root Agent receives a collaboration identity only while Team mode is enabled. See [prompt composition](docs/prompt-composition.md) for mode boundaries and compatibility behavior.
 
+Built-in model instructions enabled by default use English independently of the interface and response language. Custom prompts and referenced material retain their original text; legacy `prompt-appends` configurations using `language: zh` now select the English preset.
+
 ## Getting started
 
 The current integration target is **DSH 0.4.0-rc.2**. Use the Node version in [.node-version](.node-version) and the

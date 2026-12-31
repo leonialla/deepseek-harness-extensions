@@ -55,7 +55,7 @@ export function predictionInstruction(surface: PredictionSurface): string {
     case 'side':
       return `${task + contract} The scene is a side question about the completed main conversation. Do not continue the main task.`
     case 'btw':
-      return `${task + contract} The scene is a short independent question, such as “进度如何？”. Do not continue the main task or invent a command prefix.`
+      return `${task + contract} The scene is a short independent question, such as "How is it going?". Do not continue the main task or invent a command prefix.`
     default: {
       const unreachable: never = surface
       return unreachable

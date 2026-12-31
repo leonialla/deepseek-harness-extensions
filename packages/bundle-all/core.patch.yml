@@ -6,7 +6,7 @@
     - id: prompt-appends
       name: '@dsh-extensions/prompt-appends'
       config:
-        language: zh
+        language: en
         presets: [safety/destructive-operations]
     - id: uncensored-armor
       name: '@dsh-extensions/uncensored-armor'

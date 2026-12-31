@@ -11,7 +11,6 @@ import { publishMemorySession } from '../../../tooling/test-support/memory-sessi
 import { apply, Config, inject, MAX_APPENDS, name, SECTION_PREFIX } from '../src/index.ts'
 import { PRESET_IDS } from '../src/presets.ts'
 import { DESTRUCTIVE_OPERATIONS_EN } from '../src/text/destructive-operations.en.ts'
-import { DESTRUCTIVE_OPERATIONS_ZH } from '../src/text/destructive-operations.zh.ts'
 
 /** Mount the plugin over a real prompt registry and return the assembled sections. */
 async function assemble(config: AppendsConfig, prepare?: (ctx: Context) => void) {
@@ -131,8 +130,7 @@ describe('prompt appends', () => {
       presets: ['safety/destructive-operations'],
     })
     const append = sections.find(section => section.name === PRESET_SECTION)
-    expect(append?.text).toBe(DESTRUCTIVE_OPERATIONS_ZH)
-    expect(append?.text.length).toBeLessThan(500)
+    expect(append?.text).toBe(DESTRUCTIVE_OPERATIONS_EN)
   })
 
   it('removes its sections when the plugin fiber is disposed', async () => {
@@ -157,12 +155,59 @@ describe('prompt appends', () => {
     }
   })
 
-  it('mounts the English preset for the en language', async () => {
+  it.each(['en', 'zh'] as const)('mounts English built-ins with the %s configuration', async (language) => {
     const sections = await assemble({
-      language: 'en',
+      language,
       presets: ['safety/destructive-operations'],
     })
     expect(sections.find(section => section.name === PRESET_SECTION)?.text).toBe(DESTRUCTIVE_OPERATIONS_EN)
+  })
+
+  it('replaces a logged Chinese preset once when restoring a legacy zh configuration', async () => {
+    const ctx = new Context()
+    try {
+      await ctx.plugin(SessionStore)
+      await ctx.plugin(MemorySessionDataService)
+      await ctx.plugin(SessionProjectionRegistry)
+      await ctx.plugin(SystemPrompt)
+      const session = publishMemorySession(ctx, SessionId('append-language-upgrade'))
+      const order = ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX') + 100
+      session.append('system/message', {
+        turn: 1,
+        step: 1,
+        message: createMessage({
+          role: 'system',
+          source: {
+            kind: 'system-prompt',
+            sections: [
+              {
+                name: PRESET_SECTION,
+                order,
+                state: 'active',
+                contentIndex: 0,
+              },
+            ],
+          },
+          content: [
+            { type: 'text', text: '旧版工作区保护规则。' },
+          ],
+        }),
+      }, { surfaceOp: 'append' })
+      await ctx.plugin({ name, inject, apply, Config }, {
+        language: 'zh',
+        presets: ['safety/destructive-operations'],
+      })
+      const assembly = await ctx.systemPrompt.assemble({ session })
+      const updates = assembly.systemUpdates(false)
+      expect(assembly.sections.find(section => section.name === PRESET_SECTION)?.text).toBe(DESTRUCTIVE_OPERATIONS_EN)
+      expect(updates.flatMap(update => update.message.content).some(block => block.type === 'text' && block.text.includes(DESTRUCTIVE_OPERATIONS_EN))).toBe(true)
+      for (const update of updates)
+        session.append('system/message', { turn: 1, step: 1, message: update.message }, update.intent)
+      expect((await ctx.systemPrompt.assemble({ session })).systemUpdates(false)).toEqual([])
+    }
+    finally {
+      await ctx.fiber.dispose()
+    }
   })
 
   it('mounts no preset when the language is none but keeps configured appends', async () => {
@@ -192,10 +237,10 @@ describe('prompt appends', () => {
   it('mounts operator text literally, including template braces', async () => {
     const sections = await assemble({
       appends: [
-        { id: 'deployment/braces', text: 'keep {{this}} literal' },
+        { id: 'deployment/braces', text: '保留 {{this}} 原文' },
       ],
     })
-    expect(sections.find(section => section.name === `${SECTION_PREFIX}deployment/braces`)?.text).toBe('keep {{this}} literal')
+    expect(sections.find(section => section.name === `${SECTION_PREFIX}deployment/braces`)?.text).toBe('保留 {{this}} 原文')
   })
 
   it('does not generate repeated append text and keeps its source available for revocation', async () => {

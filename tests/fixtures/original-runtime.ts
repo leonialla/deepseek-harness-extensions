@@ -119,6 +119,11 @@ async function qualify(ctx: Context): Promise<object> {
           ? undefined
           : ctx.tools.getRegistration(name, handle.agent))
       const sections = (await assemble()).sections
+      const protection = sections.find(section => section.name === 'prompt-append:safety/destructive-operations')
+      if (!sections.some(section => section.complete === true)
+        && (protection === undefined || !protection.text.startsWith('## Destructive operations') || /\p{Script=Han}/u.test(protection.text))) {
+        throw new Error(`Mode ${id} did not assemble the English built-in workspace protection`)
+      }
       const toolsScoped = [
         ['bash', 'tool:bash'],
         ['pwsh', 'tool:pwsh'],
