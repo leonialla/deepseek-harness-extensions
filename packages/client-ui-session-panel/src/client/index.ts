@@ -28,6 +28,7 @@ import type {
   SessionPanelToggleInjected,
 } from './slots.ts'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { managedWorkspaceRemote } from '@dsh-extensions/client-ui-managed-workspace/remote'
 import { SessionPanelActivityHub } from './activities.ts'
 import { EnvironmentSection } from './EnvironmentSection.tsx'
 import { islandSource } from './island.ts'
@@ -125,6 +126,27 @@ export function apply(ctx: ClientContext): void {
   // Without that service both stores stay empty and the folder row names the main folder alone.
   const environments = createSnapshotStore<readonly EnvironmentView[]>(NO_ENVIRONMENTS)
   const unavailableDirectories = createSnapshotStore<ReadonlySet<string>>(NO_DIRECTORIES)
+  const managedWorkspacePath = createSnapshotStore<string | undefined>(undefined)
+  // The owning managed-workspace client mounts its contract; this optional consumer follows its lifetime.
+  ctx.inject(['remote.managedWorkspace'], (scope: ClientContext) => {
+    let controller: AbortController | undefined
+    const refresh = (): void => {
+      controller?.abort()
+      managedWorkspacePath.set(undefined)
+      const request = new AbortController()
+      controller = request
+      void managedWorkspaceRemote.methods['managedWorkspace/location'].invoke(scope.remote, {}, request.signal).then((result) => {
+        if (!request.signal.aborted && result.ok)
+          managedWorkspacePath.set(result.value)
+      }).catch(() => {})
+    }
+    scope.on('connection/reset', refresh)
+    scope.effect(() => () => {
+      controller?.abort()
+      managedWorkspacePath.set(undefined)
+    })
+    refresh()
+  })
   ctx.inject(['workspaces'], (scope: ClientContext) => {
     /** Keep one store on the service's observable while the service is present, and empty it when the service leaves. */
     const mirror = <Value>(source: ObservableSnapshot<Value>, store: SnapshotStore<Value>, empty: Value, label: string): void => {
@@ -207,7 +229,12 @@ export function apply(ctx: ClientContext): void {
     order: 0,
     locale: NS,
     inject: (): ProjectRowInjected => ({
-      hooks: { host, environments, unavailableDirectories },
+      hooks: {
+        host,
+        environments,
+        unavailableDirectories,
+        managedWorkspacePath,
+      },
       checkFolders: (resources) => {
         void ctx.get('workspaces')?.checkResources(resources)
       },

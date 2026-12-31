@@ -1,5 +1,5 @@
 import type WorkspaceRegistry from '@deepseek-ai/dsh-workspace'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { WorkspaceId } from '@deepseek-ai/dsh-workspace'
@@ -98,4 +98,17 @@ it.each(Object.entries({ en, zh, ja, es, fr, de, ru, pt }))('creates the managed
   const result = await f.managed.ensure(messages.defaultWorkspace, new AbortController().signal)
   expect(f.records.get(result.path)?.title).toBe(messages.defaultWorkspace)
   expect(f.registry.create).toHaveBeenCalledExactlyOnceWith(result.path, messages.defaultWorkspace)
+})
+
+it('reads the configured location without creating directories or registry records', async () => {
+  const f = await fixture()
+  expect(await f.managed.location()).toBe(f.path)
+  await expect(stat(f.path)).rejects.toMatchObject({ code: 'ENOENT' })
+  expect(f.registry.resolveByPath).not.toHaveBeenCalled()
+  expect(f.registry.create).not.toHaveBeenCalled()
+  const anchor = await f.managed.ensure('Default workspace', new AbortController().signal)
+  expect(await f.managed.location()).toBe(anchor.path)
+  const link = join(f.root, 'linked-workspace')
+  await symlink(f.path, link, 'junction')
+  expect(await new ManagedWorkspace(link, f.registry).location()).toBe(await realpath(f.path))
 })

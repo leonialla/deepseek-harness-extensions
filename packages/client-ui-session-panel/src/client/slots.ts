@@ -342,6 +342,8 @@ export interface ProjectRowInjected {
   readonly hooks: {
     /** Host facts from the connection's ready frame; the renderer binds them as `useHost`. */
     readonly host: ObservableSnapshot<RemoteHostFacts>
+    /** Configured managed registry anchor, absent when its owner or connection is unavailable. */
+    readonly managedWorkspacePath: ObservableSnapshot<string | undefined>
     /**
      * Saved environments the Host delivered, bound as `useEnvironments`; empty while the composition has no
      * Workspace Controller client. A Workspace's folders are the resources of the one its `defaultEnvironmentId` names.

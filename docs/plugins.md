@@ -22,7 +22,7 @@
 | [client-ui-model-selection](../packages/client-ui-model-selection/README.md) | 提供模型搜索、排序、选择与来源标记。 | client-ui-model-source、core、ui-compat |
 | [client-ui-model-source](../packages/client-ui-model-source/README.md) | 提供模型来源分类与渠道标记。 | — |
 | [client-ui-security-proxy](../packages/client-ui-security-proxy/README.md) | 提供代理配置、连接状态与流量查看界面。 | client-ui-agent-preset、core、security-proxy、security-proxy-local、ui-compat |
-| [client-ui-session-panel](../packages/client-ui-session-panel/README.md) | 显示会话环境、后台任务与工作区信息。 | — |
+| [client-ui-session-panel](../packages/client-ui-session-panel/README.md) | 显示会话环境、后台任务与工作区信息。 | client-ui-managed-workspace |
 | [client-ui-settings-memory](../packages/client-ui-settings-memory/README.md) | 提供记忆开关、搜索、编辑与管理界面。 | api-memory-controller、core、memory、ui-compat |
 | [client-ui-settings-models](../packages/client-ui-settings-models/README.md) | 提供模型渠道、容量、推理强度与辅助模型设置。 | client-ui-model-source、ui-compat |
 | [client-ui-settings-overview](../packages/client-ui-settings-overview/README.md) | 汇总插件设置与配置入口。 | — |

@@ -5,7 +5,10 @@ import { createTypertRemoteInfo } from '@deepseek-ai/dsh-typert-protocol/remote-
 import { z } from 'zod'
 
 declare module '@deepseek-ai/dsh-typert-protocol' {
-  interface TypertRemoteMap { 'managedWorkspace/ensure': (title: string, signal: AbortSignal) => Promise<ManagedWorkspaceResult> }
+  interface TypertRemoteMap {
+    'managedWorkspace/ensure': (title: string, signal: AbortSignal) => Promise<ManagedWorkspaceResult>
+    'managedWorkspace/location': () => Promise<string>
+  }
 }
 
 const titleCodec = {
@@ -18,6 +21,16 @@ const titleCodec = {
 export const managedWorkspaceRemote = createTypertRemoteInfo({
   package: '@dsh-extensions/client-ui-managed-workspace',
   methods: {
+    'managedWorkspace/location': {
+      service: 'managedWorkspace',
+      invocation: { kind: 'direct' },
+      parameters: [],
+      result: {
+        mode: 'strict',
+        typeSymbol: 'string',
+        create: () => z.string().min(1),
+      },
+    },
     'managedWorkspace/ensure': {
       service: 'managedWorkspace',
       invocation: { kind: 'direct' },
@@ -40,7 +53,10 @@ export const managedWorkspaceRemote = createTypertRemoteInfo({
       },
     },
   },
-}, z) as TypertRemoteInfo<{ readonly 'managedWorkspace/ensure': TypertRemoteMethod<{ readonly title: string }, ManagedWorkspaceResult> }>
+}, z) as TypertRemoteInfo<{
+  readonly 'managedWorkspace/ensure': TypertRemoteMethod<{ readonly title: string }, ManagedWorkspaceResult>
+  readonly 'managedWorkspace/location': TypertRemoteMethod<Record<string, never>, string>
+}>
 
 export const managedWorkspaceContribution = {
   package: managedWorkspaceRemote.package,

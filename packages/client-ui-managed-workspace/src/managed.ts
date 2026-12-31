@@ -1,6 +1,7 @@
 import type WorkspaceRegistry from '@deepseek-ai/dsh-workspace'
 import type { ManagedWorkspaceResult } from './types.ts'
 import { mkdir, realpath } from 'node:fs/promises'
+import { resolve } from 'node:path'
 
 const legacyTitles = new Set([
   'Ungrouped',
@@ -17,6 +18,18 @@ const legacyTitles = new Set([
 export class ManagedWorkspace {
   private pending: Promise<ManagedWorkspaceResult> | undefined
   constructor(private readonly path: string, private readonly registry: Pick<WorkspaceRegistry, 'resolveByPath' | 'create'>) {}
+
+  /** Read the configured registry anchor without creating directories or workspace records. */
+  async location(): Promise<string> {
+    try {
+      return await realpath(this.path)
+    }
+    catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT')
+        return resolve(this.path)
+      throw error
+    }
+  }
 
   /** @param title - Initial localized title; existing user titles are retained. @param signal - Caller lifetime. @returns The native Workspace record and its stable registry anchor. */
   async ensure(title: string, signal: AbortSignal): Promise<ManagedWorkspaceResult> {

@@ -2783,6 +2783,9 @@ importers:
       '@deepseek-ai/dsh-working-directory':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(32c865b928c41a5478d2ed2c468a7316)
+      '@dsh-extensions/client-ui-managed-workspace':
+        specifier: workspace:*
+        version: link:../client-ui-managed-workspace
       react:
         specifier: ^19.0.0
         version: 19.3.1

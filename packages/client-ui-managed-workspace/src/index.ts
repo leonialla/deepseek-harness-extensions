@@ -48,4 +48,12 @@ export default class ManagedWorkspaceController extends TypertRemoteService {
       throw new RemoteError('remote-access/denied', 'Managed workspace access denied', { action: 'managedWorkspace/ensure', reason: 'no-allow' })
     return this.managed.ensure(title, signal)
   }
+
+  /** Return the configured managed anchor for display without creating a workspace. */
+  @Remote('location')
+  async location(): Promise<string> {
+    if (!this.ctx.remoteAccess.allows({ kind: 'global' }))
+      throw new RemoteError('remote-access/denied', 'Managed workspace access denied', { action: 'managedWorkspace/location', reason: 'no-allow' })
+    return this.managed.location()
+  }
 }

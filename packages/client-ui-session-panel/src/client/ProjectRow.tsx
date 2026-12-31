@@ -29,16 +29,29 @@ interface ShownFolder {
 }
 
 /** Split a folder's path into its name and parent folder, abbreviating the Host account home. */
-function folderOf(path: string, home: string | undefined): ShownFolder {
+function folderOf(path: string, home: string | undefined, managedPath: string | undefined): ShownFolder {
   const shown = abbreviateHomePath(path, home)
   const { directory, name } = pathPartsOf(shown)
   return {
     shown,
-    name,
+    name: managedPath !== undefined && directoryKey(path) === directoryKey(managedPath)
+      ? 'default'
+      : name,
     parent: ROOT.test(directory)
       ? directory
       : directory.replace(/[/\\]+$/, ''),
   }
+}
+
+/** Compare Host paths without changing the path used for file operations. */
+function directoryKey(path: string): string {
+  const windows = /^[A-Z]:[/\\]/i.test(path) || path.startsWith('\\\\') || path.startsWith('//')
+  const normalized = (windows
+    ? path.replace(/\\/g, '/')
+    : path).replace(/\/+$/, '')
+  return windows
+    ? normalized.toLowerCase()
+    : normalized
 }
 
 /** The folder glyph, or the warning triangle of a folder the Host does not have now. */
@@ -55,6 +68,7 @@ function FolderIcon({ unavailable }: { readonly unavailable: boolean }): ReactNo
 type FolderRowProps = Pick<ProjectRowProps, 'sessionId' | 'useContextMenu' | 'renderFactorySlot' | 't'> & {
   readonly path: string
   readonly home: string | undefined
+  readonly managedPath: string | undefined
   /** Whether this is the Session's main folder; another folder hangs off the tree line under it. */
   readonly main: boolean
   /** Whether this is the last of the other folders, where the tree line ends. */
@@ -73,9 +87,9 @@ function UnavailableBadge({ id, t }: Pick<ProjectRowProps, 't'> & { readonly id?
  * unavailable folder shows a badge in place of the parent folder. The row and its More button open the directory
  * context menu of this folder.
  */
-function FolderRow({ sessionId, path, home, main, last, unavailable, useContextMenu, renderFactorySlot, t }: FolderRowProps): ReactNode {
+function FolderRow({ sessionId, path, home, managedPath, main, last, unavailable, useContextMenu, renderFactorySlot, t }: FolderRowProps): ReactNode {
   const { getTriggerProps } = useContextMenu()
-  const { shown, name, parent } = folderOf(path, home)
+  const { shown, name, parent } = folderOf(path, home, managedPath)
   const target = {
     kind: 'directory',
     value: { sessionId, path },
@@ -160,6 +174,7 @@ export function ProjectRow(props: ProjectRowProps): ReactNode {
     useWorkspaces,
     useSessions,
     useHost,
+    useManagedWorkspacePath,
     useEnvironments,
     useUnavailableDirectories,
     useRemoteAccess,
@@ -176,6 +191,7 @@ export function ProjectRow(props: ProjectRowProps): ReactNode {
   // A directory is the only resource kind; another kind fails the `path` reads below at compile time.
   const resources = useEnvironments(list => list.find(row => row.environmentId === environmentId)?.resources)
   const home = useHost(facts => facts.home)
+  const managedPath = useManagedWorkspacePath(value => value)
   const unavailable = useUnavailableDirectories(paths => paths)
   // The check names no Workspace, so the Host decides it on the global resource.
   const mayCheckFolders = useRemoteAccess('workspace/checkResources')
@@ -214,6 +230,7 @@ export function ProjectRow(props: ProjectRowProps): ReactNode {
   const row = {
     sessionId,
     home,
+    managedPath,
     useContextMenu,
     renderFactorySlot,
     t,
@@ -221,7 +238,7 @@ export function ProjectRow(props: ProjectRowProps): ReactNode {
   const mainUnavailable = unavailable.has(path)
   if (others.length === 0)
     return <FolderRow {...row} path={path} main last={false} unavailable={mainUnavailable} />
-  const { shown, name } = folderOf(path, home)
+  const { shown, name } = folderOf(path, home, managedPath)
   const label = unavailableOthers > 0
     ? t('project.moreUnavailable', { name, count: others.length, unavailable: unavailableOthers })
     : t('project.more', { name, count: others.length })

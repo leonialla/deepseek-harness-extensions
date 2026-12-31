@@ -75,7 +75,9 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@dsh-extensions/client-ui-managed-workspace": "workspace:*"
+  },
   "devDependencies": {
     "@dsh-extensions/build-config": "workspace:*",
     "tsdown": "catalog:dev",
