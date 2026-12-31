@@ -5,9 +5,7 @@ whenToUse: "Starting a multi-session analysis, returning to an old sample, or ha
 
 # Reverse-engineering casebook
 
-Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
-
-Analysis dies when it lives only in a chat transcript. Everything durable goes on disk, keyed by sample hash.
+Create or update the case directory only for user-requested persistent investigation work when writes are permitted. Key saved evidence by sample hash. For planning, questions, or read-only work, use existing records and report the relevant evidence in the conversation.
 
 ## Folder layout
 
@@ -70,4 +68,4 @@ Close each hypothesis with the result, not with "probably". This is what makes a
 
 ## Hand-off summary
 
-End a session with a five-line summary: what was established, what is open, the next discriminating test, the files to read first, and the sample hashes. That summary is the difference between a resumable engagement and a restart.
+When a hand-off is requested, include established findings, open questions, the next discriminating test, existing files to read first, and sample hashes in the requested format. Save it only as part of requested, permitted case-directory edits.

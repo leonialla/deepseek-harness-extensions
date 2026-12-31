@@ -13,7 +13,7 @@ Sources, in order of reliability:
 2. Passages the user supplied as targets ("write like this").
 3. Public-domain or licensed text the user is allowed to use as reference.
 
-Store each sample under `story/style/<name>/sample-N.md` with source and date. Never blend two incompatible samples without asking which one wins.
+For a persistent style library requested by the user, and only when writes are permitted, store samples under `story/style/<name>/sample-N.md` with source and date. For a one-off style request, use the supplied passages in the conversation without creating files. Resolve conflicting reference styles before blending them.
 
 ## 2. Extract a style card
 
@@ -58,7 +58,7 @@ Template: `references/style-card.md`.
 
 - Draft with the card visible; check each paragraph against the axes.
 - Imitate *constraints*, not sentences. If a phrase from the sample appears in your draft, rewrite it.
-- Write a 300-word calibration sample and compare side by side with the source. Adjust the axis that is off, not the whole voice.
+- Calibrate only when the user requests a style trial or a longer project needs one; size it to the brief and its output budget. For a direct prose request, compare the requested passage with the reference instead of adding a separate calibration draft. Adjust the axis that is off, not the whole voice.
 - Keep a "voice check" list of the three signature moves and verify each chapter contains at least two.
 
 ## 4. Pastiche versus plagiarism
@@ -70,7 +70,7 @@ Template: `references/style-card.md`.
 
 ## 5. Multiple styles in one project
 
-- One style per POV or per document type; write the mapping in `story/bible/style.md`.
+- Map styles by POV or document type. Save that mapping in `story/bible/style.md` only as part of requested, permitted project edits; otherwise keep it in the current discussion.
 - Switching style is a deliberate effect: mark the boundary with a scene or chapter break.
 - If two narrators share a style, differentiate them by attention and diction, not by punctuation quirks alone.
 

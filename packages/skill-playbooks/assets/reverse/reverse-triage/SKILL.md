@@ -5,8 +5,6 @@ whenToUse: "A new binary, library, firmware image, document, or package needs id
 
 # Sample triage playbook
 
-Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
-
 Goal: know exactly what you are looking at, and choose the cheapest path that answers the user's question.
 
 ## 1. Capture immutable identity

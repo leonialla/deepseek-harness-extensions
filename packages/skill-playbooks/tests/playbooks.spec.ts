@@ -28,10 +28,6 @@ async function withContext(run: (ctx: Context) => Promise<void>, packs: ('securi
   }
 }
 
-const securityTurn = 'Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.'
-const reverseTurn = 'Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.'
-const writingPage = 'For a requested scene, use concrete detail, purposeful dialogue, and pacing suited to the brief. Critique, planning, research, and questions use the requested form rather than a scene.'
-
 function skillBodies(pack: string): string[] {
   return readdirSync(join(assets, pack), { withFileTypes: true })
     .filter(entry => entry.isDirectory())
@@ -48,11 +44,60 @@ describe('playbook provider', () => {
       expect(preset(mode)).toContain('active plan or quick-question constraints')
       for (const body of skillBodies(mode)) expect(body).not.toMatch(/Every turn runs at least one|Start every sample analysis/u)
     }
-    for (const body of skillBodies('security')) expect(body).toContain(securityTurn)
-    for (const body of skillBodies('reverse')) expect(body).toContain(reverseTurn)
-    for (const name of ['writing-craft', 'writing-voice', 'writing-scene']) {
-      expect(readFileSync(join(assets, 'writing', name, 'SKILL.md'), 'utf8')).toContain(writingPage)
-    }
+  })
+
+  it.each(['security', 'reverse', 'writing'] as const)('loads %s manuals without repeated guidance paragraphs', async (pack) => {
+    await withContext(async (ctx) => {
+      const paragraphs = new Map<string, string[]>()
+      for (const entry of await ctx.skills.list()) {
+        const skill = await ctx.skills.get(entry.name)
+        expect(skill, entry.name).toBeDefined()
+        // Compare substantial prose, excluding code examples, headings and tables.
+        const prose = skill!.content.replace(/^```[^\n]*\n[\s\S]*?^```[^\n]*$/gmu, '')
+        for (const paragraph of prose.split(/\n\s*\n/u)) {
+          const text = paragraph.trim().replace(/\s+/gu, ' ')
+          if (text.length < 100 || /^[#|]/u.test(text))
+            continue
+          const owners = paragraphs.get(text) ?? []
+          owners.push(entry.name)
+          paragraphs.set(text, owners)
+        }
+      }
+      expect([...paragraphs].filter(([, owners]) => owners.length > 1)).toEqual([])
+    }, [pack])
+  })
+
+  it('delivers writing manuals with conditional persistence and optional calibration', async () => {
+    await withContext(async (ctx) => {
+      const style = (await ctx.skills.get('writing-style-reference'))!.content
+      expect(style).toContain('For a persistent style library requested by the user, and only when writes are permitted, store samples')
+      expect(style).toContain('For a one-off style request, use the supplied passages in the conversation without creating files.')
+      expect(style).toContain('Calibrate only when the user requests a style trial or a longer project needs one')
+      expect(style).not.toContain('Write a 300-word calibration sample')
+
+      const voice = (await ctx.skills.get('writing-voice'))!.content
+      expect(voice).toContain('For a requested voice trial, use a sample sized to the brief.')
+      expect(voice).toContain('use the requested passage itself to check the voice; do not prepend a separate sample.')
+      expect(voice).not.toContain('Write a half-page sample')
+
+      const longform = (await ctx.skills.get('writing-longform'))!.content
+      expect(longform).toContain('For user-requested persistent project work with writes permitted, save chapters')
+      expect(longform).toContain('Otherwise deliver the requested text in the conversation without creating files.')
+      expect(longform).not.toContain('The user\'s newest decision is canon; update the bible rather than re-arguing.')
+
+      const continuity = (await ctx.skills.get('writing-continuity'))!.content
+      expect(continuity).toContain('Update its files only for user-requested persistent project work when writes are permitted.')
+      expect(continuity).toContain('Otherwise include any relevant continuity findings in the requested reply.')
+    }, ['writing'])
+  })
+
+  it('delivers the casebook without turning planning or a question into file writes', async () => {
+    await withContext(async (ctx) => {
+      const casebook = (await ctx.skills.get('reverse-casebook'))!.content
+      expect(casebook).toContain('Create or update the case directory only for user-requested persistent investigation work when writes are permitted.')
+      expect(casebook).toContain('For planning, questions, or read-only work, use existing records and report the relevant evidence in the conversation.')
+      expect(casebook).not.toContain('Everything durable goes on disk')
+    }, ['reverse'])
   })
 
   it('mounts only the configured pack and sorts the catalog by name', async () => {

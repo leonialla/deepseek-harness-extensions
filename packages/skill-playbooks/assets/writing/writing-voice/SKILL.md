@@ -5,8 +5,6 @@ whenToUse: "The prose feels flat, the POV drifts, characters sound alike, or a n
 
 # Voice and point of view
 
-For a requested scene, use concrete detail, purposeful dialogue, and pacing suited to the brief. Critique, planning, research, and questions use the requested form rather than a scene.
-
 A line of dialogue withholds the thing the speaker wants. If the line states the feeling, rewrite it so the want stays under the words.
 
 ## Voice is syntax plus attitude
@@ -19,7 +17,7 @@ Voice is not an accent or a set of catchphrases. It is:
 - **Judgment:** how much evaluation they allow themselves.
 - **Blind spots:** what they consistently misread.
 
-Write a half-page sample in the voice before drafting a chapter. If the sample could belong to any narrator, it is not a voice yet.
+For a requested voice trial, use a sample sized to the brief. For direct drafting, use the requested passage itself to check the voice; do not prepend a separate sample. If the passage could belong to any narrator, sharpen its syntax, attention, or judgment.
 
 ## Free indirect discourse
 
@@ -68,7 +66,7 @@ Most scenes live between 3 and 5. Move closer for revelation, pull back for summ
 
 | Failure | Fix |
 | --- | --- |
-| All characters sound like the author | Write a page of each character complaining about the same thing |
+| All characters sound like the author | Compare a brief line from each character about the same event; differentiate attention and diction |
 | POV knows another character's intent | Convert to inference: "He looked like a man deciding whether to lie" |
 | Tense drift | Search for "is/was" pairs in the same paragraph |
 | Voice disappears in action scenes | Keep one idiosyncratic habit under pressure |

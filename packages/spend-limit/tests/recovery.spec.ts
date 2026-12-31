@@ -1,7 +1,7 @@
 import type { SpendPauseClaim } from '../src/ledger.ts'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { afterEach, expect, it, vi } from 'vitest'
-import { SpendRecovery } from '../src/continuation.ts'
+import { spendContinuationMessage, SpendRecovery } from '../src/continuation.ts'
 import { SpendGate } from '../src/gate.ts'
 import { MICRO_CNY, SpendLedger } from '../src/ledger.ts'
 import { DEFAULT_RATES } from '../src/pricing.ts'
@@ -24,6 +24,21 @@ async function fixture() {
   ledger.blockSession(id)
   return { ledger, gate, recovery, report, id }
 }
+
+it('resumes a durable pause without repeating the instruction or granting plan approval', async () => {
+  const { id } = await fixture()
+  const message = spendContinuationMessage(id)
+  expect(message.source).toMatchObject({ kind: 'spend-limit', pauseId: id, form: 'notice' })
+  expect(message.content).toHaveLength(1)
+  const text = message.content[0]
+  expect(text?.type).toBe('text')
+  if (text?.type !== 'text')
+    throw new Error('Expected a recovery notice')
+  expect(text.text).not.toContain(' / ')
+  expect(text.text).toContain('within the current mode and permissions')
+  expect(text.text).toContain('does not approve a plan')
+  expect(text.text).toContain('the user\'s response language')
+})
 
 it('leaves records durable without a provider, on unavailable sessions, and on reported failures', async () => {
   const { ledger, gate, recovery, report, id } = await fixture()

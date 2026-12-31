@@ -114,10 +114,12 @@ export function apply(ctx: Context, config: Config = {}): void {
         const guidance: string[] = []
         if (canMessage)
           guidance.push('Use the send_message capability through the active tool interface to message another agent by name.')
-        // Team mode coordinates results through shared tasks, so only plain delegation asks for a report.
-        if (names.parent !== undefined && !teamEnabled && canMessage) {
-          guidance.push('When you finish, use send_message to send a self-contained result to the agent that delegated you. '
-            + 'Message any agent as soon as a finding changes what it should do next; sending a message does not end your turn.')
+        if (names.parent !== undefined) {
+          guidance.push('Return a self-contained final answer; the runtime delivers it to the delegating agent.')
+          if (canMessage) {
+            guidance.push('Use send_message before finishing when a finding changes what another agent should do next; '
+              + 'sending a message does not end your turn.')
+          }
         }
         if (canDiscover)
           guidance.push('Use the list_agents capability through the active tool interface to find collaborators and their names.')

@@ -26,6 +26,10 @@ it.each([
     const assemble = async () => ctx.systemPrompt.assemble({ agent, scope: agent, session: agent.session })
     const text = async () => (await assemble()).sections.find(section => section.name === `tool:${tool}`)?.text
     expect(await text()).toContain('exit code: N')
+    if (tool === 'pwsh') {
+      expect(await text()).toContain('a killed process')
+      expect(ctx.tools.get(tool, agent)?.description).not.toContain('force-killed command')
+    }
     for (const update of (await assemble()).systemUpdates(false))
       agent.session.append('system/message', { turn: 1, step: 1, message: update.message }, update.intent)
     const masked = await agent.ctx.plugin(NativeRegistry, { allow: [] })

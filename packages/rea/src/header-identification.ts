@@ -126,7 +126,7 @@ export function registerHeaderIdentification(ctx: Context): void {
             ? undefined
             : scope.tools.getRegistration('rea_identify_header', scopeKey))
         return scope.rea.options.enabled && definition !== undefined && offered === definition
-          ? 'Use rea_identify_header for format or CPU questions about a pasted executable header. Ask for its hex or xxd prefix if the message has no bytes.'
+          ? 'For format or CPU questions with pasted header bytes, use rea_identify_header. For an accessible artifact, inspect its header with the available read or analysis tools. Ask for a hex or xxd prefix only when the required bytes are neither supplied nor accessible.'
           : ''
       },
     }))

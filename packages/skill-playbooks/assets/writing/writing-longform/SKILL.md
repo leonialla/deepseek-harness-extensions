@@ -81,9 +81,9 @@ Do not line-edit a draft with structural problems.
 
 ## 8. Working with the user
 
-- The user's newest decision is canon; update the bible rather than re-arguing.
-- Offer two or three structural options with consequences, then execute the chosen one.
-- When the user asks for prose, stop planning and write.
-- Deliver chapters as files (`story/chapters/chNN.md`) and keep the bible current.
+- Apply explicit canon revisions to the requested draft. Distinguish them from hypothetical alternatives before changing persistent notes.
+- Offer structural options when a decision is needed; develop the selected option within the current mode and requested scope.
+- When prose is requested and the active mode permits drafting, deliver it in the requested form and length.
+- For user-requested persistent project work with writes permitted, save chapters under `story/chapters/chNN.md` and update the relevant bible entries. Otherwise deliver the requested text in the conversation without creating files.
 
 Architecture worksheet: `references/novel-architecture.md`.

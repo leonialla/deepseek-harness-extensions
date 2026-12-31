@@ -5,8 +5,6 @@ whenToUse: "The engagement is ready to be written up, a finding must be document
 
 # Security report playbook
 
-Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.
-
 The report is the product. It must let a defender reproduce every issue and a manager decide what to fix first.
 
 ## Structure

@@ -5,8 +5,6 @@ whenToUse: "Any offensive-security task: penetration test, red-team engagement, 
 
 # Security engagement playbook
 
-Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.
-
 Work within the agreed scope and permissions. Use the phases below only when the current task calls for an engagement; a report, explanation, or plan does not authorize additional execution.
 
 ## Operating loop

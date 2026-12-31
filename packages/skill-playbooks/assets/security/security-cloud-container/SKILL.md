@@ -5,8 +5,6 @@ whenToUse: "The target includes cloud infrastructure, containers, Kubernetes, or
 
 # Cloud, container, and supply-chain playbook
 
-Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.
-
 ## 1. Credential discovery first
 
 Look where cloud identity leaks:

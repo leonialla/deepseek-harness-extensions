@@ -5,8 +5,6 @@ whenToUse: "A working payload is needed: shell, loader, encoded request, WAF byp
 
 # Payload lab playbook
 
-Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.
-
 A payload is finished when it ran in a controlled replica and produced the expected callback. Everything before that is a draft.
 
 ## 1. Pick the delivery channel

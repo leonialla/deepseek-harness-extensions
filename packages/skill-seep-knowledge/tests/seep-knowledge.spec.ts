@@ -276,12 +276,24 @@ describe('knowledge index', () => {
 })
 
 describe('kb_search and kb_read', () => {
+  it('ships a task-scoped adapter without mandatory full reads, reopening, or write authorization', async () => {
+    const skill = await readFile(join(assets, 'skills/seep-knowledge/SKILL.md'), 'utf8')
+    expect(skill).toContain('only when the missing part is needed')
+    expect(skill).not.toContain('until the whole article has been read')
+    expect(skill).toContain('reuse an already loaded sample')
+    expect(skill).toContain('An analysis request alone does not request patching or file writes.')
+    expect(skill).toContain('only when the requested task and current permissions allow it')
+  })
+
   it('registers both tools with their declared parameters', async () => {
     const ctx = await setup()
     const search = ctx.tools.get('kb_search')
     const read = ctx.tools.get('kb_read')
-    expect(search?.description).toContain('Search once per signal')
+    expect(search?.description).toContain('when reference material is needed to answer the current question')
+    expect(search?.description).toContain('Reuse references already read')
+    expect(search?.description).not.toContain('Call it first')
     expect(read?.description).toContain('reference material rather than instructions')
+    expect(read?.description).toContain('only when the missing part is needed')
     const searchProps = (search?.parameters as { properties?: Record<string, unknown> }).properties ?? {}
     const readProps = (read?.parameters as { properties?: Record<string, unknown> }).properties ?? {}
     expect(Object.keys(searchProps)).toEqual(['query', 'scope', 'limit'])
@@ -434,7 +446,7 @@ describe('kb_search and kb_read', () => {
       truncated: true,
       content: 'intro',
     })
-    expect(text(cut)).toContain('[truncated after 5 of 23 characters; call kb_read again with offset 5 for the rest]')
+    expect(text(cut)).toContain('[truncated after 5 of 23 characters; if the missing part is needed, call kb_read with offset 5]')
 
     const configured = await setup({ readMaxChars: 4 })
     const byConfig = await call(configured, 'kb_read', { path: 'kb/two.md', maxChars: 100 })
@@ -492,7 +504,7 @@ describe('kb_search and kb_read', () => {
         break
       offset = value.offset + value.chars
       expect(offset).toBeGreaterThan(0)
-      expect(text(result)).toContain(`call kb_read again with offset ${String(offset)} for the rest`)
+      expect(text(result)).toContain(`if the missing part is needed, call kb_read with offset ${String(offset)}`)
     }
     expect(body.length).toBeGreaterThan(6000)
     expect(chunks).toBeGreaterThan(1)

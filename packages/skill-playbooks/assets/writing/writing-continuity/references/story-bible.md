@@ -1,6 +1,6 @@
 # Story bible skeleton
 
-Copy this into `story/bible/` and fill it in. Keep entries short; the bible is a working document, not an encyclopedia.
+Use this skeleton when the user requests a persistent story bible and writes are permitted; adapt it to the project's layout. For discussion or a read-only review, use it as a checklist without creating files. Keep entries short; the bible is a working document, not an encyclopedia.
 
 ## premise.md
 

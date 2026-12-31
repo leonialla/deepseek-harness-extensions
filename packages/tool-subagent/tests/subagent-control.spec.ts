@@ -97,12 +97,15 @@ describe('source-owned subagent identity', () => {
       const agent = await scopedAgent(ctx, publishMemorySession(ctx, SessionId('identity-child')))
       const text = async () => (await ctx.systemPrompt.assemble({ agent, scope: agent })).contexts.find(context => context.name === 'subagent:identity')?.text
       expect(await text()).toContain('delegated by agent "lead"')
-      expect(await text()).toContain('When you finish, use send_message')
+      expect(await text()).toContain('Return a self-contained final answer')
+      expect(await text()).toContain('the runtime delivers it to the delegating agent')
+      expect(await text()).not.toContain('When you finish, use send_message')
       await agent.ctx.plugin(NativeRegistry, {
         allow: ['list_agents'],
       })
       expect(await text()).toContain('list_agents')
       expect(await text()).not.toContain('send_message')
+      expect(await text()).toContain('Return a self-contained final answer')
       const key = {}
       const restricted = createScope(agent.ctx, key, { parent: agent })
       try {

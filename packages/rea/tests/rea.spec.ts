@@ -64,6 +64,7 @@ it('offers read-only format and architecture identification on the first step wi
   const signal = new AbortController().signal
   const firstPrompt = await ctx.systemPrompt.assemble({ scope: agent })
   expect(firstPrompt.sections.find(section => section.name === 'rea:file-identification')?.text).toContain('rea_identify_header')
+  expect(firstPrompt.sections.find(section => section.name === 'rea:file-identification')?.text).toContain('only when the required bytes are neither supplied nor accessible')
   const definition = ctx.tools.get('rea_identify_header', agent)
   expect(definition?.description).toContain('file format')
   const identifyCurrent = async () => executeToolFixture(ctx, {

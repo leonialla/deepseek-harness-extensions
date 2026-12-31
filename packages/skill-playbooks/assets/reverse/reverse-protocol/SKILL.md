@@ -5,8 +5,6 @@ whenToUse: "The target talks to a server, reads a binary file format, or uses an
 
 # Protocol and format reconstruction
 
-Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
-
 ## 1. Capture ground truth
 
 - Intercept with mitmproxy/Charles for HTTPS, tcpdump for raw, or a Frida hook at `send`/`recv` for pinned clients.

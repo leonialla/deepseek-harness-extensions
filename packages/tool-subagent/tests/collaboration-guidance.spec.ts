@@ -16,6 +16,7 @@ describe('collaboration guidance at the owning sources', () => {
       getProvider: () => ({
         name: 'fixture',
         inheritsParentContext: false,
+        continuable: true,
         capabilities: { depthLimit: true, agentOptions: false },
       }),
       resolveMaxDepth: () => 0,
@@ -35,6 +36,9 @@ describe('collaboration guidance at the owning sources', () => {
       const policy = async () => (await assemble()).sections.filter(section => section.name === 'tool:subagent' && section.text !== '')
       expect(await policy()).toEqual([])
       expect(ctx.tools.get('subagent', agent)).toBeDefined()
+      expect(ctx.tools.get('send_message', agent)).toBeUndefined()
+      expect(ctx.tools.get('subagent', agent)?.description).toContain('when a messaging tool is available in the active interface')
+      expect(ctx.tools.get('subagent', agent)?.description).not.toContain('Use `send_message`')
       enabled = true
       expect(await policy()).toHaveLength(1)
       expect((await policy())[0]?.text).toContain('subagent or subagent_fork')

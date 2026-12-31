@@ -5,8 +5,6 @@ whenToUse: "Testing an HTTP application, API, SPA, or GraphQL endpoint for explo
 
 # Web attack playbook
 
-Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.
-
 ## Order of work
 
 1. **Map the surface.** Crawl, read JavaScript bundles for endpoints and parameters, inspect API docs, compare authenticated and anonymous responses.

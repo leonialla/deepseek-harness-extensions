@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.5
+
+- Keep common professional-mode guidance in the preset persona and remove repeated paragraphs from field manuals. Respect the requested output format, make calibration drafts optional, and save project files only for requested, permitted persistent work.
+- Gate collaboration and tool guidance on the current Team, plan, and tool-visibility state. Return subagent results through the runtime instead of requiring a second final-result message.
+- Make Seep and PayloadsAllTheThings lookups and article continuation task-scoped. Reuse existing references and samples; upstream tool mappings do not authorize file writes.
+- Remove repeated PowerShell interruption guidance. Ask for executable-header bytes only when they are neither supplied nor accessible.
+- Resume spending pauses with one notice that preserves the current mode, permissions, and response language without approving a plan or additional actions.
+- Display the managed workspace folder as Default and add regression coverage for prompt ownership, reference routing, result delivery, and recovery notices.
+
 ## v0.1.1
 
 - Show composer completions inline. Tab accepts a suggestion into the draft; Escape dismisses it. Suggestions never send a message automatically.

@@ -5,8 +5,6 @@ whenToUse: "The artifact is an APK, AAB, IPA, or a mobile app's behavior is the 
 
 # Mobile analysis playbook
 
-Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
-
 ## 1. Package anatomy
 
 ```bash

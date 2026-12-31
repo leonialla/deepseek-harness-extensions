@@ -5,8 +5,6 @@ whenToUse: "Reconstructing logic from disassembly or decompiled code, or automat
 
 # Static analysis playbook
 
-Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
-
 ## 1. Set up before reading
 
 - Load with the correct base address and processor; verify entry point and imported runtime.

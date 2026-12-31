@@ -5,7 +5,7 @@ whenToUse: "A project spans multiple chapters or sessions, or the user reports c
 
 # Continuity and the story bible
 
-Memory in a long project lives in files, not in the transcript. Read the bible before writing; update it after.
+For an existing long project, read the relevant bible entries before drafting. Update its files only for user-requested persistent project work when writes are permitted. For a continuity review or a one-off passage, report findings or deliver the passage in the conversation.
 
 ## Folder layout
 
@@ -25,7 +25,7 @@ Memory in a long project lives in files, not in the transcript. Read the bible b
     research.md
 ```
 
-Use `references/story-bible.md` as the starting skeleton; copy it into the workspace and fill it in.
+When creating a story bible is part of requested, permitted project edits, use `references/story-bible.md` as the starting skeleton. Existing projects keep their established layout.
 
 ## Canon discipline
 
@@ -79,8 +79,8 @@ Run before delivering a chapter and before a long gap:
 3. Check timeline arithmetic and physical continuity (weather, injuries, objects carried).
 4. Check that planted threads are either advanced or deliberately parked.
 5. Check voice: would the previous chapter's narrator write this sentence?
-6. Update the bible with everything new.
+6. Identify new or changed canon; update the relevant bible entries only within requested, permitted project edits. Otherwise include any relevant continuity findings in the requested reply.
 
 ## Handing off to a new session
 
-Write a `story/notes/session.md` with: current chapter, last scene's end state, open threads, next intended beat, and any canon changes from this session. That file is the first thing to read next time.
+If a persistent hand-off is requested and writes are permitted, save `story/notes/session.md` with the current chapter, last scene's end state, open threads, next intended beat, and confirmed canon changes. Otherwise provide a hand-off in the conversation only when requested. On resuming an existing project, read its hand-off if available.

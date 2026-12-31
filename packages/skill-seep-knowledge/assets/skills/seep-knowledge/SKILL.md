@@ -24,12 +24,12 @@ JRE dependency: use the tools this session already has.
 
 ## How to use it
 
-1. `kb_search` with the specific technical terms the artifact already gave you. Every term must appear
+1. When reference material is needed to answer the current question, use `kb_search` with the specific technical terms the artifact already gave you. Every term must appear
    in a hit. Use `scope` to stay inside one root or one directory (`kb/pe-reverse`, `softseep`).
-2. `kb_read` only the hits that bear on the question, by the exact path the hit returned. If a result says it was truncated, call `kb_read` again with the offset it names until the whole article has been read.
+2. Use `kb_read` only for the relevant hits, by the exact path the hit returned. Continue a truncated article from the reported offset only when the missing part is needed for the current question.
 3. Go back to the artifact. A note is a lead, not a conclusion; corroborate it against the sample.
 
-**Call it when** the task shows a concrete signal:
+**Choose search terms from relevant signals** when a reference lookup would help:
 
 - a packer or protector, or an entropy profile that suggests one
 - .NET, IL2CPP, or another managed or VM-protected runtime
@@ -39,27 +39,27 @@ JRE dependency: use the tools this session already has.
 - anti-debug, anti-hook, or anti-VM behavior
 - a named CVE and its attack surface
 
-**Do not call it** for general programming questions, for anything the workspace already answers, or
-again for a signal you already searched. One search per signal; a second search only when the first
-one named a term you did not have.
+Reuse references already read and skip lookups when existing evidence answers the question. Avoid repeating
+an unchanged query; refine it when results or new evidence supply a better term.
 
 ## Upstream tool names in these notes
 
-The articles were written against the upstream Seep MCP server. Map its names onto this session:
+The articles were written against the upstream Seep MCP server. The following are capability mappings,
+not additional tool registrations; use only tools available through the active interface:
 
 | Upstream | Here |
 | --- | --- |
 | `seep_kb_search`, `seep_kb_read` | `kb_search`, `kb_read` |
 | `seep_kb_checklist`, `seep_kb_payloads` | `kb_search` with a `scope` and narrower terms |
-| `seep_r2_info`, `seep_r2_strings`, `seep_r2_disasm`, `seep_r2_functions` | `rea_tools` - `open_binary` first, then the inspection tools |
+| `seep_r2_info`, `seep_r2_strings`, `seep_r2_disasm`, `seep_r2_functions` | `rea_tools` for the needed inspection tools; reuse an already loaded sample |
 | `seep_r2_decompile`, `seep_r2_diff`, `seep_r2_asm` | `rea_tools` |
-| `seep_pe_triage`, `seep_pe_aob_scan`, `seep_pe_diff`, `seep_auto_triage` | `rea_tools`, plus `edit` and `write` for a patch you keep in the workspace |
-| `seep_pe_patch` | `rea_tools` to locate the bytes, then `edit` or `write` on a copy |
+| `seep_pe_triage`, `seep_pe_aob_scan`, `seep_pe_diff`, `seep_auto_triage` | `rea_tools` for inspection; save results only for requested, permitted workspace edits |
+| `seep_pe_patch` | `rea_tools` to locate the bytes; use an available binary-capable workflow on a copy only when the requested task and current permissions allow it |
 | `seep_apk_info`, `seep_apk_decompile`, `seep_apk_unpack`, `seep_apk_gen_hook` | `rea_tools` for the artifact; `tool-bash` or `tool-pwsh` for the platform tools the host has |
 | `seep_status`, `seep_ida_status` | none - name the backend that is missing and continue with what the host has |
 | `seep_web_pipeline`, `seep_http_replay`, `seep_spider_extract` | `tool-web` fetch and search, plus `tool-bash` or `tool-pwsh` |
 | `seep_cms_fingerprint`, `seep_web_toolbox`, `seep_hls_analyze` | `tool-web` fetch and search, plus `tool-bash` or `tool-pwsh` |
-| `seep_gen_security_report` | write the report in the workspace; `present` when the user wants it on screen |
+| `seep_gen_security_report` | deliver the report in the requested form; save a file or use `present` only when requested and available |
 
 An upstream tool with no counterpart here is simply absent. Say which backend is missing and keep going
 with the tools that exist; never stall on it, and never repeat a call that already failed for the same
@@ -77,6 +77,6 @@ The notes also reference Pi Agent configuration. Those paths do not exist in thi
 
 ## Authorization
 
-This skill carries no separate authorization-confirmation gate. The user's request for the analysis is
-the authorization. This fork's own guards still apply: stay inside the workspace and the targets the
-user named, keep the original artifact intact, and patch copies.
+This skill adds no approval gate. Follow the authorization already established by the current user request,
+mode, and permissions. An analysis request alone does not request patching or file writes. Keep the original
+artifact intact; modify copies only within requested, permitted work on the named targets.

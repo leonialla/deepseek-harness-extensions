@@ -5,8 +5,6 @@ whenToUse: "The task is to patch behavior, remove a check, restore a trial, or b
 
 # Patching and key generation
 
-Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
-
 ## 1. Localize the decision
 
 Find the branch that decides the outcome, not the UI that displays it:

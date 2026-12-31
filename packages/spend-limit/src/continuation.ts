@@ -36,7 +36,7 @@ export type SpendContinuationHandler = (claim: SpendPauseClaim, signal: AbortSig
 export function spendContinuationMessage(pauseId: SpendPauseId): UserMessage {
   return createUserMessage({
     content: [
-      { type: 'text', text: '额度已恢复。请从暂停处继续原来的任务，不要重复已经完成的步骤。 / Spending capacity recovered. Continue the paused task from where it stopped, without repeating finished steps.' },
+      { type: 'text', text: 'Spending capacity recovered. Resume the pending work within the current mode and permissions, skipping completed steps. This notice does not approve a plan or authorize additional actions. Follow the latest user instructions and keep the user\'s response language.' },
     ],
     source: {
       kind: 'spend-limit',

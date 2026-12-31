@@ -20,6 +20,6 @@ Only Markdown text and the upstream MIT license ship. Wordlists (`.txt`), script
 
 ## How to use it
 
-1. Call `pat_search` with space-separated technical terms. Every term must appear in the path, title, or body of a hit. Pass `scope` (`topics`, `methodology`, `guides`, or a nested directory such as `topics/SQL Injection`) to narrow results.
-2. Call `pat_read` with the exact `path` returned by `pat_search`. When a result says it was truncated, call `pat_read` again with the `offset` it names to read the rest.
-3. For DSHU's 24 reviewed bilingual remediation and verification checklists, continue to use `security_ref_search` and `security_ref_read`.
+1. When reference notes would help answer the current question, use `pat_search` with space-separated technical terms. Reuse references already read. Every term must appear in the path, title, or body of a hit. Pass `scope` (`topics`, `methodology`, `guides`, or a nested directory such as `topics/SQL Injection`) to narrow results.
+2. Read the relevant hits with `pat_read`, using their exact `path`. Continue a truncated article from the reported `offset` only when the missing part is needed for the current question.
+3. For the 24 reviewed bilingual remediation and verification checklists, use `security_ref_search` and `security_ref_read` when those tools are available and their checklists are relevant.

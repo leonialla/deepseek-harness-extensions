@@ -119,6 +119,20 @@ describe('payloads-knowledge corpus, lock, and path safety', () => {
 })
 
 describe('payloads-knowledge plugin tools', () => {
+  it('keeps reference lookup and article continuation scoped to the unanswered question', async () => {
+    const ctx = await setup()
+    try {
+      expect(ctx.tools.get('pat_search')?.description).toContain('Reuse references already read')
+      expect(ctx.tools.get('pat_read')?.description).toContain('only when the missing part is needed')
+      const skill = await readFile(join(assetRoot, 'skills/payloads-knowledge/SKILL.md'), 'utf8')
+      expect(skill).toContain('only when the missing part is needed')
+      expect(skill).toContain('when those tools are available and their checklists are relevant')
+    }
+    finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
   it('registers pat_search and pat_read with pagination and rejects invalid config or paths', async () => {
     expect(() => tool.Config({ searchMaxResults: 0 })).toThrow()
     const ctx = await setup({ searchMaxResults: 5, readMaxChars: 500 })
@@ -129,7 +143,7 @@ describe('payloads-knowledge plugin tools', () => {
 
     const first = await call(ctx, 'pat_read', { path: 'topics/SQL Injection/README.md', offset: 0, maxChars: 400 })
     expect(first.isError).toBe(false)
-    expect(text(first)).toContain('call pat_read again with offset 400')
+    expect(text(first)).toContain('if the missing part is needed, call pat_read with offset 400')
 
     const next = await call(ctx, 'pat_read', { path: 'topics/SQL Injection/README.md', offset: 400, maxChars: 400 })
     expect(next.isError).toBe(false)

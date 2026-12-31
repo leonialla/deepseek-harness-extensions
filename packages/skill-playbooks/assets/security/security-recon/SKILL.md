@@ -5,8 +5,6 @@ whenToUse: "Starting or extending reconnaissance on a named domain, IP range, or
 
 # Reconnaissance playbook
 
-Use real commands or requests when the current task needs new evidence. Explanations, planning, and reports may use existing evidence; distinguish observed results from hypotheses and untested claims.
-
 Recon is inventory plus evidence. Produce a normalized asset list you can diff, not a pile of tool output.
 
 ## 1. Passive collection first

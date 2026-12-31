@@ -167,7 +167,7 @@ export function apply(ctx: Context, config: Config): void {
       } If you delegate, collect results required to finish the user request before your final answer. When only waiting remains, end your turn.`
       + ` This tool starts an independently managed subagent and immediately returns its name. If you are still online when it finishes, the runtime automatically delivers its completion notice. The notice includes the final answer unless the child sent you a message just before finishing.${
         subagentProvider.continuable === true
-          ? ' Use `send_message` to steer it while running or continue its conversation after it finishes.'
+          ? ' Follow-up messages can steer it while running or continue its conversation after it finishes, when a messaging tool is available in the active interface.'
           : ' This backend does not accept follow-up messages.'
       }${modelSelectionEnabled && subagentProvider.inheritsParentContext
         ? ' Changing the route can prevent provider-side reuse of the inherited conversation prefix.'

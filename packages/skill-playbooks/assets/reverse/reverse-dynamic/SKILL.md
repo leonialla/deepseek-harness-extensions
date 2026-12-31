@@ -5,8 +5,6 @@ whenToUse: "The behavior cannot be read statically, the sample is packed, or the
 
 # Dynamic analysis playbook
 
-Support sample-specific conclusions with the relevant artifact evidence or available workbench results. General questions and planning do not require opening a sample; keep speculation distinct from observations.
-
 ## 1. Build the observation harness first
 
 - Disposable VM or container snapshot, host-only network plus a fake gateway, DNS sinkhole, and a capture point.
