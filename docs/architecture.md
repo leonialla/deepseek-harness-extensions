@@ -67,7 +67,7 @@ zh 和 en，不替换字典服务或改写原版包。Agent 保留英文，Subag
 
 ## 托管默认工作区会话
 
-client-ui-managed-workspace 通过原版 Workspace Registry 在 DSH 数据目录下按需创建真实托管目录，侧栏新建入口使用公开 HOC 插槽提供免选项目的标准模式会话，并提供显式项目菜单。工作区成员关系保持一个默认账户；新建主会话通过公开 agent/created 生命周期，在输入执行前分配独立的 workspaces/default-UUID 目录，通过 workingDirectory.set 将执行目录和权限根写入原版 Session 日志。历史会话、恢复、清空和压缩不迁移目录，子会话继承任务环境。会话成员关系和实际执行目录留在原版权威存储中，不维护并行索引。目录与用户文件在卸载时保留。详见[托管会话](ungrouped-sessions.md)。
+client-ui-managed-workspace 通过原版 Workspace Registry 在 DSH 数据目录下按需创建真实托管目录，侧栏新建入口使用公开 HOC 插槽提供免选项目的标准模式会话，并提供显式项目菜单。工作区成员关系保持一条默认工作区记录；新建主会话通过公开 agent/created 生命周期，在输入执行前分配独立的 workspaces/default-UUID 目录，通过 workingDirectory.set 将执行目录和工作区权限根写入原版 Session 日志。历史会话、恢复、清空和压缩不迁移目录，子会话继承任务环境。会话成员关系和实际执行目录留在原版权威存储中，不维护并行索引。目录与用户文件在卸载时保留。详见[托管会话](ungrouped-sessions.md)。
 
 ## 设置组织
 

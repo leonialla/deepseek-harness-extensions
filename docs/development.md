@@ -84,8 +84,7 @@ diagnostics, caches, credentials and development dependency trees are excluded. 
 Use the Release asset's `.tgz` download URL with `dsh plugin --profile desktop add <url> --ignore-scripts`. The Release page and GitHub's
 automatic source archives are not plugin installation URLs. `--ignore-scripts` keeps optional native installation scripts such as Frida disabled; approve and rebuild those separately when needed. Add a newer version's asset URL to upgrade, or remove
 `@dsh-extensions/bundle-all` to uninstall. RTK requires an installed `rtk` command or a configured executable path.
-Older separately installed RTK and terminal bundles can be removed after installing the combined bundle; the local
-installer migrates those entries and removes the retired animation bundle while preserving other profile settings.
+The source-development installer (`pnpm install:local`) removes legacy standalone RTK, terminal and retired animation entries while preserving other profile settings. Installing a Release URL does not run that migration script; review any separately installed legacy entries when switching an existing profile.
 
 Local verification remains available through `pnpm check`, `pnpm test:coverage`, and `pnpm check:full`. Installed-profile
 and native-resource checks require the original DSH executable and prepared resources. The real RTK pipe test runs when
@@ -94,3 +93,18 @@ without RTK. Imported knowledge assets retain their original bytes so source-loc
 
 After review, commit the source and tag it as `v<root package.json version>`. The release packager rejects a tag/version
 mismatch. Push the commit and tag to trigger the build and release jobs. Packages remain private; CI does not publish to npm.
+
+## Migrating a linked profile to a Release
+
+A profile installed with `pnpm install:local` contains source links. Stop DSH and back up its profile configuration and data before switching installation methods. Remove the linked collection and the development root entry through the original plugin manager, then install the Release asset. For the two links created by this repository's development installer:
+
+```sh
+dsh plugin --profile desktop remove deepseek-harness-extensions @dsh-extensions/bundle-all
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.4/dsh-extensions-0.1.4.tgz --ignore-scripts
+```
+
+Remove only entries actually present in the profile. Use the same procedure with `--profile web` if that profile was linked too. `--ignore-scripts` applies to `add`; the plugin manager's `remove` command does not accept it. Replacing the dependency specifier alone can leave an existing pnpm source symlink in place, so verify that `node_modules/@dsh-extensions/bundle-all/package.json` resolves inside the installed profile and reports the collection's Release version.
+
+Keep the existing YAML patch, unrelated dependencies, native resource paths and DSH data. Uninstalling and reinstalling the collection does not move or delete managed workspace directories. Native resources prepared inside the checkout still require that directory, unless their configuration is moved to a separately maintained resource location. Restart DSH after installation.
+
+For a release, first verify and install the local prebuilt archive through the same `dsh plugin add <archive>` interface, inspect the affected UI and preserved data, then publish the matching tag. After CI publishes the asset, install its download URL so the profile records the public Release rather than a local candidate path.

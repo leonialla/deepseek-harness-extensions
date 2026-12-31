@@ -10,7 +10,7 @@ SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和�
 
 命令前置条件和交互失败提供八语种提示；对话面板将原始诊断放在可展开详情中。
 
-输入建议独立选择模型支持的低开销推理档位，默认优先 off，不继承主对话的高推理预算；predictionReasoningEffort 和 predictionMaxTokens 可配置，默认输出上限为 512 token。模型不支持所选档位时使用其声明的最低档位。模型与传输错误保留原始错误码和诊断。
+输入建议沿用当前会话选择的模型与渠道；预测请求单独选择该模型支持的低开销推理档位，默认优先 off，不继承主对话的高推理预算；predictionReasoningEffort 和 predictionMaxTokens 可配置，默认输出上限为 512 token。模型不支持所选档位时使用其声明的最低档位。模型与传输错误保留原始错误码和诊断。
 
 输入建议通过公开的 conversation.input.overlay 插槽在空输入框内显示灰色的完整下一条消息，不占用独立卡片，也不进入编辑器正文、复制内容或发送消息。Tab 采纳，Escape 隐藏；Shift+Tab 保持焦点导航。开始输入、中文输入法组词、切换会话、引用或附件都会隐藏建议并取消请求；输入过程中不请求续写。
 

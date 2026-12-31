@@ -24,11 +24,11 @@ project, without an implication of endorsement by either upstream.
 
 | Area                | Included capabilities                                                                                                             |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| Conversations | Managed Default workspace sessions with separate directories and no project selection, Standard mode for new tasks, side conversations, inline next-message suggestions, and optional memory |
+| Conversations | Managed Default workspace sessions with separate directories and no project selection, Standard mode for sidebar-created sessions, side conversations, inline next-message suggestions, quick questions, and optional memory |
 | Modes               | Security, reverse engineering, and writing presets with their own materials and settings; mode colors in session rows and pickers |
 | Models and spending | Provider badges, model and reasoning controls, Agent team settings, balance history, spending reports, and optional limits        |
 | Tools               | Optional session proxy integration, RTK output compression, REA integration, and offline reference material                       |
-| Interface | Theme and typography controls, terminal fonts, Catppuccin icons, full-view Conversation/Workspace tabs, and account details in General settings |
+| Interface | Theme and typography controls, terminal fonts, Catppuccin icons, maximized-view Conversation/Workspace tabs, and account details in General settings |
 
 Memory and proxying are disabled by default. RTK output compression and the terminal interface are included. See
 the [package catalog](docs/plugins.md) for each plugin's responsibilities and dependencies.
@@ -49,7 +49,7 @@ dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-e
 The archive contains all internal plugins, including RTK output compression and the terminal interface. No source
 checkout or build is required. `--ignore-scripts` keeps third-party native installation scripts, such as Frida, disabled until separately approved. Third-party runtime dependencies are installed normally; RTK itself must be on PATH or
 configured through `rtkPath`. Restart DSH after installation. Upgrade by adding the archive URL of the new version.
-Remove `@dsh-extensions/bundle-all` to uninstall; extension data is retained.
+Remove `@dsh-extensions/bundle-all` to uninstall; extension data is retained. If this profile currently uses a linked checkout, follow the [source-to-release migration steps](docs/development.md#migrating-a-linked-profile-to-a-release) first.
 
 For local development, clone this repository and run:
 
