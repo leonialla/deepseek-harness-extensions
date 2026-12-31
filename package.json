@@ -213,6 +213,7 @@
     "@dsh-extensions/terminal-bash": "workspace:*",
     "@dsh-extensions/tool-bash": "workspace:*",
     "@dsh-extensions/tool-pwsh": "workspace:*",
+    "@dsh-extensions/tool-subagent": "workspace:*",
     "@dsh-extensions/tool-web": "workspace:*",
     "@dsh-extensions/ui-compat": "workspace:*",
     "@dsh-extensions/uncensored-armor": "workspace:*",

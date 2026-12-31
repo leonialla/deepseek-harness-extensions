@@ -2,7 +2,8 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type { Scope } from '@deepseek-ai/dsh-scope'
+import type { Scope, ScopeKey } from '@deepseek-ai/dsh-scope'
+import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-working-directory'
 import type {} from './index.ts'
 import { createMcpToolDefinition } from '@deepseek-ai/dsh-mcp-client'
@@ -41,6 +42,30 @@ export function apply(ctx: Context): void {
   const owners = new Map<Agent, Owner>()
   const cleanups = new Map<Agent, () => Promise<void>>()
   let stopped = false
+  const viewers = new WeakMap<ScopeKey, Agent>()
+  for (const agent of ctx.agents.list()) viewers.set(agent, agent)
+  ctx.on('agent/created', ({ agent }) => {
+    viewers.set(agent, agent)
+  })
+  const available = (scope?: ScopeKey): boolean => {
+    if (stopped || !ctx.rea.options.enabled)
+      return false
+    if (scope === undefined)
+      return true
+    const agent = viewers.get(scope)
+    return agent !== undefined && ctx.agents.get(agent.id) === agent
+      && ctx.sandboxPolicy.resolve({ session: agent.session }).mode === 'danger-full-access'
+  }
+  // REA owns this conditional catalog. Both tool discovery and prompt providers
+  // see only entries the integration and the viewing Agent can actually run.
+  const offer = (scope: Context, definition: ToolDefinition): (() => void) => scope.tools.include({
+    get: (name, viewing) => name === definition.name && available(viewing)
+      ? definition
+      : undefined,
+    getAll: viewing => available(viewing)
+      ? [definition]
+      : [],
+  })
   const authorize = (agent: Agent | undefined): Agent => {
     if (stopped || agent === undefined || ctx.agents.get(agent.id) !== agent)
       throw new Error('REA requires a live reverse conversation')
@@ -111,7 +136,7 @@ export function apply(ctx: Context): void {
     }
   })
 
-  ctx.effect(() => ctx.tools.register(defineTool({
+  ctx.effect(() => offer(ctx, defineTool({
     name: 'rea_tools',
     description: REA_TOOLS_DESCRIPTION,
     parameters: {
@@ -167,7 +192,7 @@ export function apply(ctx: Context): void {
       for (const tool of chosen) {
         if (owner.selected.has(tool.name))
           continue
-        owner.scope.ctx.effect(() => agent.ctx.tools.register(createMcpToolDefinition(agent.ctx, {
+        owner.scope.ctx.effect(() => offer(agent.ctx, createMcpToolDefinition(agent.ctx, {
           name: publicToolName('rea', tool.name),
           rawName: tool.name,
           description: tool.description ?? tool.name,

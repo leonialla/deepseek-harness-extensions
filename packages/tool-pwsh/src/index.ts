@@ -308,11 +308,21 @@ export function apply(ctx: Context, config: Config = {}): void {
   }
   /* jscpd:ignore-end */
 
+  const definitions = new WeakSet<object>()
   ctx.systemPrompt.section({
     name: 'tool:pwsh',
     order: ctx.systemPrompt.getSectionOrder('TOOL_PWSH'),
-    text: 'Non-zero exits are reported as `[exit code: N]` markers; investigate failures before moving on. '
-      + 'On Windows a killed process settles as `[exit code: 1]` without a signal marker; treat a bare exit 1 after an interruption as a termination, not a command failure.',
+    text: ({ scope, agent }) => {
+      const viewing = scope ?? agent
+      const offered = ctx.tools.get('pwsh', viewing)
+        ?? (ctx.tools.get('run_code', viewing) === undefined
+          ? undefined
+          : ctx.tools.getRegistration('pwsh', viewing))
+      return definitions.has(offered ?? {})
+        ? 'Non-zero exits are reported as `[exit code: N]` markers; investigate failures before moving on. '
+        + 'On Windows a killed process settles as `[exit code: 1]` without a signal marker; treat a bare exit 1 after an interruption as a termination, not a command failure.'
+        : ''
+    },
     retirement: 'The pwsh tool is no longer available. Its guidance no longer applies.',
   })
 
@@ -745,13 +755,15 @@ export function apply(ctx: Context, config: Config = {}): void {
       /* jscpd:ignore-end */
     })
     // Keep the model's required fields separate from the schema defineTool uses for execution and replay.
-    return {
+    const definition = {
       ...tool,
       parameters: {
         ...tool.parameters,
         required: ['description', 'command'],
       },
     }
+    definitions.add(definition)
+    return definition
   }
 
   // The background surface follows the registry. The foreground-only variant

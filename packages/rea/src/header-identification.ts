@@ -4,6 +4,7 @@
  */
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
 import type {} from './index.ts'
 import { Buffer } from 'node:buffer'
 import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools'
@@ -109,13 +110,25 @@ function identify(input: string): { format: string, machine: number, architectur
  * @param ctx - Scope owning the tools and REA preference.
  */
 export function registerHeaderIdentification(ctx: Context): void {
+  let definition: ToolDefinition | undefined
+  const register = (tool: ToolDefinition): (() => void) => {
+    definition = tool
+    return ctx.tools.register(tool)
+  }
   ctx.inject(['systemPrompt'], (scope) => {
     scope.effect(() => scope.systemPrompt.section({
       name: 'rea:file-identification',
       order: scope.systemPrompt.getSectionOrder('TOOL_READ'),
-      text: ({ scope: agent }) => scope.rea.options.enabled && scope.tools.get('rea_identify_header', agent) !== undefined
-        ? 'Use rea_identify_header for format or CPU questions about a pasted executable header. Ask for its hex or xxd prefix if the message has no bytes.'
-        : '',
+      text: ({ scope: viewing, agent }) => {
+        const scopeKey = viewing ?? agent
+        const offered = scope.tools.get('rea_identify_header', scopeKey)
+          ?? (scope.tools.get('run_code', scopeKey) === undefined
+            ? undefined
+            : scope.tools.getRegistration('rea_identify_header', scopeKey))
+        return scope.rea.options.enabled && definition !== undefined && offered === definition
+          ? 'Use rea_identify_header for format or CPU questions about a pasted executable header. Ask for its hex or xxd prefix if the message has no bytes.'
+          : ''
+      },
     }))
   })
   // The catalog offers the reader only while the integration is enabled, so a caller never reaches a
@@ -128,7 +141,7 @@ export function registerHeaderIdentification(ctx: Context): void {
         dispose = undefined
         return
       }
-      dispose ??= ctx.tools.register(defineTool({
+      dispose ??= register(defineTool({
         name: 'rea_identify_header',
         description: 'Identify the file format and declared CPU architecture of ELF, Windows PE, or single-architecture Mach-O from a hex prefix or standard xxd output in the current user message.',
         parameters: {},

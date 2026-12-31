@@ -112,7 +112,10 @@ export function apply(ctx: Context, config: Config): void {
       resolved.searchMaxQueries,
       resolved.searchSummaryMaxChars,
       resolved.searchTimeoutMs,
-      scope => fetchTools?.get('web_fetch', scope) !== undefined,
+      scope => fetchTools?.get('web_fetch', scope) !== undefined
+        && (ctx.tools.get('web_fetch', scope) ?? (ctx.tools.get('run_code', scope) === undefined
+          ? undefined
+          : ctx.tools.getRegistration('web_fetch', scope))) === fetchTools.get('web_fetch', scope),
     )
   }
   if (resolved.fetch)

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "@dsh-extensions/tool-subagent",
+    "description": "Provide subagent and Team tools according to session state."
+  }
+}

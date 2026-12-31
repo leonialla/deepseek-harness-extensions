@@ -12,9 +12,9 @@ import { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
  * names and runs when the Agent is created, which awaits it; when its Session
  * records a model selection, a request on another route, or a preset change;
  * when a credential or the set of Web providers changes; and for Agents that
- * exist when the plugin loads. A step that starts while a check runs uses the
- * previous answer, and a newer check for the same Agent discards an older
- * one's answer. A rejected check hides the tool from that Agent and logs one
+ * exist when the plugin loads. Pending checks withdraw the old offer immediately;
+ * a newer check for the same Agent discards an older one's answer.
+ * A rejected check hides the tool from that Agent and logs one
  * warning per provider until a check for that provider succeeds.
  * @param ctx - plugin context owning the registration and its listeners.
  * @param tool - Web tool definition.
@@ -45,6 +45,7 @@ export function addWhenRouteReady(
   const check = async (agent: Agent): Promise<void> => {
     const latest = { provider: agent.model.current()?.provider }
     checks.set(agent, latest)
+    registry.set(agent, [])
     let available = false
     try {
       available = await ready(latest.provider)

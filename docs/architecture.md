@@ -13,7 +13,7 @@ core。模型来源分类与徽章属于独立的 `client-ui-model-source`，选
 terminal-bash 消费服务。余额、共享费用记录、报表布局和恢复分别属于 balance、spend-limit、costs 与 spend-recovery。API 包负责管理
 RPC，Client 包负责呈现。
 
-`preset` 与 `modes` 组合会话能力。`bundle-all` 选择独立 provider，包含 RTK 输出压缩和终端界面，不拥有业务实现。原版配置条目被保留并禁用；configuration
+`preset` 与 `modes` 组合会话能力。tool-subagent 拥有委派、控制与团队工具入口，复用宿主公开服务，在源头按团队状态与工具可见性生成协作上下文。工具辅助代码随工具插件编译，preset 只选择入口。`bundle-all` 选择独立 provider，包含 RTK 输出压缩和终端界面，不拥有业务实现。原版配置条目被保留并禁用；configuration
 在自己的子作用域中读取原配置并装载扩展实现。移除 bundle 后，原版条目重新生效。
 
 ## 费用界面

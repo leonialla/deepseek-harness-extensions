@@ -1,0 +1,70 @@
+{
+  "name": "@dsh-extensions/tool-subagent",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "按会话状态提供子代理与团队协作工具。",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./control": {
+      "development": "./src/control.ts",
+      "types": "./lib/control.d.ts",
+      "default": "./lib/control.js"
+    },
+    "./team": {
+      "development": "./src/team.ts",
+      "types": "./lib/team.d.ts",
+      "default": "./lib/team.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "lib",
+    "locale",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsdown --config-loader native",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.2.1 || 4.3.0",
+    "@deepseek-ai/dsh-agent": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-agent-preset-registry": "0.3.0-rc.4 || 0.4.0-rc.1 || 0.4.0-rc.2",
+    "@deepseek-ai/dsh-agent-team": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-brand": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-llm": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-plan-mode": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-session": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-subagent": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-system-prompt": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-subagent": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-subagent-control": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.4.0-rc.2",
+    "@deepseek-ai/schemastery": "3.21.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-agent-team": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-plan-mode": {
+      "optional": true
+    }
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev"
+  }
+}

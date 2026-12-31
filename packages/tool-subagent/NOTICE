@@ -1,0 +1,12 @@
+control.ts, index.ts and team.ts adapt the original DeepSeek Harness
+tool-subagent-control, tool-subagent and tool-agent-team plugins
+(Copyright (c) 2026 DeepSeek, MIT). Upstream:
+https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/subagent/tool-subagent-control
+Additional upstream sources:
+https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/subagent/tool-subagent
+https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/subagent/tool-agent-team
+The collaboration/ discovery, waiting, preset and model-selection helpers are adapted
+under the same MIT license and compiled with these plugin entries.
+The original Harness runtime services and settings remain external SDK dependencies.
+The adapter adds source-owned collaboration and visible-tool conditions; no Harness runtime is patched.
+See LICENSE for the upstream license.

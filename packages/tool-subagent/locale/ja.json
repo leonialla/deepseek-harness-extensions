@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "@dsh-extensions/tool-subagent",
+    "description": "会話の状態に応じて子エージェントとチームのツールを提供します。"
+  }
+}

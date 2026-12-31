@@ -33,7 +33,7 @@ project, without an implication of endorsement by either upstream.
 Memory and proxying are disabled by default. RTK output compression and the terminal interface are included. See
 the [package catalog](docs/plugins.md) for each plugin's responsibilities and dependencies.
 
-Standard mode keeps the host coding and tool guidance plus concise workspace protection. Professional modes use task-scoped instructions; legacy Armor and refusal retries are disabled by default. See [prompt composition](docs/prompt-composition.md) for mode boundaries and compatibility behavior.
+Standard mode keeps the host coding and tool guidance plus concise workspace protection. Professional modes use task-scoped instructions; legacy Armor and refusal retries are disabled by default. A root Agent receives a collaboration identity only while Team mode is enabled. See [prompt composition](docs/prompt-composition.md) for mode boundaries and compatibility behavior.
 
 ## Getting started
 

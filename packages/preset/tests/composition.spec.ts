@@ -6,6 +6,39 @@ import { expect, it } from 'vitest'
 import { parse } from 'yaml'
 import { extendPreset } from '../src/index.ts'
 
+it.each([
+  'standard',
+  'ptc',
+  'cordis',
+  'chat',
+  'minimal',
+  'security',
+  'reverse',
+  'writing',
+])('composes %s without an unconditional original subagent identity provider', (mode) => {
+  const require = createRequire(import.meta.url)
+  const host = createRequire(require.resolve('@deepseek-ai/dsh/package.json'))
+  const file = ['security', 'reverse', 'writing'].includes(mode)
+    ? new URL(`../../modes/presets/${mode}.patch.yml`, import.meta.url)
+    : join(dirname(host.resolve('@deepseek-ai/dsh-web-app/package.json')), `presets/${mode}.patch.yml`)
+  const patch = parse(readFileSync(file, 'utf8'), {
+    customTags: [
+      {
+        tag: 'tag:yaml.org,2002:js',
+        resolve: (value: string) => value,
+      },
+    ],
+  }) as { insert: { config: PresetDefinition }[] }[]
+  const original = patch[0]!.insert[0]!.config
+  const result = extendPreset(original)
+  const names = result.plugins.map(row => row.name)
+  expect(names).not.toContain('@deepseek-ai/dsh-tool-subagent-control')
+  expect(names.filter(name => name === '@dsh-extensions/tool-subagent/control')).toHaveLength(['writing', 'chat', 'minimal'].includes(mode)
+    ? 0
+    : 1)
+  expect(result.plugins.find(row => row.id === 'persona')).toEqual(original.plugins.find(row => row.id === 'persona'))
+})
+
 it.each([false, true])('preserves a nested memory consumer and its disabled=%s choice without adding another', (disabled) => {
   const original: PresetDefinition = {
     id: 'standard',

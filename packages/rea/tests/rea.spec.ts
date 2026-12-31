@@ -14,6 +14,7 @@ import { SessionId } from '@deepseek-ai/dsh-session'
 /** Owned-process behavior through the real tool registry and Agent composition. @module */
 import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import { afterEach, expect, it, vi } from 'vitest'
+import * as Mandates from '../../mode-tool-mandate/src/index.ts'
 import * as ReaAgent from '../src/agent.ts'
 import ReaService, { Config } from '../src/index.ts'
 
@@ -43,7 +44,8 @@ async function harness(enabled = true, mode: 'read-only' | 'danger-full-access' 
   })
   await ctx.plugin(AgentLoop, { agents: [] })
   await ctx.plugin(ReaAgent)
-  const agent = await createTestAgent(ctx, SessionId('rea-owner'), { provider: 'mock', model: 'mock' }, { cwd })
+  const meta = { cwd, agentPreset: 'reverse' }
+  const agent = await createTestAgent(ctx, SessionId('rea-owner'), { provider: 'mock', model: 'mock' }, meta)
   let ordinal = 0
   const call = async (name: string, args: unknown, owner = agent, signal = new AbortController().signal) =>
     executeToolFixture(ctx, {
@@ -147,6 +149,7 @@ it('offers read-only format and architecture identification on the first step wi
 it('omits header identification from the model request when REA is disabled', async () => {
   const { ctx, agent } = await harness(false)
   expect(toolNames(ctx, agent)).not.toContain('rea_identify_header')
+  expect(toolNames(ctx, agent)).not.toContain('rea_tools')
   const prompt = await ctx.systemPrompt.assemble({ scope: agent })
   expect(prompt.sections.some(section => section.text.includes('rea_identify_header'))).toBe(false)
 })
@@ -169,6 +172,9 @@ it('withdraws previously selected declarations from the next step when REA is sw
     expect(toolNames(ctx, agent)).not.toContain(name)
   }, { timeout: 10_000 })
   expect(ctx.tools.get(name, agent)).toBeUndefined()
+  expect(ctx.tools.get('rea_tools', agent)).toBeUndefined()
+  vi.spyOn(ctx.rea, 'options', 'get').mockReturnValue({ ...options, enabled: true })
+  expect(ctx.tools.get('rea_tools', agent)).toBeDefined()
 })
 
 it('discovers lazily, validates selected tool arguments and keeps analysis state separate', async () => {
@@ -205,7 +211,8 @@ it.each([
       names: ['read_target'],
     })
     expect(result.isError).toBe(true)
-    expect(JSON.stringify(result)).toContain(enabled ? 'require full access' : 'REA is disabled')
+    expect(toolNames(ctx, agent)).not.toContain('rea_tools')
+    expect(JSON.stringify(result)).toContain('UNKNOWN_TOOL')
     expect(toolNames(ctx, agent).some(name => name.startsWith('mcp__rea__'))).toBe(false)
   },
 )
@@ -231,7 +238,7 @@ it('rechecks permissions after the external tools were enabled', async () => {
   agent.session.append('sandbox/mode', { mode: 'read-only' })
   const denied = await call('mcp__rea__set_target', { target: 'blocked' })
   expect(denied.isError).toBe(true)
-  expect(JSON.stringify(denied)).toContain('require full access')
+  expect(JSON.stringify(denied)).toContain('UNKNOWN_TOOL')
 })
 
 it('closes a live process when settings disable the integration', async () => {
@@ -321,4 +328,20 @@ it('exposes one engine to automatic selection and reports the exposed engines wi
   expect(JSON.parse(none.version)).toEqual({ kuna: null, provider: null })
   expect(none.engines).toEqual(discover)
   await expect(probe({ provider: 'kuna' })).rejects.toThrow('no Kuna executable is available')
+})
+
+it('withdraws the REA mandate with unavailable tools and respects per-Agent permission changes', async () => {
+  const { ctx, agent } = await harness()
+  await ctx.plugin(Mandates, { reaTools: true })
+  const text = async () => (await ctx.systemPrompt.assemble({ agent, scope: agent, session: agent.session })).sections.find(section => section.name === 'mode-mandate:rea-tools')?.text
+  expect(await text()).toContain('REA backend')
+  agent.session.append('sandbox/mode', { mode: 'read-only' })
+  expect(ctx.tools.get('rea_tools', agent)).toBeUndefined()
+  expect(await text()).toBe('')
+  expect(ctx.tools.get('rea_identify_header', agent)).toBeDefined()
+  agent.session.append('sandbox/mode', { mode: 'danger-full-access' })
+  expect(await text()).toContain('REA backend')
+  const options = ctx.rea.options
+  vi.spyOn(ctx.rea, 'options', 'get').mockReturnValue({ ...options, enabled: false })
+  expect(await text()).toBe('')
 })

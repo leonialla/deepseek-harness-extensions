@@ -365,10 +365,20 @@ export function apply(ctx: Context, config: Config = {}): void {
   }
 
   // Cross-call guidance belongs in the prompt rather than one-call schema prose.
+  const definitions = new WeakSet<object>()
   ctx.systemPrompt.section({
     name: 'tool:bash',
     order: ctx.systemPrompt.getSectionOrder('TOOL_BASH'),
-    text: 'Check the [exit code: N] marker on every bash result; investigate failures before moving on.',
+    text: ({ scope, agent }) => {
+      const viewing = scope ?? agent
+      const offered = ctx.tools.get('bash', viewing)
+        ?? (ctx.tools.get('run_code', viewing) === undefined
+          ? undefined
+          : ctx.tools.getRegistration('bash', viewing))
+      return definitions.has(offered ?? {})
+        ? 'Check the [exit code: N] marker on every bash result; investigate failures before moving on.'
+        : ''
+    },
     retirement: 'The bash tool is no longer available. Its guidance no longer applies.',
   })
 
@@ -812,13 +822,15 @@ export function apply(ctx: Context, config: Config = {}): void {
       presentResult: presentBashResult,
     })
     // Keep the model's required fields separate from the schema defineTool uses for execution and replay.
-    return {
+    const definition = {
       ...tool,
       parameters: {
         ...tool.parameters,
         required: ['description', 'command'],
       },
     }
+    definitions.add(definition)
+    return definition
   }
 
   // The background surface follows the registry. The foreground-only variant

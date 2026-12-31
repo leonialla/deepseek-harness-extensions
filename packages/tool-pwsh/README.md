@@ -5,3 +5,5 @@
 内部运行依赖：[security-proxy](../security-proxy/README.md)。
 
 SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和检查命令见[根 README](../../README.md)。
+
+工具指导只在当前作用域实际提供本插件的工具定义时生成；工具被限制、替换或卸载后撤销对应指导。

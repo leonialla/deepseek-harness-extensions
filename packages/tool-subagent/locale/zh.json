@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "@dsh-extensions/tool-subagent",
+    "description": "按会话状态提供子代理与团队协作工具。"
+  }
+}

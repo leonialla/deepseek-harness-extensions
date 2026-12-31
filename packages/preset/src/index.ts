@@ -4,6 +4,9 @@ import type { PresetDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
 import AgentPreset from '@deepseek-ai/dsh-agent-preset'
 
 const replacements: Readonly<Record<string, string>> = {
+  '@deepseek-ai/dsh-tool-subagent': '@dsh-extensions/tool-subagent',
+  '@deepseek-ai/dsh-tool-agent-team': '@dsh-extensions/tool-subagent/team',
+  '@deepseek-ai/dsh-tool-subagent-control': '@dsh-extensions/tool-subagent/control',
   '@deepseek-ai/dsh-tool-bash': '@dsh-extensions/tool-bash',
   '@deepseek-ai/dsh-tool-pwsh': '@dsh-extensions/tool-pwsh',
   '@deepseek-ai/dsh-tool-web': '@dsh-extensions/tool-web',

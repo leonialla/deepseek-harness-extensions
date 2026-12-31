@@ -23,10 +23,6 @@
       name: '@dsh-extensions/mode-tool-mandate'
     - id: skill-playbooks
       name: '@dsh-extensions/skill-playbooks'
-    - id: skill-payloads-knowledge
-      name: '@dsh-extensions/skill-payloads-knowledge'
-    - id: skill-seep-knowledge
-      name: '@dsh-extensions/skill-seep-knowledge'
     - id: memory
       name: '@dsh-extensions/memory'
       config:
@@ -92,6 +88,16 @@
         sourceId: preset-standard
         sourceName: '@deepseek-ai/dsh-agent-preset'
         provider: '@dsh-extensions/preset'
+        preserveExpressions: true
+- id: tool-agent-team
+  disabled: true
+- insert:
+    - id: extension-tool-agent-team
+      name: '@dsh-extensions/configuration'
+      config:
+        sourceId: tool-agent-team
+        sourceName: '@deepseek-ai/dsh-tool-agent-team'
+        provider: '@dsh-extensions/tool-subagent/team'
         preserveExpressions: true
 - id: preset-chat
   disabled: true

@@ -114,7 +114,14 @@ export function apply(ctx: Context, config: ApplyConfig): void {
           || (session.header.parentSession !== undefined && session.id.startsWith('session-btw-')))) {
           return ''
         }
-        return mandate.tools.every(tool => ctx.get('tools')?.get(tool, context.scope) !== undefined)
+        const tools = ctx.get('tools')
+        if (tools === undefined)
+          return ''
+        const viewing = context.scope ?? context.agent
+        const program = tools.get('run_code', viewing) !== undefined
+        return mandate.tools.every(tool => (tools.get(tool, viewing) ?? (program
+          ? tools.getRegistration(tool, viewing)
+          : undefined)) !== undefined)
           ? text
           : ''
       },

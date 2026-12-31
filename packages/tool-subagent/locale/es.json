@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "@dsh-extensions/tool-subagent",
+    "description": "Proporciona herramientas de subagentes y equipos según el estado de la sesión."
+  }
+}

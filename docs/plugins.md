@@ -1,6 +1,6 @@
 # 插件能力与依赖
 
-`packages/` 下共 51 个私有包，包含可装载插件、组合包及共享库。表中仅列内部运行依赖；完整 peer、第三方依赖与导出见各包 package.json。
+`packages/` 下共 52 个私有包，包含可装载插件、组合包及共享库。表中仅列内部运行依赖；完整 peer、第三方依赖与导出见各包 package.json。
 
 本页由包清单生成：修改能力描述或依赖后运行 `pnpm docs:generate`；`pnpm check:structure` 会拒绝过期内容。
 
@@ -9,7 +9,7 @@
 | [api-memory-controller](../packages/api-memory-controller/README.md) | 管理记忆条目的搜索、编辑与自动提炼设置。 | memory |
 | [api-mode-dossiers](../packages/api-mode-dossiers/README.md) | 管理安全、逆向与写作模式的工作区资料。 | rea |
 | [balance](../packages/balance/README.md) | 读取账户余额并记录余额变化。 | — |
-| [bundle-all](../packages/bundle-all/README.md) | 提供专业模式、对话辅助、费用管理、终端界面与命令输出压缩。 | api-memory-controller、api-mode-dossiers、balance、client-ui-agent-preset、client-ui-balance、client-ui-costs、client-ui-file-icons、client-ui-finance、client-ui-finance-core、client-ui-locale-zh、client-ui-managed-workspace、client-ui-mode-materials、client-ui-model-selection、client-ui-model-source、client-ui-security-proxy、client-ui-session-panel、client-ui-settings-memory、client-ui-settings-models、client-ui-settings-overview、client-ui-settings-subagent、client-ui-spend-limit、client-ui-terminal、client-ui-theme、configuration、costs、interactions、memory、mode-tool-mandate、modes、preset、prompt-appends、rea、rea-resources、refusal-retry、rtk-hooks、security-proxy、security-proxy-local、skill-payloads-knowledge、skill-playbooks、skill-seep-knowledge、spend-limit、spend-recovery、terminal-bash、tool-bash、tool-pwsh、tool-web、ui-compat、uncensored-armor、web-search |
+| [bundle-all](../packages/bundle-all/README.md) | 提供专业模式、对话辅助、费用管理、终端界面与命令输出压缩。 | api-memory-controller、api-mode-dossiers、balance、client-ui-agent-preset、client-ui-balance、client-ui-costs、client-ui-file-icons、client-ui-finance、client-ui-finance-core、client-ui-locale-zh、client-ui-managed-workspace、client-ui-mode-materials、client-ui-model-selection、client-ui-model-source、client-ui-security-proxy、client-ui-session-panel、client-ui-settings-memory、client-ui-settings-models、client-ui-settings-overview、client-ui-settings-subagent、client-ui-spend-limit、client-ui-terminal、client-ui-theme、configuration、costs、interactions、memory、mode-tool-mandate、modes、preset、prompt-appends、rea、rea-resources、refusal-retry、rtk-hooks、security-proxy、security-proxy-local、skill-payloads-knowledge、skill-playbooks、skill-seep-knowledge、spend-limit、spend-recovery、terminal-bash、tool-bash、tool-pwsh、tool-subagent、tool-web、ui-compat、uncensored-armor、web-search |
 | [client-ui-agent-preset](../packages/client-ui-agent-preset/README.md) | 提供专业模式介绍、切换、排序与配置入口。 | core、ui-compat |
 | [client-ui-balance](../packages/client-ui-balance/README.md) | 显示账户余额、变化曲线与采样设置。 | balance、client-ui-finance-core、core、ui-compat |
 | [client-ui-costs](../packages/client-ui-costs/README.md) | 提供会话与账户费用报表、图表及 CSV 导出。 | balance、client-ui-balance、client-ui-finance-core、client-ui-spend-limit、core、costs、spend-limit、ui-compat |
@@ -37,7 +37,7 @@
 | [memory](../packages/memory/README.md) | 存储与检索跨会话记忆，支持按范围管理和自动提炼。 | — |
 | [mode-tool-mandate](../packages/mode-tool-mandate/README.md) | 为专业模式配置工具与资料检查要求。 | — |
 | [modes](../packages/modes/README.md) | 提供安全、逆向与写作专业模式。 | client-ui-agent-preset、memory、preset、rea、skill-payloads-knowledge、skill-playbooks、skill-seep-knowledge |
-| [preset](../packages/preset/README.md) | 配置专业模式使用的工具与记忆功能。 | memory、terminal-bash、tool-bash、tool-pwsh、tool-web |
+| [preset](../packages/preset/README.md) | 配置专业模式使用的工具与记忆功能。 | memory、terminal-bash、tool-bash、tool-pwsh、tool-subagent、tool-web |
 | [prompt-appends](../packages/prompt-appends/README.md) | 提供可配置的附加提示词。 | — |
 | [rea](../packages/rea/README.md) | 连接逆向分析服务并管理分析工具。 | rea-resources |
 | [rea-resources](../packages/rea-resources/README.md) | 管理逆向分析所需的本地运行资源。 | — |
@@ -53,6 +53,7 @@
 | [terminal-bash](../packages/terminal-bash/README.md) | 提供支持代理设置的持久 Shell 终端。 | security-proxy |
 | [tool-bash](../packages/tool-bash/README.md) | 提供 Bash 命令执行与代理设置。 | security-proxy |
 | [tool-pwsh](../packages/tool-pwsh/README.md) | 提供 PowerShell 命令执行与代理设置。 | security-proxy |
+| [tool-subagent](../packages/tool-subagent/README.md) | 按会话状态提供子代理与团队协作工具。 | — |
 | [tool-web](../packages/tool-web/README.md) | 提供网页读取与代理设置。 | security-proxy |
 | [ui-compat](../packages/ui-compat/README.md) | 提供通用界面控件、浮层与日期和数字格式化。 | — |
 | [uncensored-armor](../packages/uncensored-armor/README.md) | 管理可选系统提示词的启停与旧指令撤销。 | — |

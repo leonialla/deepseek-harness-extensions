@@ -3,10 +3,12 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type { AgentHandle } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-agent-preset-registry'
+import type {} from '@deepseek-ai/dsh-agent-team'
 import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-sandbox-policy'
+import type { PromptAssembly } from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-tool-todo'
-import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
+import type { ToolDefinition, ToolExecutionResult } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-working-directory'
 import type {} from '@deepseek-ai/dsh-workspace'
 import type {} from '../../packages/client-ui-agent-preset/src/index.ts'
@@ -27,6 +29,9 @@ import { zh as managedWorkspaceChinese, en as managedWorkspaceEnglish } from '..
 export const inject = [
   'agents',
   'agentPresets',
+  'agentTeams',
+  'subagents',
+  'systemPrompt',
   'interactions',
   'sessions',
   'sessionPersistence',
@@ -54,7 +59,12 @@ async function qualify(ctx: Context): Promise<object> {
       'security',
       'reverse',
       'writing',
+      'ptc',
+      'cordis',
+      'chat',
+      'minimal',
     ]
+    const promptConditions: Record<string, { off: boolean, on: boolean, plan: boolean, toolsScoped: boolean, knowledgeScoped: boolean, offAgain: boolean }> = {}
     for (const id of modes) {
       const row = roster.find(row => row.id === id)
       if (!row || row.broken !== undefined) {
@@ -77,6 +87,60 @@ async function qualify(ctx: Context): Promise<object> {
       })
       handles.push(handle)
       await workspace.attachSession(handle.agent.id)
+      const assemble = async (): Promise<PromptAssembly> => ctx.systemPrompt.assemble({
+        agent: handle.agent,
+        scope: handle.agent,
+        session: handle.agent.session,
+        modelSelection: { provider: 'context-fixture', model: 'fixture' },
+      })
+      const identity = async (): Promise<string> => (await assemble()).contexts.find(context => context.name === 'subagent:identity')?.text ?? ''
+      await ctx.agentTeams.setEnabled(handle.agent, false)
+      const off = (await identity()) === '' && (await assemble()).sections.filter(section => ['tool:subagent', 'team:policy'].includes(section.name)).every(section => section.text === '')
+      await ctx.agentTeams.setEnabled(handle.agent, true)
+      const on = ['writing', 'chat', 'minimal'].includes(id)
+        ? (await identity()) === ''
+        : (await identity()).includes('Your name is "lead"')
+      const controller = ctx.agentPresets.serviceFor(handle.agent, 'planMode')
+      let plan = true
+      if (controller !== undefined) {
+        controller.set(handle.agent, true)
+        const planning = await ctx.systemPrompt.assemble({
+          agent: handle.agent,
+          scope: handle.agent,
+          session: handle.agent.session,
+          modelSelection: { provider: 'context-fixture', model: 'fixture' },
+        })
+        plan = planning.sections.filter(section => ['tool:subagent', 'team:policy'].includes(section.name)).every(section => section.text === '')
+        controller.set(handle.agent, false)
+      }
+      await ctx.agentTeams.setEnabled(handle.agent, false)
+      const visibleTool = (name: string): ToolDefinition | undefined => ctx.tools.get(name, handle.agent)
+        ?? (ctx.tools.get('run_code', handle.agent) === undefined
+          ? undefined
+          : ctx.tools.getRegistration(name, handle.agent))
+      const sections = (await assemble()).sections
+      const toolsScoped = [
+        ['bash', 'tool:bash'],
+        ['pwsh', 'tool:pwsh'],
+        ['web_search', 'tool:web_search'],
+        ['web_fetch', 'tool:web_fetch'],
+        ['rea_identify_header', 'rea:file-identification'],
+      ].every(([tool, section]) => sections.some(row => row.name === section && row.text !== '') === (!sections.some(row => row.complete === true) && visibleTool(tool!) !== undefined))
+      const knowledgeScoped = ['kb_search', 'kb_read'].every(name => (ctx.tools.getRegistration(name, handle.agent) !== undefined) === (id === 'reverse'))
+        && [
+          'pat_search',
+          'pat_read',
+          'security_ref_search',
+          'security_ref_read',
+        ].every(name => (ctx.tools.getRegistration(name, handle.agent) !== undefined) === (id === 'security'))
+      promptConditions[id] = {
+        off,
+        on,
+        plan,
+        toolsScoped,
+        knowledgeScoped,
+        offAgain: (await identity()) === '',
+      }
       if (id === 'standard') {
         handle.agent.session.append('turn/start', { turn: 1 })
         handle.agent.session.append('step/start', { turn: 1, step: 1 })
@@ -107,6 +171,58 @@ async function qualify(ctx: Context): Promise<object> {
       if (!await ctx.sessions.flush(handle.agent.session))
         throw new Error(`Mode ${id} did not persist`)
     }
+    class ContextAdapter extends LlmAdapter {
+      override async* stream(): AsyncIterable<StreamChunk> {
+        yield { type: 'block-start', index: 0, blockType: 'text' }
+        yield {
+          type: 'block-end',
+          index: 0,
+          block: { type: 'text', text: 'Acknowledged.' },
+        }
+        yield {
+          type: 'finish',
+          reason: { kind: 'stop' },
+        }
+      }
+    }
+    ctx.llm.registerAdapter(['context-fixture'], new ContextAdapter())
+    const probe = await ctx.agents.create({
+      sessionId: SessionId('acceptance-context-replay'),
+      agentOptions: { provider: 'context-fixture', model: 'fixture' },
+      meta: { cwd: process.env.DSH_HOME!, agentPreset: 'standard' },
+      setup: async (scope) => {
+        installModelSelection(scope)
+        await ctx.agentPresets.mount(scope, 'standard')
+      },
+    })
+    handles.push(probe)
+    await workspace.attachSession(probe.agent.id)
+    const identitySnapshots = (agent: typeof probe.agent): boolean[] => agent.session.snapshotEvents().flatMap(event =>
+      event.type === 'user/message' && event.data.source.kind === 'runtime-context' && event.data.source.form === 'snapshot'
+        ? [
+            event.data.source.sections.some(section => section.name === 'subagent:identity' && section.text.includes('"lead"')),
+          ]
+        : [])
+    const sendProbe = async (agent: typeof probe.agent): Promise<void> => {
+      agent.followup(createUserMessage({
+        source: { kind: 'user' },
+        content: [
+          { type: 'text', text: 'Acknowledge this fixture.' },
+        ],
+      }))
+      await agent.whenIdle()
+    }
+    await ctx.agentTeams.setEnabled(probe.agent, true)
+    await sendProbe(probe.agent)
+    const enabledIdentity = identitySnapshots(probe.agent).at(-1) === true
+    await ctx.agentTeams.setEnabled(probe.agent, false)
+    // Close with a previously admitted identity and a newer disabled selection.
+    await probe.dispose()
+    const replay = await ctx.sessionController.resolveAgent(probe.agent.id)
+    if ('error' in replay)
+      throw replay.error
+    await sendProbe(replay.agent)
+    const disabledAfterRestore = identitySnapshots(replay.agent).at(-1) === false
     const primary = handles[0]!
     await primary.dispose()
     const restored = await ctx.sessionController.resolveAgent(primary.agent.id)
@@ -138,6 +254,32 @@ async function qualify(ctx: Context): Promise<object> {
     const text = (result: ToolExecutionResult): string => result.content.flatMap(block => block.type === 'text'
       ? [block.text]
       : []).join('\n')
+    setApprovalPolicy(replay.agent.session, 'never')
+    setSandboxMode(replay.agent.session, 'danger-full-access')
+    await runTool('subagent', {
+      description: 'Exercise delegated fixture',
+      prompt: 'Acknowledge this fixture.',
+      name: 'probe-helper',
+    }, replay.agent)
+    await ctx.subagents.waitForTreeWork(replay.agent)
+    const discovered = await runTool('list_agents', {}, replay.agent)
+    const discovery = text(discovered).includes('probe-helper')
+    await runTool('send_message', { agent: 'probe-helper', message: 'Acknowledge this follow-up fixture.' }, replay.agent)
+    await ctx.subagents.waitForTreeWork(replay.agent)
+    await ctx.agentTeams.setEnabled(replay.agent, true)
+    const taskCreated = await runTool('team_task_create', { subject: 'Fixture task', description: 'Exercise the shared task workflow.' }, replay.agent)
+    const task = taskCreated.value
+    if (task === null || typeof task !== 'object' || Array.isArray(task) || typeof task.id !== 'string' || typeof task.revision !== 'number')
+      throw new Error('Task creation returned an invalid task')
+    await runTool('team_task_get', { task_id: task.id }, replay.agent)
+    const listed = await runTool('team_task_list', {}, replay.agent)
+    const claimed = await runTool('team_task_update', { task_id: task.id, expected_revision: task.revision, action: 'claim' }, replay.agent)
+    const claim = claimed.value
+    if (claim === null || typeof claim !== 'object' || Array.isArray(claim) || typeof claim.revision !== 'number')
+      throw new Error('Task claim returned an invalid task')
+    const completed = await runTool('team_task_update', { task_id: task.id, expected_revision: claim.revision, action: 'complete' }, replay.agent)
+    const collaborationTools = { discovery, tasks: text(listed).includes(task.id) && text(completed).includes('completed') }
+    await ctx.agentTeams.setEnabled(replay.agent, false)
     const line = 'rtk acceptance progress line with all original bytes retained'
     const command = `for i in {1..100}; do printf '%s\n' '${line}'; done; printf '%s\n' 'fixture-finished'`
     const original = `${`${line}\n`.repeat(100)}fixture-finished\n`
@@ -354,6 +496,9 @@ async function qualify(ctx: Context): Promise<object> {
           && managedAccount?.sessionIds.includes(forked.sessionId) === true,
       },
       modes,
+      promptConditions,
+      collaborationRestore: { enabledIdentity, disabledAfterRestore },
+      collaborationTools,
       rtk: {
         originalRecovered: true,
         bypassed: true,
