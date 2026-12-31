@@ -58,7 +58,7 @@
     font-size: 13px;
     line-height: 20px;
   }
-  html :is([data-shortcut-modal='settings'], [role='dialog']) button[type='button']:not([aria-label], [role='switch'], [role='radio'], [role='tab'], [data-mode-card-body]),
+  html :is([data-shortcut-modal='settings'], [role='dialog']) button[type='button']:not([aria-label], [role='switch'], [role='radio'], [role='tab'], [data-mode-card-body], [data-plugin-settings-entry]),
   html :is([data-shortcut-modal='settings'], [role='dialog']) button[role='combobox'] {
     min-height: 30px;
     height: auto;

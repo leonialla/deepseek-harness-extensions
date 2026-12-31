@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.9
+
+- Use a shared, narrower settings content column and align page headers, configuration actions, and General groups.
+- Arrange account identity and balance side by side when space allows, stack them in narrow windows, and wrap long account names.
+- Present model providers as continuous rows, compact the add-provider action, and give auxiliary model selectors more room.
+- Replace oversized plugin artwork tiles with compact settings rows, trailing arrows, and a header-level plugin-list action. Preserve native navigation, authentication, and settings operations.
+
 ## v0.1.8
 
 - Apply code font weight, ligatures, and custom OpenType features to command-card directories, commands, and output rendered by the original TerminalBlock.

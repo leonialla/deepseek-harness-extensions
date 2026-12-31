@@ -1,3 +1,51 @@
 /* The account icon is an owned marker inside the native navigation row. */
 :global([data-shortcut-modal='settings']) nav button:has(.navigation) { display: none; }
-.summary > :first-child { padding: 0; margin: 0; }
+.summary {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.summary > :first-child {
+  padding: 0;
+  margin: 0;
+  gap: 8px;
+}
+/* Native account component retains authentication, wallet states and platform links. */
+.summary > section:has([data-avatar-status]) > div:first-child,
+.summary > section:has([data-avatar-status]) > div:last-child {
+  padding: 12px 16px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsh-surface-raised, var(--dsw-alias-bg-layer-1));
+}
+.summary > section > div:first-child {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.summary > section > div:last-child > div {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.summary a {
+  max-width: 100%;
+}
+@container (min-width: 680px) {
+  .summary > section:has([data-avatar-status]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 12px;
+  }
+  .summary > section:has([data-avatar-status]) > div:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+  }
+  .summary > section:has([data-avatar-status]) > div:not(:first-child):not(:last-child) {
+    grid-column: 1 / -1;
+  }
+  .summary > section:has([data-avatar-status]) > div:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

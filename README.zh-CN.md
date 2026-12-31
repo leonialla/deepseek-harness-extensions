@@ -24,7 +24,7 @@ DSH 是宿主，DSHU 是移植功能的主要来源。本项目由社区独立�
 | 模式       | 渗透测试、逆向工程和写作模式，各自的资料与设置，以及会话列表和选择菜单中的模式颜色 |
 | 模型与费用 | 模型来源标记、模型与推理控制、Agent 团队设置、余额历史、费用报表及可选额度限制     |
 | 工具       | 可选的会话代理接入、RTK 输出压缩、REA 分析集成和离线参考资料                       |
-| 界面 | 主题与字体、终端字体、Catppuccin 图标、最大化视图中的对话/工作区标签，以及合并到通用设置顶部的账号信息 |
+| 界面 | 主题与字体、终端字体、Catppuccin 图标、最大化视图中的对话/工作区标签，合并到通用设置顶部的账号信息与紧凑的设置列表 |
 
 记忆与代理默认关闭，RTK 输出压缩与终端界面包含在主插件合集中。各插件的职责和依赖见[插件清单](docs/plugins.md)。
 
@@ -40,7 +40,7 @@ pnpm 版本。
 将预构建的 Release 包直接安装到 DSH profile：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.8/dsh-extensions-0.1.8.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.9/dsh-extensions-0.1.9.tgz --ignore-scripts
 ```
 
 安装包包含全部内部插件，包括 RTK 输出压缩与终端界面，无需克隆源码或构建。`--ignore-scripts` 不执行 Frida 等第三方原生依赖的安装脚本，这些可选能力可按需单独授权安装，普通第三方运行依赖会正常安装；RTK 命令需位于 PATH 中，

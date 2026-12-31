@@ -55,7 +55,12 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
+  border-block: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.rows > li + li {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
 }
 
 /* Provider cards share the settings material; editors use the inset module fill. */
@@ -479,16 +484,12 @@
 }
 
 .addButton {
-  /* Overrides the shared button base above: this is not a pill sitting in a
-     footer but the last slot of the provider list, so it fills the row and
-     repeats the row cards' corner. Dashed, like every other "nothing here yet"
-     affordance on this page, to read as a place rather than a command. */
-  flex: 1 1 0;
-  min-width: 180px;
+  flex: none;
   gap: 6px;
-  height: 44px;
-  border: 1px dashed var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-xl);
+  height: 32px;
+  border-radius: var(--dsw-radius-md);
+  font-size: 13px;
+  line-height: 20px;
 }
 
 /* The add card's mode switch with the one-line purpose of the chosen mode
@@ -1381,7 +1382,12 @@ select.input,
 
 .auxiliary {
   container-type: inline-size;
-  gap: 10px;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 0;
 }
 
 .auxiliary .rowName {
@@ -1390,7 +1396,7 @@ select.input,
 
 .auxiliaryRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 8.5rem);
+  grid-template-columns: minmax(120px, 0.65fr) minmax(0, 1.8fr) minmax(0, 7rem);
   align-items: center;
   gap: 8px;
   overflow-wrap: anywhere;

@@ -28,7 +28,7 @@ project, without an implication of endorsement by either upstream.
 | Modes               | Security, reverse engineering, and writing presets with their own materials and settings; mode colors in session rows and pickers |
 | Models and spending | Provider badges, model and reasoning controls, Agent team settings, balance history, spending reports, and optional limits        |
 | Tools               | Optional session proxy integration, RTK output compression, REA integration, and offline reference material                       |
-| Interface | Theme and typography controls, terminal fonts, Catppuccin icons, maximized-view Conversation/Workspace tabs, and account details in General settings |
+| Interface | Theme and typography controls, terminal fonts, Catppuccin icons, maximized-view Conversation/Workspace tabs, account details in General settings, and compact settings lists |
 
 Memory and proxying are disabled by default. RTK output compression and the terminal interface are included. See
 the [package catalog](docs/plugins.md) for each plugin's responsibilities and dependencies.
@@ -45,7 +45,7 @@ pnpm version declared in [package.json](package.json).
 Install the prebuilt release directly into your DSH profile:
 
 ```sh
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.8/dsh-extensions-0.1.8.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.9/dsh-extensions-0.1.9.tgz --ignore-scripts
 ```
 
 The archive contains all internal plugins, including RTK output compression and the terminal interface. No source

@@ -6,7 +6,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReactNode } from 'react'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { Button, PluginArtworkDefault, PluginArtworkLoop, PluginArtworkSearch, PluginArtworkSubagent, PluginArtworkTerminal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, IconChevronRightOutlineRegular, PluginArtworkDefault, PluginArtworkLoop, PluginArtworkSearch, PluginArtworkSubagent, PluginArtworkTerminal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { de, en, es, fr, ja, pt, ru, zh } from './locales.ts'
 import css from './Overview.module.css'
 
@@ -20,17 +20,21 @@ export function PluginSettings(props: PropsRuntime<'settings.section'> & PropsLo
   const items = props.usePluginItems(value => value)
   return (
     <section className={css.page}>
-      <h2>{props.t('title')}</h2>
-      <p className={css.intro}>{props.t('intro')}</p>
-      <Button
-        variant="outline"
-        onClick={() => {
-          props.close()
-          props.openList()
-        }}
-      >
-        {props.t('installed')}
-      </Button>
+      <header className={css.header}>
+        <div className={css.heading}>
+          <h2>{props.t('title')}</h2>
+          <p className={css.intro}>{props.t('intro')}</p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={() => {
+            props.close()
+            props.openList()
+          }}
+        >
+          {props.t('installed')}
+        </Button>
+      </header>
       <h3>{props.t('builtin')}</h3>
       <div className={css.items}>
         {items.map((item) => {
@@ -46,6 +50,7 @@ export function PluginSettings(props: PropsRuntime<'settings.section'> & PropsLo
           return (
             <button
               type="button"
+              data-plugin-settings-entry
               className={css.item}
               key={item.id}
               onClick={() => {
@@ -53,11 +58,12 @@ export function PluginSettings(props: PropsRuntime<'settings.section'> & PropsLo
                 props.openItem(item.id)
               }}
             >
-              <span className={css.icon}><Icon size={24} /></span>
-              <span>
+              <span className={css.icon} aria-hidden="true"><Icon size={20} /></span>
+              <span className={css.copy}>
                 <strong>{item.title}</strong>
                 <span className={css.description}>{props.t(item.kind)}</span>
               </span>
+              <IconChevronRightOutlineRegular className={css.chevron} size={16} />
             </button>
           )
         })}

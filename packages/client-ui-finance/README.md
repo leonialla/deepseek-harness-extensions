@@ -7,3 +7,5 @@
 内部运行依赖：[balance](../balance/README.md)、[client-ui-balance](../client-ui-balance/README.md)、[client-ui-costs](../client-ui-costs/README.md)、[client-ui-finance-core](../client-ui-finance-core/README.md)、[client-ui-spend-limit](../client-ui-spend-limit/README.md)、[core](../core/README.md)、[spend-limit](../spend-limit/README.md)。
 
 SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和检查命令见[根 README](../../README.md)。
+
+通用设置顶部的账号摘要在内容宽度充足时并排显示身份与余额，窄窗口纵向排列。账号加载、余额不可用及授权进行中的状态仍由原版组件呈现。
