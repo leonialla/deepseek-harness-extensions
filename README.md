@@ -45,7 +45,7 @@ pnpm version declared in [package.json](package.json).
 Install the prebuilt release directly into your DSH profile:
 
 ```sh
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.10/dsh-extensions-0.1.10.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.11/dsh-extensions-0.1.11.tgz --ignore-scripts
 ```
 
 The archive contains all internal plugins, including RTK output compression and the terminal interface. No source

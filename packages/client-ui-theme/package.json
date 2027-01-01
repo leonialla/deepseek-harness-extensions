@@ -67,6 +67,10 @@
     "clsx": "catalog:"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-client-test-runtime": "catalog:",
+    "@deepseek-ai/dsh-client-ui-user-questions": "catalog:",
+    "@deepseek-ai/dsh-session": "catalog:",
+    "@deepseek-ai/dsh-user-questions": "catalog:",
     "@dsh-extensions/build-config": "workspace:*",
     "tsdown": "catalog:dev",
     "typescript": "catalog:dev"

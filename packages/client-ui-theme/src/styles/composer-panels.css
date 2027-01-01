@@ -1,0 +1,217 @@
+/* Composer takeovers share the extension's neutral surfaces and compact controls.
+   Only public request/option markers and semantic elements are used: the host
+   keeps draft persistence, selection, deadlines, paging and answer ownership. */
+html :is([data-question-key], [data-plan-review-key]) > section,
+html [data-approval-key] > div {
+  min-width: 0;
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: none;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+html :is([data-question-key], [data-plan-review-key]) > section {
+  border: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+/* Approvals keep their warning border and banner; the shared surface does
+   not turn a permission decision into an ordinary question. */
+html [data-question-key] > section {
+  padding-bottom: 0;
+}
+
+html [data-question-key] > section > header {
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 4px 16px;
+}
+
+html [data-question-key] > section > header > div:first-child:not(:last-child) > div {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+html [data-question-key] h2,
+html [data-plan-review-key] h3 {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+html [data-question-key] > section > header h2 {
+  margin-top: 2px;
+}
+
+html [data-question-scroll] > div:first-child:has(> h2) {
+  margin: 0 16px;
+}
+
+html [data-question-scroll] > div:not([role], :first-child) {
+  margin-inline: 16px;
+}
+
+html [data-question-scroll] > :is([role='radiogroup'], [role='group']) {
+  gap: 4px;
+  margin-top: 10px;
+  padding: 0 8px 10px;
+}
+
+html [data-option-row] {
+  min-height: 0;
+  border-radius: var(--dsw-radius-sm);
+}
+
+html [data-option-row] > button:is([role='radio'], [role='checkbox']) {
+  min-height: 36px;
+  padding: 6px 8px;
+  gap: 10px;
+  border-radius: inherit;
+  font: inherit;
+}
+
+html [data-option-row][data-expanded] > button[role] {
+  padding-bottom: 32px;
+}
+
+/* Title and description form a stable column, including long translations.
+   The native expand controls and their scroll-timeline clipping remain live. */
+html [data-option-row] > button[role] > span:last-child {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow-wrap: anywhere;
+}
+
+html [data-option-line] > span:first-child {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+html [data-option-description] {
+  width: 100%;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+html [data-option-row]:has(> [aria-checked='true']) {
+  border-color: color-mix(in srgb, var(--dsh-mode-accent, var(--dsw-alias-state-business-primary)) 45%, transparent);
+  background: color-mix(in srgb, var(--dsh-mode-accent, var(--dsw-alias-state-business-primary)) 9%, var(--dsw-alias-bg-layer-1));
+}
+
+/* The textarea and its hidden measuring mirror must use identical metrics. */
+html [data-question-scroll] div:has(> textarea) > :is(textarea, [aria-hidden]) {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+html [data-question-scroll] div:has(> textarea) > [aria-hidden] {
+  max-height: 120px;
+}
+
+html [data-question-scroll] [role] > div:has(textarea) {
+  margin-top: 4px;
+  border-color: var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-base);
+}
+
+html [data-question-scroll] div:has(> textarea:focus-visible) {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+html [data-question-key] > section > footer {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0;
+  padding: 10px 12px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+html [data-question-key] > section > footer > div:first-child > span {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+html [data-question-key] > section > footer > [role='status']:not(:empty) {
+  order: -1;
+  flex-basis: 100%;
+  text-align: start;
+}
+
+html [data-question-key] > section > footer > div:last-child:not(:first-child, [role='status']) {
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+html [data-question-key] > section > header button[aria-label],
+html [data-question-key] > section > footer button[aria-label] {
+  width: 28px;
+  height: 28px;
+}
+
+html [data-question-key] > section > footer button:not([aria-label]),
+html [data-plan-review-key] > section button,
+html [data-approval-key] > div > div:last-child button:not([role='checkbox']) {
+  min-height: 30px;
+  height: auto;
+  padding: 4px 10px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+html [data-question-key] button:focus-visible,
+html [data-plan-review-key] button:focus-visible,
+html [data-approval-key] button:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+html [data-plan-review-key] > section > div:first-child {
+  padding: 8px 16px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+html [data-plan-review-key] > section > div:nth-child(2) {
+  padding: 12px 16px;
+}
+
+html [data-plan-review-key] > section > div:nth-child(2) > p {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+html [data-plan-review-key] > section > div:last-child,
+html [data-approval-key] > div > div:last-child {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+@media (pointer: coarse) {
+  html [data-question-key] [data-option-row] > button[role],
+  html [data-question-key] > section > footer button,
+  html [data-plan-review-key] > section button,
+  html [data-approval-key] > div > div:last-child button:not([role='checkbox']) {
+    min-height: 44px;
+  }
+
+  html [data-question-key] > section > header button[aria-label],
+  html [data-question-key] > section > footer button[aria-label] {
+    width: 44px;
+    height: 44px;
+  }
+}

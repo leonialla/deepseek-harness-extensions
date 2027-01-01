@@ -1,6 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import base from '../styles/base.css?inline'
 import compact from '../styles/compact.css?inline'
+import composerPanels from '../styles/composer-panels.css?inline'
 import cornerShape from '../styles/corner-shape.css?inline'
 import designPlatform from '../styles/design-platform.css?inline'
 import focus from '../styles/focus.css?inline'
@@ -32,6 +33,7 @@ const STYLES = [
   ['shiki.css', shiki],
   ['settings.css', settings],
   ['compact.css', compact],
+  ['composer-panels.css', composerPanels],
   ['terminal-block.css', terminalBlock],
   ['guide-icons.css', GUIDE_ICONS_CSS],
 ] as const

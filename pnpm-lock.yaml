@@ -3223,6 +3223,18 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(d0d4202bc3037ef274f72d2ba821f2ce)
+      '@deepseek-ai/dsh-client-ui-user-questions':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-session':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))
+      '@deepseek-ai/dsh-user-questions':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(8efcccf5479f66d6c55f1a38b29adf64)
       '@dsh-extensions/build-config':
         specifier: workspace:*
         version: link:../../tooling/build-config
