@@ -8,7 +8,7 @@ import { createQuestionDraftStore } from '@deepseek-ai/dsh-client-ui-user-questi
 import { en } from '@deepseek-ai/dsh-client-ui-user-questions/src/client/locales.ts'
 import { QuestionComposer } from '@deepseek-ai/dsh-client-ui-user-questions/src/client/QuestionComposer.tsx'
 import { SessionId } from '@deepseek-ai/dsh-session'
-import { fireEvent, waitFor } from '@testing-library/react'
+import { act, fireEvent, waitFor } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
 
 const t = makeTranslate(en)
@@ -27,7 +27,7 @@ async function mountQuestions(questions: AskUserQuestionItem[]) {
   pending.setState('continued')
   onTestFinished(() => pending.close())
   const style = document.createElement('style')
-  style.textContent = composerPanels
+  style.textContent = `:root { --dsw-alias-state-business-primary: #508cff; }\n${composerPanels}`
   document.head.appendChild(style)
   onTestFinished(() => style.remove())
   await runtime.root.declare({
@@ -160,4 +160,25 @@ it('styles optionless questions without changing the host text-field sizing mirr
   expect(getComputedStyle(field).lineHeight).toBe('20px')
   expect(getComputedStyle(mirror!).lineHeight).toBe('20px')
   expect(getComputedStyle(mirror!).maxHeight).toBe('120px')
+})
+
+it.each([false, true])('keeps one outer focus border for an answer field (options: %s)', async (withOptions) => {
+  const { surface } = await mountQuestions([
+    {
+      id: 'focus',
+      question: 'Add context',
+      ...(withOptions
+        ? { options: choices }
+        : {}),
+    },
+  ])
+  const field = surface.view.getByRole('textbox')
+  await act(async () => field.focus())
+  const frame = field.closest('[role] > div:has(textarea)')
+  expect(document.activeElement).toBe(field)
+  expect(frame?.matches(':focus-within')).toBe(true)
+  expect(getComputedStyle(field).outlineStyle).toBe('none')
+  expect(getComputedStyle(field).boxShadow).toBe('none')
+  expect(getComputedStyle(field.parentElement!).outlineStyle).toBe('none')
+  expect(getComputedStyle(frame!).borderColor).toBe('rgb(80, 140, 255)')
 })

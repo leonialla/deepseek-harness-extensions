@@ -117,14 +117,22 @@ html [data-question-scroll] div:has(> textarea) > [aria-hidden] {
 
 html [data-question-scroll] [role] > div:has(textarea) {
   margin-top: 4px;
-  border-color: var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-bg-base);
+  border-color: var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
 }
 
-html [data-question-scroll] div:has(> textarea:focus-visible) {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
-  outline-offset: 2px;
+/* Match Input's single rounded frame. The inner grid is a measuring seat,
+   not another control: outlining it paints a square box inside the row. */
+html [data-question-scroll] [role] > div:has(textarea):focus-within {
+  border-color: var(--dsw-alias-state-business-primary);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+html [data-question-scroll] div:has(> textarea),
+html [data-question-scroll] textarea {
+  outline: none;
+  box-shadow: none;
 }
 
 html [data-question-key] > section > footer {
