@@ -128,6 +128,10 @@
   visibility: hidden;
 }
 
+:global([data-composer-card]:has([data-input-suggestion]) [data-input-scroll] [contenteditable]) {
+  height: var(--dsh-input-suggestion-height, auto);
+}
+
 :global([data-composer-card]:has([data-input-suggestion]) [data-composer-placeholder]) {
   visibility: hidden;
 }

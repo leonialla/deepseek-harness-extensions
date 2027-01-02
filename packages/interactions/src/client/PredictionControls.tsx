@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import css from './Interactions.module.css'
 import { acceptPrediction } from './prediction.ts'
 
-/** Owns no editor nodes: the invisible draft mirror and suffix never enter the document or clipboard. */
+/** Owns no editor nodes: the suggestion mirror never enters the draft or clipboard. */
 export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.overlay'>, 'sessionId' | 'useInput' | 'inputActions' | 'useSession'> & PropsLocale<'extensions.interactions'> & {
   useProjection: (key: 'extensionInputPredictionTurn') => number | null | undefined
   run: (request: InteractionRequest, signal: AbortSignal) => Promise<InteractionResult>
@@ -23,6 +23,7 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
   const current = useRef(input)
   current.current = input
   const anchor = useRef<HTMLSpanElement>(null)
+  const mirror = useRef<HTMLSpanElement>(null)
   const composing = useRef(false)
   const [available, setAvailable] = useState(false)
   const [feedback, setFeedback] = useState<PredictionFeedback | null>(null)
@@ -49,6 +50,7 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
       return
     const document = field.ownerDocument
     const window = document.defaultView!
+    let frame: number | undefined
     const update = (): void => {
       setAvailable(field.getAttribute('contenteditable') === 'true' && !composing.current)
       const base = host.getBoundingClientRect()
@@ -66,7 +68,12 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
           left: rect.left - viewport.left,
           top: rect.top - viewport.top,
           width: rect.width,
-          font: style.font,
+          fontFamily: style.fontFamily,
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+          fontStyle: style.fontStyle,
+          fontVariant: style.fontVariant,
+          fontStretch: style.fontStretch,
           letterSpacing: style.letterSpacing,
           lineHeight: style.lineHeight,
           padding: style.padding,
@@ -76,6 +83,12 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
           textAlign: style.textAlign,
           direction: style.direction,
         } as CSSProperties,
+      })
+    }
+    const scheduleUpdate = (): void => {
+      frame ??= window.requestAnimationFrame(() => {
+        frame = undefined
+        update()
       })
     }
     const start = (): void => {
@@ -123,14 +136,24 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
     window.addEventListener('resize', update)
     const observer = typeof ResizeObserver === 'undefined'
       ? undefined
-      : new ResizeObserver(update)
+      : new ResizeObserver(scheduleUpdate)
     observer?.observe(scroll)
     observer?.observe(field)
-    const editableObserver = new MutationObserver(update)
+    const editableObserver = new MutationObserver(scheduleUpdate)
     editableObserver.observe(field, {
       attributes: true,
-      attributeFilter: ['contenteditable'],
+      attributeFilter: ['contenteditable', 'style', 'class'],
     })
+    // Font preferences can change without resizing the reserved editor box.
+    for (let parent = field.parentElement; parent; parent = parent.parentElement) {
+      if (parent !== card) {
+        editableObserver.observe(parent, {
+          attributes: true,
+          attributeFilter: ['style', 'class'],
+        })
+      }
+    }
+    document.fonts?.addEventListener('loadingdone', scheduleUpdate)
     update()
     return () => {
       field.removeEventListener('keydown', keydown, true)
@@ -144,6 +167,9 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
       window.removeEventListener('resize', update)
       observer?.disconnect()
       editableObserver.disconnect()
+      document.fonts?.removeEventListener('loadingdone', scheduleUpdate)
+      if (frame !== undefined)
+        window.cancelAnimationFrame(frame)
       composing.current = false
     }
   }, [sessionId, inputActions])
@@ -208,11 +234,49 @@ export function PredictionControls(props: Pick<PropsRuntime<'conversation.input.
   ])
 
   const suffix = latest.current?.result.suggestion
+  useLayoutEffect(() => {
+    const text = mirror.current
+    const card = anchor.current?.closest<HTMLElement>('[data-composer-card]')
+    if (suffix === undefined || suffix === '' || !text || !card)
+      return
+    // Reserve the mirror's full wrapped height in the original scrollport. Its
+    // existing maximum height and scrollbar keep even long suggestions readable.
+    const property = '--dsh-input-suggestion-height'
+    const previous = card.style.getPropertyValue(property)
+    const priority = card.style.getPropertyPriority(property)
+    const window = text.ownerDocument.defaultView!
+    let frame: number | undefined
+    const measure = (): void => {
+      const height = `${Math.ceil(text.getBoundingClientRect().height)}px`
+      if (card.style.getPropertyValue(property) !== height)
+        card.style.setProperty(property, height)
+    }
+    const observer = typeof ResizeObserver === 'undefined'
+      ? undefined
+      : new ResizeObserver(() => {
+          frame ??= window.requestAnimationFrame(() => {
+            frame = undefined
+            measure()
+          })
+        })
+    observer?.observe(text)
+    measure()
+    return () => {
+      observer?.disconnect()
+      if (frame !== undefined)
+        window.cancelAnimationFrame(frame)
+      if (previous)
+        card.style.setProperty(property, previous, priority)
+      else
+        card.style.removeProperty(property)
+    }
+  }, [suffix, sessionId])
+
   return (
     <span ref={anchor} className={css.predictionAnchor} aria-hidden="true">
       {suffix !== undefined && suffix !== '' && layout !== undefined && (
         <span className={css.predictionClip} style={layout.clip}>
-          <span className={css.predictionMirror} style={layout.text}>
+          <span ref={mirror} className={css.predictionMirror} style={layout.text}>
             <span className={css.predictionDraft}>{input.draft}</span>
             <span data-input-suggestion>{suffix}</span>
           </span>

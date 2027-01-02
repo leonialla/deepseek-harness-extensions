@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.14
+
+- Grow the composer to fit wrapped autocomplete suggestions, retaining the original height limit and scrolling for longer text.
+- Remeasure suggestions when width or typography changes and restore the original input height on dismissal, typing, acceptance and unmount.
+
 ## v0.1.13
 
 - Replace sidebar search with a centered command palette for chats, message text, workspaces and actions, with all eight interface languages and existing search shortcut preferences preserved.

@@ -11,6 +11,8 @@ import { de, en, es, fr, ja, pt, ru, zh } from '../src/client/locales.ts'
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 const sessionId = SessionId('main')
@@ -175,6 +177,74 @@ it('accepts the whole message with Tab, keeps Shift+Tab navigation and dismisses
   await act(async () => vi.advanceTimersByTimeAsync(800))
   expect(fireEvent.keyDown(f.editor, { key: 'Escape' })).toBe(false)
   expect(f.suffix()).toBeNull()
+})
+
+it.each([
+  'Escape',
+  'Tab',
+  'typing',
+  'composition',
+  'session',
+  'unmount',
+] as const)('reserves wrapped suggestion height, remeasures it and restores sizing on %s', async (dismiss) => {
+  vi.useFakeTimers()
+  let height = 76.25
+  const observers: { target?: Element, resize: () => void, disconnect: ReturnType<typeof vi.fn<() => void>> }[] = []
+  vi.stubGlobal('ResizeObserver', class {
+    entry: typeof observers[number]
+    constructor(resize: () => void) {
+      this.entry = {
+        resize,
+        disconnect: vi.fn(),
+      }
+      observers.push(this.entry)
+    }
+
+    observe(target: Element): void { this.entry.target = target }
+    disconnect(): void { this.entry.disconnect() }
+  })
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    return {
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 320,
+      bottom: height,
+      width: 320,
+      height: this.lastElementChild?.matches('[data-input-suggestion]')
+        ? height
+        : 36,
+      toJSON: () => ({}),
+    }
+  })
+  const f = prediction()
+  const card = f.editor.closest<HTMLElement>('[data-composer-card]')!
+  act(() => f.completion.set(42))
+  f.caret()
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+  const text = f.suffix()!.parentElement!
+  const observer = observers.find(entry => entry.target === text)!
+  expect(observer).toBeDefined()
+  expect(card.style.getPropertyValue('--dsh-input-suggestion-height')).toBe('77px')
+  expect(f.editor.textContent).toBe('')
+  height = 148
+  act(() => observer.resize())
+  await act(async () => vi.advanceTimersByTimeAsync(20))
+  expect(card.style.getPropertyValue('--dsh-input-suggestion-height')).toBe('148px')
+  if (dismiss === 'typing')
+    f.edit('Hello')
+  else if (dismiss === 'composition')
+    fireEvent.compositionStart(f.editor)
+  else if (dismiss === 'session')
+    f.view.rerender(<f.Surface id={SessionId('other')} />)
+  else if (dismiss === 'unmount')
+    f.view.unmount()
+  else
+    fireEvent.keyDown(f.editor, { key: dismiss })
+  expect(f.suffix()).toBeNull()
+  expect(card.style.getPropertyValue('--dsh-input-suggestion-height')).toBe('')
+  expect(observer.disconnect).toHaveBeenCalledOnce()
 })
 
 it('dismisses at IME start and never generates completions for committed Chinese or pinyin', async () => {
