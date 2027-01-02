@@ -172,9 +172,12 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
         message.source.kind === 'memory-context'
           ? message.source.entries.map(entry => [entry.id, entry.version] as const)
           : []))
-      const exclude = ctx.memory.records().filter(record =>
-        injectedVersions[record.id] === record.version || pendingVersions.get(record.id) === record.version).map(record => record.id)
-      const outcome = ctx.memory.retrieve({ query, scope, exclude })
+      const excludeVersions: Record<string, number[]> = Object.fromEntries(Object.entries(injectedVersions).map(([id, version]) => [
+        id,
+        [version],
+      ]))
+      for (const [id, version] of pendingVersions) (excludeVersions[id] ??= []).push(version)
+      const outcome = ctx.memory.retrieve({ query, scope, excludeVersions })
       if (outcome.text === '')
         return decision
       const entries = outcome.selection.entries.map(candidate => ({

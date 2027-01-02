@@ -8,7 +8,7 @@ import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import type { BalancePreferences } from '@dsh-extensions/balance/types'
 import type { registerBalance } from '@dsh-extensions/client-ui-balance/client'
 import type { SpendingInjected } from '@dsh-extensions/client-ui-spend-limit/client'
-import type { SpendSnapshot } from '@dsh-extensions/spend-limit/types'
+import type { SpendChange, SpendSnapshot } from '@dsh-extensions/spend-limit/types'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
 import { registerCosts, SessionSpending } from '@dsh-extensions/client-ui-costs/client'
@@ -33,7 +33,12 @@ async function unwrap(request: Promise<RemoteResult<SpendSnapshot>>): Promise<Sp
 export function registerSpending(ctx: Context, focusBudget: () => void, open: SnapshotStore<boolean>, history: ReturnType<typeof registerBalance>): void {
   withRemoteNamespaces(ctx, ['spending'], (scope) => {
     scope.remoteAccess.whenAccess('spending/get', function* () {
-      const controller = new SpendingController(async () => unwrap(scope.remote.spending.get()))
+      const controller = new SpendingController(async () => unwrap(scope.remote.spending.get()), 2000, () => scope.remote.$stream<SpendChange>({
+        name: 'shared spending state',
+        open: signal => scope.remote.spending.watch(signal),
+        ended: () => new Error('spending state stream ended'),
+        carrierFailed: (error) => { scope.logger.warn('account: spending carrier lost', error) },
+      }))
       const balance = scope.configForms.get<BalancePreferences>('balance')
       yield scope.effect(() => async () => controller.dispose(), 'account: spending requests')
       const inject = (): SpendingInjected => ({

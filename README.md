@@ -28,7 +28,7 @@ project, without an implication of endorsement by either upstream.
 | Modes               | Security, reverse engineering, and writing presets with their own materials and settings; mode colors in session rows and pickers |
 | Models and spending | Provider badges, model and reasoning controls, Agent team settings, balance history, spending reports, and optional limits        |
 | Tools               | Optional session proxy integration, RTK output compression, REA integration, and offline reference material                       |
-| Interface | Theme and typography controls, terminal fonts, Catppuccin icons, maximized-view Conversation/Workspace tabs, account details in General settings, and compact settings lists |
+| Interface | Theme and typography controls, terminal fonts, a centered command palette, Catppuccin icons, maximized-view Conversation/Workspace tabs, account details in General settings, and compact settings lists |
 
 Memory and proxying are disabled by default. RTK output compression and the terminal interface are included. See
 the [package catalog](docs/plugins.md) for each plugin's responsibilities and dependencies.
@@ -36,6 +36,10 @@ the [package catalog](docs/plugins.md) for each plugin's responsibilities and de
 Standard mode keeps the host coding and tool guidance plus concise workspace protection. Professional modes use task-scoped instructions; legacy Armor and refusal retries are disabled by default. A root Agent receives a collaboration identity only while Team mode is enabled. See [prompt composition](docs/prompt-composition.md) for mode boundaries and compatibility behavior.
 
 Built-in model instructions enabled by default use English independently of the interface and response language. Custom prompts and referenced material retain their original text; legacy `prompt-appends` configurations using `language: zh` now select the English preset.
+
+The [command palette](docs/command-palette.md) replaces sidebar search with a centered panel for chats, message text, workspaces and actions. It follows the configured search shortcut and supports all eight interface languages.
+
+Spending uses incremental request indexes and shared state subscriptions. Balance history is appended locally with bounded chart reads and exact reconciliation; see the [performance and data notes](docs/performance.md) for migration and verification details.
 
 ## Getting started
 
@@ -45,7 +49,7 @@ pnpm version declared in [package.json](package.json).
 Install the prebuilt release directly into your DSH profile:
 
 ```sh
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.12/dsh-extensions-0.1.12.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.13/dsh-extensions-0.1.13.tgz --ignore-scripts
 ```
 
 The archive contains all internal plugins, including RTK output compression and the terminal interface. No source

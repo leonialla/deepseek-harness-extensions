@@ -3,7 +3,6 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SpendLedger } from './ledger.ts'
 import type { SpendCallRequest, SpendLive, SpendPauseId, SpendRate, SpendReservationId } from './types.ts'
 /** Cancellable request admission and stream settlement over a durable ledger. */
-import { setTimeout as delay } from 'node:timers/promises'
 import { HarnessError, isAgentLoopRequest } from '@deepseek-ai/dsh-llm'
 import { reserveCost, usageCost } from './pricing.ts'
 
@@ -105,6 +104,7 @@ export class SpendGate {
     try {
       while (true) {
         combined.throwIfAborted()
+        const token = this.ledger.changeToken()
         const result = this.ledger.reserve(cost)
         if (result.kind === 'disabled')
           return
@@ -113,7 +113,7 @@ export class SpendGate {
         if (result.kind === 'too-large')
           throw new HarnessError('单次请求的预留费用超过限额。请提高额度或降低模型的最大输出长度。 / Request reservation exceeds a limit. Raise the limit or lower the model output ceiling.', 'SPEND_REQUEST_TOO_LARGE')
         onWait?.()
-        await delay(this.pollMs, undefined, { signal: combined })
+        await this.ledger.waitForChange(token, this.pollMs, combined)
       }
     }
     finally {
@@ -156,7 +156,7 @@ export class SpendGate {
       : undefined
     let pauseId: SpendPauseId | undefined
     try {
-      if (this.ledger.snapshot().preferences.enabledPeriods.length === 0) {
+      if (!this.ledger.limitsEnabled()) {
         yield* this.observed(request, next)
         return
       }
@@ -220,7 +220,7 @@ export class SpendGate {
     let id: SpendReservationId | undefined
     let dispatched = false
     try {
-      if (this.ledger.snapshot().preferences.enabledPeriods.length === 0)
+      if (!this.ledger.limitsEnabled())
         return (await send()).value
       const rate = this.rate(request.provider, request.model)
       id = await this.admit(reserveCost(rate, request.maxTokens, request.searches), signal)

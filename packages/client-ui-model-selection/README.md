@@ -2,7 +2,7 @@
 
 提供模型搜索、排序、选择与来源标记。
 
-内部运行依赖：[client-ui-model-source](../client-ui-model-source/README.md)、[core](../core/README.md)、[ui-compat](../ui-compat/README.md)。
+内部运行依赖：[client-rpc](../client-rpc/README.md)、[client-ui-model-source](../client-ui-model-source/README.md)、[core](../core/README.md)、[ui-compat](../ui-compat/README.md)。
 
 SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和检查命令见[根 README](../../README.md)。
 

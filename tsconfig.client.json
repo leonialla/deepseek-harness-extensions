@@ -9,7 +9,8 @@
     "packages/*/tests/**/*.client.spec.tsx",
     "packages/interactions/src/client/**/*.ts",
     "packages/interactions/src/client/**/*.tsx",
-    "packages/client-ui-*/src/*.d.ts"
+    "packages/client-ui-*/src/*.d.ts",
+    "packages/client-rpc/src/client/**/*.ts"
   ],
   "exclude": [
     "node_modules",

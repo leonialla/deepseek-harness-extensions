@@ -33,7 +33,7 @@ import { Service } from '@deepseek-ai/cordis'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import z from '@deepseek-ai/schemastery'
 import { MemoryConflictError, MemoryError } from './error.ts'
-import { retrieveMemories, searchMemories } from './retrieval.ts'
+import { MemoryDocuments, retrieveMemories, searchMemories } from './retrieval.ts'
 import { memoryDomainSpec } from './spec.ts'
 import { normalizeText } from './tokenize.ts'
 
@@ -207,6 +207,7 @@ function matchesFilter(filter: MemoryFilter, record: MemoryRecord): boolean {
  * durably before it becomes visible.
  */
 export class MemoryService extends Service {
+  private readonly documents = new MemoryDocuments()
   static inject = ['storageDomain']
 
   static Config: z<Config, ResolvedConfig> = z.object({
@@ -569,7 +570,7 @@ export class MemoryService extends Service {
    * @returns the bounded selection and its model-facing text.
    */
   retrieve(request: MemoryRetrieveRequest): RetrievalOutcome {
-    return retrieveMemories(this.records(), request, this.limits(), Date.now())
+    return retrieveMemories(this.records(), request, this.limits(), Date.now(), this.documents.read)
   }
 
   /**
@@ -578,7 +579,7 @@ export class MemoryService extends Service {
    * @returns matching records, best first.
    */
   search(request: MemorySearchRequest): MemorySearchResult {
-    return searchMemories(this.records(), request, request.limit ?? this.config.maxEntries, Date.now())
+    return searchMemories(this.records(), request, request.limit ?? this.config.maxEntries, Date.now(), this.documents.read)
   }
 
   /** Open the domain, translating every durable-format failure into one actionable report. */

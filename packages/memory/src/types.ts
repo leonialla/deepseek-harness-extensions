@@ -195,6 +195,12 @@ export interface SessionMemoryScope {
 }
 
 /** A retrieval request from one conversation. */
+/** Tokenized immutable record; the authoritative record still determines eligibility. */
+export interface MemoryDocument {
+  readonly tokens: ReadonlyMap<string, number>
+  readonly content: string
+}
+
 export interface MemoryRetrieveRequest {
   /** The text relevance is measured against (the incoming user message). */
   readonly query: string
@@ -202,6 +208,9 @@ export interface MemoryRetrieveRequest {
   readonly scope: SessionMemoryScope
   /** Records already present in this conversation's log; never returned again. */
   readonly exclude?: readonly MemoryId[]
+  /** Versions already logged or pending in this conversation. */
+  readonly excludeVersions?: Readonly<Record<string, readonly number[]>>
+
 }
 
 /** A management search request. */

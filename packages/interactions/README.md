@@ -6,7 +6,7 @@
 
 内置模型指令与场景示例统一使用英文；建议正文仍按会话与应用语言生成，用户消息和引用上下文保留原文。
 
-内部运行依赖：[core](../core/README.md)、[ui-compat](../ui-compat/README.md)。
+内部运行依赖：[client-rpc](../client-rpc/README.md)、[core](../core/README.md)、[ui-compat](../ui-compat/README.md)。
 
 SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和检查命令见[根 README](../../README.md)。
 

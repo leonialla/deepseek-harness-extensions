@@ -42,10 +42,13 @@
         "@deepseek-ai/dsh-client-ui-session",
         "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-ui-workspace",
-        "@dsh-extensions/ui-compat"
+        "@dsh-extensions/ui-compat",
+        "@dsh-extensions/client-rpc"
       ],
       "platform": "web",
-      "external": []
+      "external": [
+        "@dsh-extensions/client-rpc/client"
+      ]
     }
   },
   "scripts": {
@@ -76,6 +79,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@dsh-extensions/client-rpc": "workspace:*",
     "@dsh-extensions/client-ui-managed-workspace": "workspace:*"
   },
   "devDependencies": {

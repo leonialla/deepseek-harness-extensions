@@ -43,11 +43,13 @@
         "@deepseek-ai/dsh-client-ui-workspace",
         "@deepseek-ai/dsh-api-remotes",
         "@deepseek-ai/dsh-client-ui-responsive",
-        "@dsh-extensions/ui-compat"
+        "@dsh-extensions/ui-compat",
+        "@dsh-extensions/client-rpc"
       ],
       "platform": "web",
       "external": [
-        "@dsh-extensions/ui-compat/client"
+        "@dsh-extensions/ui-compat/client",
+        "@dsh-extensions/client-rpc/client"
       ]
     }
   },
@@ -85,6 +87,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@dsh-extensions/client-rpc": "workspace:*",
     "@dsh-extensions/core": "workspace:*",
     "@dsh-extensions/ui-compat": "workspace:*",
     "zod": "catalog:"

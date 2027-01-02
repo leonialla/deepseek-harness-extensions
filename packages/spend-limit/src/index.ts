@@ -2,6 +2,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-llm'
 import type { Session, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
+import type { SessionStateHandle } from '@deepseek-ai/dsh-session-data'
 import type {} from '@deepseek-ai/dsh-session-persistence'
 import type {} from '@deepseek-ai/dsh-session-projection'
 import type {} from '@deepseek-ai/dsh-session-query'
@@ -18,7 +19,8 @@ import { SpendRecovery } from './continuation.ts'
 import { SpendGate } from './gate.ts'
 import { SpendLedger } from './ledger.ts'
 import { DEFAULT_RATES } from './pricing.ts'
-import { spendFacts, spendRows, spendSummary } from './session-usage.ts'
+import { RecoveryScheduler } from './recovery-scheduler.ts'
+import { spendChanges, spendFacts, spendRows } from './session-usage.ts'
 import { nativeAsideKind } from './side-identity.ts'
 
 export type * from './types.ts'
@@ -95,6 +97,8 @@ export class SpendLimitRemote extends TypertRemoteService {
   private readonly lifetime = new AbortController()
   private readonly changes = new Set<(sessionId?: SessionId) => void>()
   private frames = 0
+  private facts: Promise<SessionStateHandle<ReturnType<typeof spendFacts.init>>> | undefined
+  private readonly priced = new WeakMap<object, { state: ReturnType<typeof spendFacts.init>, created: number, prices: string, receipts: number, revision: string }>()
   /** @param ctx - Service owner. @param runtime - Owned ledger and recovery worker. */
   constructor(ctx: Context, private readonly runtime: SpendRuntime) {
     super(ctx, 'spendLimit', { namespace: 'spending' })
@@ -184,16 +188,15 @@ export class SpendLimitRemote extends TypertRemoteService {
     this.assertOwner('spending/sessionUsage')
     const query = this.queries()
     const gate = await this.runtime.ready
-    const rows = [
-      ...await this.charges(gate, sessionId),
-    ]
+    const ids = [sessionId]
+    await this.ensureCharges(gate, sessionId)
     for (const { header, live } of await query.listSessions()) {
       if (header.parentSession !== sessionId || billOf(header).billingId !== sessionId)
         continue
-      // Quick questions add one session each. Stored ones that did not change are read from the index.
-      for (const row of await this.charges(gate, header.id, !live)) rows.push(row)
+      await this.ensureCharges(gate, header.id, !live)
+      ids.push(header.id)
     }
-    return spendSummary(rows)
+    return gate.ledger.usage.summary(ids)
   }
 
   private queries(): import('@deepseek-ai/dsh-session-query').SessionQueryEngine {
@@ -203,7 +206,7 @@ export class SpendLimitRemote extends TypertRemoteService {
     return query
   }
 
-  private async charges(gate: SpendGate, id: SessionId, stored = false): Promise<SpendRequest[]> {
+  private async ensureCharges(gate: SpendGate, id: SessionId, stored = false): Promise<void> {
     const signal = this.ctx.invocation?.signal
     const index = gate.ledger.usage
     const prices = JSON.stringify(gate.rates)
@@ -212,18 +215,48 @@ export class SpendLimitRemote extends TypertRemoteService {
       : { signal }
     if (stored) {
       const snapshot = await this.ctx.get('sessionPersistence')?.stat(id, options)
-      if (snapshot) {
-        const cached = index.lookup(id, snapshot.header.createdAt, snapshot.revision, prices)
-        if (cached)
-          return cached
-      }
+      if (snapshot && index.matches(id, snapshot.header.createdAt, snapshot.revision, prices))
+        return
     }
+    const owner = this.ctx.get('sessionData')
+    if (owner === undefined)
+      throw new RemoteError('gateway/internal', 'Session data is unavailable.', {})
+    this.facts ??= (async () => {
+      const registration = owner.register(spendFacts)
+      this.ctx.effect(() => async () => {
+        const handle = await registration
+        await handle.dispose()
+      }, 'spending: incremental request facts')
+      return registration
+    })()
+    const facts = await this.facts
     using source = await this.queries().observeSession(id, { ...options, projectionMode: 'none' })
     const created = source.header.createdAt
-    const rows = spendRows(source.events.reduce(spendFacts.apply, spendFacts.init(source.header, source.data.inheritedEventCount)), gate.rates, index.receipts(id, created))
-    if (source.revision)
-      index.save(id, created, source.revision, prices, rows)
-    return rows
+    const revision = source.source === 'live'
+      ? `live:${String(source.data.seq)}`
+      : String(source.revision)
+    if (index.matches(id, created, revision, prices))
+      return
+    const state = facts.stateOf(source.data)
+    const receipts = index.receiptRevision(id, created)
+    const previous = this.priced.get(source.data)
+    const reusable = previous?.created === created && previous.prices === prices && previous.receipts === receipts
+      && index.matches(id, created, previous.revision, prices)
+    const changes = spendChanges(state, reusable ? previous.state : undefined, gate.rates, index.receipts(id, created))
+    if (!index.update(id, created, revision, prices, changes.rows, changes.removed, changes.reset, previous?.revision))
+      index.save(id, created, revision, prices, spendRows(state, gate.rates, index.receipts(id, created)))
+    this.priced.set(source.data, {
+      state,
+      created,
+      prices,
+      receipts,
+      revision,
+    })
+  }
+
+  private async charges(gate: SpendGate, id: SessionId, stored = false): Promise<SpendRequest[]> {
+    await this.ensureCharges(gate, id, stored)
+    return gate.ledger.usage.page(id)
   }
 
   /**
@@ -234,12 +267,40 @@ export class SpendLimitRemote extends TypertRemoteService {
   @Remote
   async costPage(cursor?: SpendCursor): Promise<SpendReport> {
     this.assertOwner('spending/costPage')
-    if (cursor && (!Number.isSafeInteger(cursor.offset) || cursor.offset < 0)) {
+    if (cursor && (!Number.isSafeInteger(cursor.offset) || cursor.offset < 0
+      || (cursor.afterTime !== undefined && (!Number.isSafeInteger(cursor.afterTime) || cursor.afterTime < 0))
+      || (cursor.afterSeq !== undefined && (!Number.isSafeInteger(cursor.afterSeq) || cursor.afterSeq < 0)))) {
       throw new RemoteError('gateway/internal', 'Invalid cost report offset.', {})
     }
+    const from = cursor?.from ?? 0
+    const to = cursor?.to ?? Number.MAX_SAFE_INTEGER
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 0 || to <= from)
+      throw new RemoteError('gateway/internal', 'Invalid cost report range.', {})
     const gate = await this.runtime.ready
     const signal = this.ctx.invocation?.signal
     const list = await this.queries().listSessions(signal)
+    if (cursor?.aggregateOnly === true) {
+      const ids: SessionId[] = []
+      const unavailable: SessionId[] = []
+      for (const { header, live } of list) {
+        signal?.throwIfAborted()
+        try {
+          await this.ensureCharges(gate, header.id, !live)
+          ids.push(header.id)
+        }
+        catch (error) {
+          signal?.throwIfAborted()
+          this.ctx.logger.warn('spend-limit: incomplete account aggregate', error)
+          unavailable.push(header.id)
+        }
+      }
+      return {
+        series: [],
+        next: null,
+        unavailable,
+        accountTotal: gate.ledger.usage.rangeTotal(ids, from, to),
+      }
+    }
     const result: SpendReport = { series: [], next: null, unavailable: [] }
     let remaining = 500
     for (const { header, live } of list.sort((a, b) => a.header.id < b.header.id
@@ -249,18 +310,29 @@ export class SpendLimitRemote extends TypertRemoteService {
         : 0)) {
       signal?.throwIfAborted()
       const id = header.id
+      if (cursor?.billingId !== undefined && billOf(header).billingId !== cursor.billingId)
+        continue
+      if (header.createdAt >= to)
+        continue
       if (cursor && id < cursor.sessionId)
         continue
       const offset = cursor?.sessionId === id
         ? cursor.offset
         : 0
       if (remaining === 0) {
-        result.next = { sessionId: id, offset }
+        result.next = { ...cursor, sessionId: id, offset }
+        delete result.next.afterTime
+        delete result.next.afterSeq
         break
       }
       try {
-        const rows = await this.charges(gate, id, !live)
-        const requests = rows.slice(offset, offset + remaining)
+        await this.ensureCharges(gate, id, !live)
+        const after = cursor?.sessionId === id && cursor.afterTime !== undefined && cursor.afterSeq !== undefined
+          ? { time: cursor.afterTime, seq: cursor.afterSeq }
+          : undefined
+        const slice = gate.ledger.usage.page(id, offset, remaining + 1, after, { from, to })
+        const requests = slice.slice(0, remaining)
+        const hasMore = slice.length > remaining
         if (requests.length) {
           result.series.push({
             sessionId: id,
@@ -269,8 +341,16 @@ export class SpendLimitRemote extends TypertRemoteService {
           })
         }
         remaining -= requests.length
-        if (offset + requests.length < rows.length) {
-          result.next = { sessionId: id, offset: offset + requests.length }
+        if (hasMore) {
+          const last = requests.at(-1)
+          result.next = {
+            ...cursor,
+            sessionId: id,
+            offset: offset + requests.length,
+            ...(last === undefined
+              ? {}
+              : { afterTime: last.time, afterSeq: last.seq }),
+          }
           break
         }
       }
@@ -318,6 +398,8 @@ export class SpendLimitRemote extends TypertRemoteService {
     let version = 0
     let seen = -1
     let live = ''
+    let external = gate.ledger.externalVersion()
+    let unknownHistory = false
     let timer: ReturnType<typeof setInterval> | undefined
     const notify = (sessionId?: SessionId): void => {
       if (sessionId !== undefined)
@@ -344,24 +426,31 @@ export class SpendLimitRemote extends TypertRemoteService {
         const readings = gate.liveUsage()
         const snapshot = gate.ledger.snapshot(gate.waiting)
         const dirty = [...sessions]
+        const changedHistory = unknownHistory || dirty.length > 0
+        unknownHistory = false
         sessions.clear()
         yield {
           revision: ++this.frames,
+          historyChanged: changedHistory,
           sessions: dirty,
           snapshot: readings.length
             ? { ...snapshot, live: readings }
             : snapshot,
         }
         clearInterval(timer)
-        timer = !gate.hasLiveReaders() && readings.length === 0
-          ? undefined
-          : setInterval(() => {
-              const next = JSON.stringify(gate.liveUsage())
-              if (next === live)
-                return
-              live = next
-              notify()
-            }, LIVE_FRAME_MS)
+        const token = gate.ledger.changeToken()
+        timer = setInterval(() => {
+          const nextExternal = gate.ledger.externalVersion()
+          if (nextExternal !== external) {
+            external = nextExternal
+            unknownHistory = true
+          }
+          const next = JSON.stringify(gate.liveUsage())
+          if (next === live && gate.ledger.changeToken() === token && Date.now() < gate.ledger.refreshAt)
+            return
+          live = next
+          notify()
+        }, LIVE_FRAME_MS)
         live = JSON.stringify(readings)
       }
     }
@@ -542,16 +631,13 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     ctx.logger.error(error)
   })
 
-  let stopPolling: (() => void) | undefined
+  let scheduler: RecoveryScheduler | undefined
   void ready.then((gate) => {
     if (closing)
       return
-    const timer = setInterval(() => {
-      void recovery.flush(gate)
-    }, config.pollMs)
-    stopPolling = () => {
-      clearInterval(timer)
-    }
+    scheduler = new RecoveryScheduler(gate.ledger, config.pollMs, async () => recovery.flush(gate), (error) => {
+      ctx.logger.error('spend-limit: recovery check failed', error)
+    })
   }, () => { /* Initialization failure is reported above and blocks paid requests. */ })
   const service = ctx.plugin(SpendLimitRemote, { ready, recovery })
   const record = (gate: SpendGate, stamp: UsageAddress, data: AuxiliaryUsage): void => {
@@ -646,7 +732,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   })
   ctx.effect(() => async () => {
     closing = true
-    stopPolling?.()
+    await scheduler?.close()
     stopStream()
     stopSearch()
     stopSearchEvents()
@@ -664,7 +750,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   }
   catch (error) {
     closing = true
-    stopPolling?.()
+    await scheduler?.close()
     stopStream()
     stopSearch()
     stopSearchEvents()

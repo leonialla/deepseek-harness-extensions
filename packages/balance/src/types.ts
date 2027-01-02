@@ -1,5 +1,7 @@
 /** Credential-free balance observations exposed to the application. */
 import type { Branded } from '@deepseek-ai/dsh-brand'
+import type { AccountClientMetadata } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 
 /** Identifies the displayed account history for cleanup within one running Host. */
 export type BalanceHistoryTag = Branded<'BalanceHistoryTag'>
@@ -51,6 +53,8 @@ export interface BalanceSnapshot {
   readonly account: 'account' | 'api-key' | null
   readonly samples: readonly BalanceSample[]
   readonly sampleCount: number
+  /** Monotonic local history generation; chart readers use it to refresh their range. */
+  readonly historyRevision?: number
   /** Pre-downsampled observation count inside a ranged sidebar view, when requested. */
   readonly windowSampleCount?: number
   /** Opaque cleanup precondition for a history resolved by this Host. */
@@ -62,4 +66,47 @@ export interface BalanceSnapshot {
 export interface BalanceCleanupSnapshot extends BalanceSnapshot {
   /** The Host committed the cleanup to the selected history. */
   readonly cleanupApplied?: true
+}
+
+/** Exact reconciliation over original CNY samples; integer micro-CNY matches report arithmetic. */
+export interface BalanceAudit {
+  readonly start: number
+  readonly end: number
+  readonly debits: number
+  readonly unit: number
+}
+
+/** A bounded chart and exact original-sample facts for one selected time interval. */
+export interface BalanceRangeSnapshot {
+  readonly samples: readonly BalanceSample[]
+  readonly sampleCount: number
+  readonly historyRevision: number
+  readonly audit?: BalanceAudit
+}
+
+/** Public namespace for the explicit local-history contract. */
+declare module '@deepseek-ai/dsh-typert-protocol' {
+  interface TypertRemoteNamespaceMap {
+    balanceHistory: { query: (client: AccountClientMetadata, from: number, to: number) => Promise<RemoteResult<BalanceRangeSnapshot>> }
+  }
+  interface TypertRemoteMap {
+    'balanceHistory/query': (client: AccountClientMetadata, from: number, to: number) => Promise<RemoteResult<BalanceRangeSnapshot>>
+  }
+}
+
+/** Internal scalar sample used by rebuildable hourly summaries. */
+export interface BalanceStoredPoint {
+  readonly id: number
+  readonly time: number
+  readonly cny: number | null
+  readonly unit: number | null
+}
+
+export interface BalanceHourSummary {
+  readonly points: readonly BalanceStoredPoint[]
+  readonly count: number
+  readonly firstCny?: BalanceStoredPoint
+  readonly lastCny?: BalanceStoredPoint
+  readonly debits: number
+  readonly unit: number | null
 }

@@ -37,11 +37,13 @@
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-api-remotes",
-        "@dsh-extensions/ui-compat"
+        "@dsh-extensions/ui-compat",
+        "@dsh-extensions/client-rpc"
       ],
       "platform": "web",
       "external": [
-        "@dsh-extensions/ui-compat/client"
+        "@dsh-extensions/ui-compat/client",
+        "@dsh-extensions/client-rpc/client"
       ]
     },
     "bundle": {
@@ -68,6 +70,7 @@
   },
   "dependencies": {
     "@dsh-extensions/api-memory-controller": "workspace:*",
+    "@dsh-extensions/client-rpc": "workspace:*",
     "@dsh-extensions/core": "workspace:*",
     "@dsh-extensions/memory": "workspace:*",
     "@dsh-extensions/ui-compat": "workspace:*"

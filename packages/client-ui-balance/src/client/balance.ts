@@ -3,7 +3,7 @@ import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type {} from '@deepseek-ai/dsh-client-ui-settings-account/client'
 import type {} from '@dsh-extensions/balance/remote'
-import type { BalancePreferences } from '@dsh-extensions/balance/types'
+import type { BalancePreferences, BalanceRangeSnapshot } from '@dsh-extensions/balance/types'
 import type { BalanceViewState } from './balance-controller.ts'
 import type { BalanceInjected } from './BalanceView.tsx'
 /** Assemble the built-in balance views over one observable controller. */
@@ -20,6 +20,7 @@ import { accountClientMetadata } from './client-metadata.ts'
  */
 export function registerBalance(ctx: Context): {
   history: SnapshotStore<BalanceViewState | undefined>
+  range: (from: number, to: number) => Promise<BalanceRangeSnapshot>
   inspectHistory: () => (() => void) | undefined
 } {
   const history = createSnapshotStore<BalanceViewState | undefined>(undefined)
@@ -107,6 +108,13 @@ export function registerBalance(ctx: Context): {
   })
   return {
     history,
+    range: async (from, to) => {
+      const client = accountClientMetadata(ctx.locale.getSnapshot().active, '0.1.0')
+      const result = await ctx.remote.balanceHistory.query(client, from, to)
+      if (!result.ok)
+        throw result.error
+      return result.value
+    },
     inspectHistory: () => current?.inspectHistory(),
   }
 }

@@ -6,7 +6,7 @@
 
 已有对话默认支持切换模式，无需额外开关；任务执行中需等待结束后再切换。任务忙碌、权限不足和保存失败提示由客户端按当前语言显示。
 
-内部运行依赖：[core](../core/README.md)、[ui-compat](../ui-compat/README.md)。
+内部运行依赖：[client-rpc](../client-rpc/README.md)、[core](../core/README.md)、[ui-compat](../ui-compat/README.md)。
 
 SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和检查命令见[根 README](../../README.md)。
 

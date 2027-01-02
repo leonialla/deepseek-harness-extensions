@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.13
+
+- Replace sidebar search with a centered command palette for chats, message text, workspaces and actions, with all eight interface languages and existing search shortcut preferences preserved.
+- Route search directly to the palette, keep its input focused and its height stable across loading, results and empty states, and remove the extra sidebar search icon.
+- Update spending limits and reports through incremental request indexes, revision-aware snapshots and shared client subscriptions; retain transactional admission and cross-process recovery checks.
+- Append balance samples to SQLite with atomic import of existing JSON history, bounded chart reads and exact reconciliation. Preserve the old JSON files; older versions do not see new SQLite samples.
+- Reuse immutable memory tokenization and share strict client RPC codecs. Minify browser bundles and group matching file-icon selectors while preserving their priority.
+- Document data migration, synthetic performance measurements and isolated validation. Keep installation separate from release publication.
+
 ## v0.1.9
 
 - Use a shared, narrower settings content column and align page headers, configuration actions, and General groups.

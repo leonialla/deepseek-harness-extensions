@@ -1,4 +1,5 @@
 import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { StatementSync } from 'node:sqlite'
 import type { SpendPausedSession, SpendPauseId, SpendPeriod, SpendPreferences, SpendReservationId, SpendSnapshot, SpendWindowPoint, SpendWindowUpdate } from './types.ts'
 /** Transactional reservations shared by local processes, with conservative crash recovery. */
 import { randomUUID } from 'node:crypto'
@@ -14,7 +15,7 @@ import { WindowHistory } from './window-history.ts'
 /** Integer micro-CNY keeps parallel reservation arithmetic exact. */
 export const MICRO_CNY = 1_000_000
 /** Durable ledger schema; newer files are rejected instead of reset. */
-export const SCHEMA_VERSION = 5
+export const SCHEMA_VERSION = 6
 /** Fixed rolling periods exposed by the product. */
 export const SPEND_PERIODS: Readonly<Record<SpendPeriod, number>> = {
   '15m': 900_000,
@@ -66,10 +67,6 @@ const legacySettingsSchema = z.object({
   }),
   paused: z.boolean(),
 })
-const exclusionSchema = z.object({
-  period: periodSchema,
-  charge_id: z.string(),
-})
 const entrySchema = z.object({
   id: z.string(),
   owner: z.string(),
@@ -100,7 +97,6 @@ export interface SpendPauseClaim {
   readonly id: SpendPauseId
   readonly sessionId: SessionId
 }
-type Entry = z.infer<typeof entrySchema>
 type Settings = z.infer<typeof settingsSchema>
 /** Admission result; a waiting result has no network or reservation side effects. */
 export type SpendAdmission = { kind: 'disabled' } | { kind: 'reserved', id: SpendReservationId } | { kind: 'waiting', reason: 'paused' | 'limit' } | { kind: 'too-large' }
@@ -133,6 +129,10 @@ export class SpendLedger {
   private readonly listeners = new Set<() => void>()
   private changed = false
   private closed = false
+  private revision = 0
+  private readonly statements = new Map<string, StatementSync>()
+  private cached: { token: string, until: number, value: SpendSnapshot } | undefined
+  private nextReadExpiry = Infinity
   private constructor(
     private readonly db: DatabaseSync,
     private readonly now: () => number,
@@ -156,7 +156,11 @@ export class SpendLedger {
 
   /** Mark the running transaction as a durable change; listeners run after it commits. */
   private touch(): void {
+    if (!this.changed)
+      this.db.prepare('UPDATE ledger_epoch SET revision = revision + 1 WHERE id = 1').run()
     this.changed = true
+    this.cached = undefined
+    this.revision++
   }
 
   private publish(): void {
@@ -198,9 +202,10 @@ export class SpendLedger {
         }).parse(db.prepare('PRAGMA user_version').get()).user_version
         if (!Number.isInteger(version) || version < 0 || version > SCHEMA_VERSION)
           throw new Error(`spend-limit: unsupported ledger version ${version}`)
+        db.exec('CREATE TABLE IF NOT EXISTS ledger_epoch (id INTEGER PRIMARY KEY CHECK(id = 1), revision INTEGER NOT NULL) STRICT; INSERT OR IGNORE INTO ledger_epoch VALUES (1, 0)')
         db.exec('CREATE TABLE IF NOT EXISTS preferences (id INTEGER PRIMARY KEY CHECK(id = 1), value TEXT NOT NULL) STRICT')
         db.exec('CREATE TABLE IF NOT EXISTS charges (id TEXT PRIMARY KEY, owner TEXT NOT NULL, pid INTEGER NOT NULL, time INTEGER NOT NULL, reserved INTEGER NOT NULL CHECK(reserved >= 0), cost INTEGER, state TEXT NOT NULL CHECK(state IN (\'pending\', \'settled\', \'uncertain\'))) STRICT')
-        db.exec('CREATE INDEX IF NOT EXISTS charges_time ON charges(time)')
+        db.exec('CREATE INDEX IF NOT EXISTS charges_time ON charges(time); CREATE INDEX IF NOT EXISTS charges_state_time ON charges(state, time)')
         db.exec('CREATE TABLE IF NOT EXISTS session_pauses (session_id TEXT PRIMARY KEY, state TEXT NOT NULL CHECK(state IN (\'waiting\', \'blocked\')), pid INTEGER NOT NULL, updated_at INTEGER NOT NULL) STRICT')
         if (version < 2) {
           db.exec('ALTER TABLE session_pauses ADD COLUMN ticket TEXT NOT NULL DEFAULT \'\'; ALTER TABLE session_pauses ADD COLUMN owner TEXT NOT NULL DEFAULT \'\'; ALTER TABLE session_pauses ADD COLUMN required INTEGER NOT NULL DEFAULT 0; ALTER TABLE session_pauses ADD COLUMN manual_only INTEGER NOT NULL DEFAULT 1; ALTER TABLE session_pauses ADD COLUMN claim_owner TEXT; ALTER TABLE session_pauses ADD COLUMN claim_pid INTEGER')
@@ -277,27 +282,97 @@ export class SpendLedger {
     this.db.prepare('UPDATE preferences SET value = ? WHERE id = 1').run(JSON.stringify(value))
   }
 
-  private entries(time: number): Entry[] {
-    this.db.prepare('DELETE FROM charges WHERE state != \'pending\' AND time <= ?').run(time - SPEND_PERIODS['30d'])
-    const entries = z.array(entrySchema).parse(this.db.prepare('SELECT * FROM charges').all())
+  private statement(sql: string): StatementSync {
+    let statement = this.statements.get(sql)
+    if (statement === undefined) {
+      statement = this.db.prepare(sql)
+      this.statements.set(sql, statement)
+    }
+    return statement
+  }
+
+  /** Cheap local and cross-connection invalidation; reads never claim the writer lock. */
+  changeToken(): string {
+    if (this.closed)
+      throw new Error('spend-limit: ledger is closed')
+    return `${this.revision}:${String(this.statement('PRAGMA data_version').get()?.data_version)}`
+  }
+
+  /** Deadline of the most recent native aggregation, including disabled display windows. */
+  get refreshAt(): number {
+    return this.nextReadExpiry
+  }
+
+  externalVersion(): number {
+    return Number(this.statement('PRAGMA data_version').get()?.data_version)
+  }
+
+  /** The disabled fast path must not fold retained charges before every model call. */
+  limitsEnabled(): boolean {
+    return this.settings().preferences.enabledPeriods.length > 0
+  }
+
+  /** No recovery pass is needed while the durable queue is empty. */
+  hasPauses(): boolean {
+    return this.statement('SELECT 1 FROM session_pauses LIMIT 1').get() !== undefined
+  }
+
+  /** Foreign owner death has no commit notification. */
+  needsOwnerProbe(): boolean {
+    return this.statement('SELECT 1 FROM charges WHERE state = \'pending\' AND owner != ? LIMIT 1').get(this.owner) !== undefined
+      || this.statement('SELECT 1 FROM session_pauses WHERE owner != ? OR claim_owner IS NOT NULL LIMIT 1').get(this.owner) !== undefined
+  }
+
+  /** Wait on local commits, expiry, or a cheap cross-process version probe. */
+  async waitForChange(token: string, pollMs: number, signal: AbortSignal): Promise<void> {
+    signal.throwIfAborted()
+    const deadline = this.nextReadExpiry
+    await new Promise<void>((resolve, reject) => {
+      let timer: ReturnType<typeof setTimeout> | undefined
+      let stop = (): void => {}
+      let abort = (): void => {}
+      const finish = (aborted = false): void => {
+        clearTimeout(timer)
+        stop()
+        signal.removeEventListener('abort', abort)
+        if (aborted)
+          reject(signal.reason)
+        else resolve()
+      }
+      abort = (): void => finish(true)
+      const check = (): void => {
+        if (this.changeToken() !== token || this.now() >= deadline) {
+          finish()
+          return
+        }
+        timer = setTimeout(check, Math.max(1, Math.min(pollMs, deadline - this.now())))
+      }
+      stop = this.onChange(() => finish())
+      signal.addEventListener('abort', abort, { once: true })
+      check()
+    })
+  }
+
+  private entries(time: number): void {
+    this.statement('DELETE FROM charges WHERE state != \'pending\' AND time <= ?').run(time - SPEND_PERIODS['30d'])
+    const entries = z.array(entrySchema).parse(this.statement('SELECT * FROM charges WHERE state = \'pending\' AND owner != ?').all(this.owner))
+    const living = new Map<number, boolean>()
     for (const entry of entries) {
-      if (entry.state !== 'pending' || entry.owner === this.owner || this.isAlive(entry.pid))
+      const live = living.get(entry.pid) ?? this.isAlive(entry.pid)
+      living.set(entry.pid, live)
+      if (live)
         continue
-      this.db.prepare('UPDATE charges SET state = \'uncertain\', cost = reserved, time = ? WHERE id = ?').run(time, entry.id)
+      this.statement('UPDATE charges SET state = \'uncertain\', cost = reserved, time = ? WHERE id = ?').run(time, entry.id)
       this.history.settle(entry.id, time, entry.reserved)
       this.touch()
-      entry.state = 'uncertain'
-      entry.cost = entry.reserved
-      entry.time = time
     }
-    return entries
   }
 
   private pauseRows(): Pause[] {
     return z.array(pauseSchema).parse(this.db.prepare('SELECT * FROM session_pauses').all())
   }
 
-  private pauses(time: number, settings: Settings, entries: Entry[], exclusions: ReadonlyMap<SpendPeriod, Set<string>>): SpendPausedSession[] {
+  private pauses(time: number, settings: Settings, reserved: number): SpendPausedSession[] {
     const rows = this.pauseRows()
     return rows.map((row) => {
       let state = row.state
@@ -315,7 +390,7 @@ export class SpendLedger {
         ...(exceedsEnabledLimit(row.required, settings.preferences)
           ? { exceedsLimit: true }
           : {}),
-        resumeAt: this.resumeAt(row, time, settings, entries, exclusions),
+        resumeAt: this.resumeAt(row, time, settings, reserved),
       }
     }).sort((left, right) => left.sessionId < right.sessionId
       ? -1
@@ -324,77 +399,73 @@ export class SpendLedger {
         : 0)
   }
 
-  private resumeAt(row: Pause, time: number, settings: Settings, entries: Entry[], exclusions: ReadonlyMap<SpendPeriod, Set<string>>): number | null {
+  private resumeAt(row: Pause, time: number, settings: Settings, reserved: number): number | null {
     if (settings.paused || row.manual_only !== 0 || !settings.preferences.autoResume)
       return null
-    const reserved = entries.filter(entry => entry.state === 'pending').reduce((sum, entry) => sum + entry.reserved, 0)
     let readyAt = time
     for (const period of settings.preferences.enabledPeriods) {
       const capacity = Math.round(settings.preferences.limits[period] * MICRO_CNY) - reserved - row.required
       if (capacity < 0)
         return null
       const duration = SPEND_PERIODS[period]
-      const charges = entries.filter(entry => entry.state !== 'pending' && entry.time + duration > time
-        && exclusions.get(period)?.has(entry.id) !== true).sort((a, b) => a.time - b.time)
-      let spent = charges.reduce((sum, entry) => sum + (entry.cost ?? entry.reserved), 0)
+      const charges = this.statement(`SELECT time, COALESCE(cost, reserved) AS cost FROM charges
+        WHERE state != 'pending' AND time > ? AND NOT EXISTS (
+          SELECT 1 FROM window_exclusions WHERE period = ? AND charge_id = charges.id) ORDER BY time`)
+        .all(time - duration, period) as { time: number, cost: number }[]
+      let spent = charges.reduce((sum, entry) => sum + entry.cost, 0)
       for (const entry of charges) {
         if (spent <= capacity)
           break
-        spent -= entry.cost ?? entry.reserved
+        spent -= entry.cost
         readyAt = Math.max(readyAt, entry.time + duration)
       }
     }
     return readyAt
   }
 
-  private snapshotAt(time: number, settings: Settings, entries: Entry[], waiting: number): SpendSnapshot {
+  private snapshotAt(time: number, settings: Settings, waiting: number): SpendSnapshot {
+    this.entries(time)
+    const pending = this.statement('SELECT COUNT(*) AS count, COALESCE(SUM(reserved), 0) AS reserved FROM charges WHERE state = \'pending\'').get() as { count: number, reserved: number }
     let nextExpiry: number | null = null
-    const exclusions = new Map<SpendPeriod, Set<string>>()
-    for (const row of z.array(exclusionSchema).parse(this.db.prepare('SELECT period, charge_id FROM window_exclusions').all())) {
-      const ids = exclusions.get(row.period) ?? new Set<string>()
-      ids.add(row.charge_id)
-      exclusions.set(row.period, ids)
-    }
-    const windows = (Object.entries(SPEND_PERIODS) as [SpendPeriod, number][]).map(([period, duration]) => {
+    this.nextReadExpiry = Infinity
+    const windows = periodNames.map((period) => {
+      const duration = SPEND_PERIODS[period]
       const enabled = settings.preferences.enabledPeriods.includes(period)
-      let spent = 0
-      let reserved = 0
-      let uncertain = 0
-      for (const entry of entries) {
-        if (entry.state === 'pending') {
-          reserved += entry.reserved
-          continue
-        }
-        if (exclusions.get(period)?.has(entry.id) === true)
-          continue
-        if (entry.time <= time - duration)
-          continue
-        const cost = entry.cost ?? entry.reserved
-        spent += cost
-        if (entry.state === 'uncertain')
-          uncertain += cost
+      const totals = this.statement(`SELECT COALESCE(SUM(COALESCE(cost, reserved)), 0) AS spent,
+        COALESCE(SUM(CASE WHEN state = 'uncertain' THEN COALESCE(cost, reserved) ELSE 0 END), 0) AS uncertain,
+        MIN(time) AS earliest FROM charges WHERE state != 'pending' AND time > ? AND NOT EXISTS (
+          SELECT 1 FROM window_exclusions WHERE period = ? AND charge_id = charges.id)`)
+        .get(time - duration, period) as { spent: number, uncertain: number, earliest: number | null }
+      if (totals.earliest !== null) {
+        const expiry = totals.earliest + duration
+        this.nextReadExpiry = Math.min(this.nextReadExpiry, expiry)
         if (enabled)
-          nextExpiry = Math.min(nextExpiry ?? Infinity, entry.time + duration)
+          nextExpiry = Math.min(nextExpiry ?? Infinity, expiry)
       }
       const limit = settings.preferences.limits[period]
       return {
         period,
         enabled,
         limit,
-        spent: spent / MICRO_CNY,
-        reserved: reserved / MICRO_CNY,
-        uncertain: uncertain / MICRO_CNY,
-        remaining: Math.max(0, Math.round(limit * MICRO_CNY) - spent - reserved) / MICRO_CNY,
+        spent: totals.spent / MICRO_CNY,
+        reserved: pending.reserved / MICRO_CNY,
+        uncertain: totals.uncertain / MICRO_CNY,
+        remaining: Math.max(0, Math.round(limit * MICRO_CNY) - totals.spent - pending.reserved) / MICRO_CNY,
       }
     })
+    // Owner death does not write SQLite: foreign reservations and pauses need a bounded liveness probe.
+    if (this.needsOwnerProbe())
+      this.nextReadExpiry = Math.min(this.nextReadExpiry, time + 1000)
+    const pausedSessions = this.pauses(time, settings, pending.reserved)
     return {
       historyRevision: this.history.revision,
+      ledgerRevision: Number(this.statement('SELECT revision FROM ledger_epoch WHERE id = 1').get()?.revision ?? 0),
       preferences: settings.preferences,
       paused: settings.paused,
       windows,
-      pending: entries.filter(entry => entry.state === 'pending').length,
+      pending: pending.count,
       waiting,
-      pausedSessions: this.pauses(time, settings, entries, exclusions),
+      pausedSessions,
       nextExpiry,
       updatedAt: time,
     }
@@ -406,10 +477,23 @@ export class SpendLedger {
    * @returns Totals read in one transaction.
    */
   snapshot(waiting = 0): SpendSnapshot {
-    return this.transaction(() => {
-      const time = this.now()
-      return this.snapshotAt(time, this.settings(), this.entries(time), waiting)
-    })
+    const time = this.now()
+    const token = this.changeToken()
+    let value = this.cached?.token === token && time >= this.cached.value.updatedAt && time < this.cached.until
+      ? this.cached.value
+      : undefined
+    if (value === undefined) {
+      value = this.transaction(() => this.snapshotAt(time, this.settings(), 0))
+      this.cached = { token, until: this.nextReadExpiry, value }
+    }
+    return {
+      ...value,
+      waiting,
+      updatedAt: time,
+      pausedSessions: value.pausedSessions.map(row => typeof row.resumeAt === 'number' && row.resumeAt < time
+        ? { ...row, resumeAt: time }
+        : row),
+    }
   }
 
   /**
@@ -425,7 +509,7 @@ export class SpendLedger {
       if (settings.preferences.enabledPeriods.length === 0)
         return { kind: 'disabled' }
       const time = this.now()
-      const snapshot = this.snapshotAt(time, settings, this.entries(time), 0)
+      const snapshot = this.snapshotAt(time, settings, 0)
       const active = snapshot.windows.filter(window => window.enabled)
       if (exceedsEnabledLimit(microCny, settings.preferences))
         return { kind: 'too-large' }
@@ -586,13 +670,15 @@ export class SpendLedger {
    * @returns Exclusive claims; callers must complete or release each one.
    */
   claimBlockedSessions(): SpendPauseClaim[] {
+    if (!this.hasPauses())
+      return []
     return this.transaction(() => {
       const settings = this.settings()
       const enabled = settings.preferences.enabledPeriods.length > 0
       if (enabled && settings.paused)
         return []
       const time = this.now()
-      const snapshot = this.snapshotAt(time, settings, this.entries(time), 0)
+      const snapshot = this.snapshotAt(time, settings, 0)
       const claims: SpendPauseClaim[] = []
       const pauses = this.pauseRows()
       const active = snapshot.windows.filter(window => window.enabled)

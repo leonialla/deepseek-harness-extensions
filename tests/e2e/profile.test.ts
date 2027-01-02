@@ -256,6 +256,7 @@ it('loads the full extension bundle in original dsh and restores the profile aft
     expect(html).toContain('@dsh-extensions/client-ui-agent-preset')
     expect(html).toContain('@dsh-extensions/client-ui-settings-memory')
     expect(html).toContain('@dsh-extensions/client-ui-finance')
+    expect(html).toContain('@dsh-extensions/client-rpc')
     expect(html).toContain('@dsh-extensions/client-ui-terminal')
     expect(html).not.toContain('id: \"@deepseek-ai/dsh-client-ui-sidebar-terminal\"')
     const graphJson = /globalThis\["__DSH_BOOT__"\]\s*=\s*(\{[^<]*\})<\/script>/u.exec(html)?.[1]

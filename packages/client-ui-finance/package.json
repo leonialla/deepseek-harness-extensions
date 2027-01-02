@@ -53,6 +53,7 @@
   },
   "dependencies": {
     "@dsh-extensions/balance": "workspace:*",
+    "@dsh-extensions/client-rpc": "workspace:*",
     "@dsh-extensions/client-ui-balance": "workspace:*",
     "@dsh-extensions/client-ui-costs": "workspace:*",
     "@dsh-extensions/client-ui-finance-core": "workspace:*",
@@ -87,13 +88,15 @@
         "@dsh-extensions/client-ui-costs",
         "@dsh-extensions/client-ui-finance-core",
         "@dsh-extensions/client-ui-spend-limit",
-        "@deepseek-ai/dsh-client-ui-settings-account"
+        "@deepseek-ai/dsh-client-ui-settings-account",
+        "@dsh-extensions/client-rpc"
       ],
       "external": [
         "@dsh-extensions/client-ui-balance/client",
         "@dsh-extensions/client-ui-costs/client",
         "@dsh-extensions/client-ui-finance-core/client",
-        "@dsh-extensions/client-ui-spend-limit/client"
+        "@dsh-extensions/client-ui-spend-limit/client",
+        "@dsh-extensions/client-rpc/client"
       ]
     }
   }

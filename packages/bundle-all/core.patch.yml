@@ -51,6 +51,8 @@
       name: '@dsh-extensions/client-ui-model-source'
     - id: extension-ui-compat
       name: '@dsh-extensions/ui-compat'
+    - id: extension-client-rpc
+      name: '@dsh-extensions/client-rpc'
     - id: ui-settings-memory
       name: '@dsh-extensions/client-ui-settings-memory'
     - id: ui-mode-materials
@@ -184,3 +186,7 @@
 - insert:
     - id: extension-ui-file-icons
       name: '@dsh-extensions/client-ui-file-icons'
+
+- insert:
+    - id: extension-ui-command-palette
+      name: '@dsh-extensions/client-ui-command-palette'

@@ -58,6 +58,8 @@ export interface SpendPausedSession {
 }
 /** Durable totals and the local process's queued requests. */
 export interface SpendSnapshot {
+  /** Cross-process revision of durable admission and settings state. */
+  ledgerRevision?: number
   /** Changes when any Host reserves, settles or resets charges. */
   historyRevision?: number
   /** Provisional provider counters for the local owner. Never included in settled totals. */
@@ -153,10 +155,21 @@ export interface SpendSeries {
 export interface SpendCursor {
   sessionId: SessionId
   offset: number
+  /** Last returned request for indexed keyset paging; older clients use offset. */
+  afterTime?: number
+  afterSeq?: number
+  /** Restrict page materialization to one bill and a half-open time range. */
+  billingId?: SessionId
+  from?: number
+  to?: number
+  /** Read an account-wide exact aggregate without transferring request rows. */
+  aggregateOnly?: boolean
 }
 
 /** Page of session histories, with partial coverage explicit. */
 export interface SpendReport {
+  /** Exact micro-CNY over the selected account range, when explicitly requested. */
+  accountTotal?: number
   series: SpendSeries[]
   next: SpendCursor | null
   unavailable: SessionId[]
@@ -164,6 +177,8 @@ export interface SpendReport {
 
 /** One coalesced durable change for a live cost view. */
 export interface SpendChange {
+  /** False for quota-only changes; old Hosts omit this field. */
+  historyChanged?: boolean
   /** Monotonic sequence of this Host's frames; a reconnecting Client can detect a gap. */
   revision: number
   /** Conversations whose priced rows may have changed since the previous frame. */

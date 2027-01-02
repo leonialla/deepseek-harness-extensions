@@ -1,5 +1,7 @@
 import type { SpendSnapshot } from '@dsh-extensions/spend-limit/types'
-import { expect, it } from 'vitest'
+import type { SpendingFrame } from '../src/client/spending-controller.ts'
+import { SessionId } from '@deepseek-ai/dsh-session/types'
+import { expect, it, vi } from 'vitest'
 import { SpendingController } from '../src/client/spending-controller.ts'
 
 function snapshot(enabled: boolean): SpendSnapshot {
@@ -80,4 +82,81 @@ it('drains pending writes on disposal without publishing late feedback', async (
   await pending
   await closing
   expect(controller.state.getSnapshot()).toBe(before)
+})
+
+it('shares one Host watcher, coalesces every dirty session and never polls while that stream is healthy', async () => {
+  vi.useFakeTimers()
+  const queued: SpendingFrame[] = []
+  let wake = Promise.withResolvers<void>()
+  let closed = false
+  let acknowledgements = 0
+  const stopped = (): boolean => closed
+  const stream = {
+    async* [Symbol.asyncIterator]() {
+      while (!stopped()) {
+        const next = queued.shift()
+        if (next !== undefined) {
+          yield next
+          continue
+        }
+        wake = Promise.withResolvers<void>()
+        await wake.promise
+      }
+    },
+    dispose: async () => {
+      closed = true
+      wake.resolve()
+    },
+  }
+  const query = vi.fn(async () => snapshot(false))
+  const open = vi.fn(() => stream)
+  const controller = new SpendingController(query, 2000, open)
+  const one = controller.changes()!
+  const two = controller.changes()!
+  const first = one[Symbol.asyncIterator]()
+  const second = two[Symbol.asyncIterator]()
+  const push = (revision: number, sessions: string[], legacy = false): void => {
+    queued.push({
+      generation: 1,
+      value: {
+        revision,
+        sessions: sessions.map(SessionId),
+        snapshot: {
+          ...snapshot(false),
+          ledgerRevision: revision,
+          updatedAt: revision,
+        },
+        ...(legacy
+          ? {}
+          : { historyChanged: sessions.length > 0 }),
+      },
+      accept: () => { acknowledgements++ },
+    })
+    wake.resolve()
+  }
+  try {
+    const initialOne = first.next()
+    const initialTwo = second.next()
+    push(1, [])
+    expect((await initialOne).value?.value.revision).toBe(1)
+    expect((await initialTwo).value?.value.revision).toBe(1)
+    push(2, ['one'])
+    push(3, ['two'])
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(new Set((await first.next()).value?.value.sessions)).toEqual(new Set(['one', 'two']))
+    expect((await second.next()).value?.value.revision).toBe(3)
+    expect(open).toHaveBeenCalledOnce()
+    expect(query).not.toHaveBeenCalled()
+    expect(acknowledgements).toBe(3)
+    expect(controller.state.getSnapshot().data?.ledgerRevision).toBe(3)
+    const legacy = first.next()
+    push(4, [], true)
+    expect((await legacy).value?.value.historyChanged).toBeUndefined()
+  }
+  finally {
+    await one.dispose()
+    await two.dispose()
+    await controller.dispose()
+    vi.useRealTimers()
+  }
 })

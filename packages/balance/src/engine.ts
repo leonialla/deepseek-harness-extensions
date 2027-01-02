@@ -1,8 +1,9 @@
 import type { AccountClientMetadata, PlatformSession } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { BalanceHistoryStore } from './history-store.ts'
 import type { BalanceAutoCleanup, BalanceCleanupRequest, BalanceCleanupSnapshot, BalanceHistoryTag, BalanceSample, BalanceSidebarRange, BalanceSnapshot, BalanceWallet } from './types.ts'
 /** Serial, account-scoped sampling; no credential or raw response enters the stored history. */
 import { createHash, createHmac, randomBytes } from 'node:crypto'
-import { z } from 'zod'
+import { balanceSample } from './sample-schema.ts'
 
 /** One credential generation resolved on the Host. */
 export interface BalanceIdentity {
@@ -21,6 +22,7 @@ export interface BalanceRetention {
 
 /** IO owned by one installed balance provider. */
 export interface BalanceEngineOptions {
+  readonly history?: BalanceHistoryStore
   readonly identify: (client: AccountClientMetadata, refreshIdentity: boolean) => Promise<BalanceIdentity | null>
   readonly read: (key: string) => readonly BalanceSample[] | undefined
   readonly write: (key: string, samples: readonly BalanceSample[]) => Promise<void>
@@ -81,18 +83,7 @@ export function cleanSamples(samples: readonly BalanceSample[], request: Balance
   }
 }
 
-/** Accepted API decimal strings, bounded before numeric chart conversion. */
-export const balanceAmount = z.string().max(64).regex(/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu).refine(value => Number.isFinite(Number(value)))
-
-/** Schema used at both API and durable history reads. */
-export const balanceSample = z.object({
-  time: z.number().int().nonnegative(),
-  wallets: z.array(z.object({
-    currency: z.enum(['CNY', 'USD']),
-    toppedUp: balanceAmount,
-    granted: balanceAmount,
-  }).strict()).max(2),
-}).strict()
+export { balanceAmount, balanceSample } from './sample-schema.ts'
 
 /**
  * Keep account and API-key identities out of local history filenames.
@@ -215,6 +206,7 @@ export class BalanceEngine {
   private readonly lifetime = new AbortController()
   private readonly tagSecret = randomBytes(32)
   private tail: Promise<void> = Promise.resolve()
+  private readonly historyViews = new Map<BalanceHistoryTag, ReturnType<BalanceHistoryStore['snapshot']>>()
   /** @param options - Provider-owned IO and validated limits. */
   constructor(private readonly options: BalanceEngineOptions) {}
 
@@ -230,22 +222,28 @@ export class BalanceEngine {
    * @returns Credential-free state; failures never fabricate a zero balance.
    */
   async read(client: AccountClientMetadata, source: 'local' | 'api', view?: 'history' | BalanceSidebarRange): Promise<BalanceSnapshot> {
-    const operation = this.tail.then(async () => this.query(client, source)).then((result) => {
-      const projected = snapshotSamples(result.samples, this.options.displayLimit, view)
+    const operation = this.tail.then(async () => this.query(client, source, view)).then((result) => {
+      const stored = this.options.history !== undefined && result.historyTag !== undefined && result.account !== null
+        ? this.historyViews.get(result.historyTag)
+        : undefined
+      const projected = stored ?? snapshotSamples(result.samples, this.options.displayLimit, view)
       return {
         ...result,
-        sampleCount: result.samples.length,
+        sampleCount: stored?.sampleCount ?? result.samples.length,
         samples: projected.samples,
         ...(projected.windowSampleCount === undefined
           ? {}
           : { windowSampleCount: projected.windowSampleCount }),
+        ...(stored === undefined
+          ? {}
+          : { historyRevision: stored.historyRevision }),
       }
     })
     this.tail = operation.then(() => undefined, () => undefined)
     return operation
   }
 
-  private async query(client: AccountClientMetadata, source: 'local' | 'api'): Promise<Omit<BalanceSnapshot, 'sampleCount'>> {
+  private async query(client: AccountClientMetadata, source: 'local' | 'api', view?: 'history' | BalanceSidebarRange): Promise<Omit<BalanceSnapshot, 'sampleCount'>> {
     let samples: readonly BalanceSample[] = []
     let identity: BalanceIdentity | null = null
     let failure: 'request' | 'storage' = 'request'
@@ -261,7 +259,9 @@ export class BalanceEngine {
         }
       }
       failure = 'storage'
-      samples = this.options.read(identity.key) ?? []
+      samples = this.options.history?.snapshot(identity.key, view, this.options.displayLimit).samples ?? this.options.read(identity.key) ?? []
+      if (this.options.history !== undefined)
+        this.historyViews.set(this.historyTag(identity), this.options.history.snapshot(identity.key, view, this.options.displayLimit))
       if (source === 'local') {
         return await this.snapshot(identity, source, samples.length === 0
           ? 'empty'
@@ -284,10 +284,15 @@ export class BalanceEngine {
       }
       const now = this.options.now()
       const sample = balanceSample.parse({ time: now, wallets })
-      const next = retainSamples([...samples, sample].slice(-this.options.limit), this.options.retention(), now)
       failure = 'storage'
       this.lifetime.signal.throwIfAborted()
-      await this.options.write(identity.key, next)
+      const next = this.options.history === undefined
+        ? retainSamples([...samples, sample].slice(-this.options.limit), this.options.retention(), now)
+        : (this.options.history.append(identity.key, sample, this.options.retention(), this.options.limit, now), this.options.history.snapshot(identity.key, view, this.options.displayLimit).samples)
+      if (this.options.history === undefined)
+        await this.options.write(identity.key, next)
+      if (this.options.history !== undefined)
+        this.historyViews.set(this.historyTag(identity), this.options.history.snapshot(identity.key, view, this.options.displayLimit))
       return await this.snapshot(identity, source, 'ready', next)
     }
     catch {
@@ -325,6 +330,22 @@ export class BalanceEngine {
     }
   }
 
+  /** Read an exact local range and a bounded chart, independent of the provider polling loop. */
+  async range(client: AccountClientMetadata, from: number, to: number): Promise<import('./types.ts').BalanceRangeSnapshot> {
+    const operation = this.tail.then(async () => {
+      this.lifetime.signal.throwIfAborted()
+      const identity = await this.options.identify(client, false)
+      if (identity === null || this.options.history === undefined)
+        return { samples: [], sampleCount: 0, historyRevision: 0 }
+      const result = this.options.history.range(identity.key, from, to, this.options.displayLimit)
+      if (!await identity.current())
+        return { samples: [], sampleCount: 0, historyRevision: 0 }
+      return result
+    })
+    this.tail = operation.then(() => undefined, () => undefined)
+    return operation
+  }
+
   /** Stop admission and await every query and durable write before storage closes. @returns Quiescent completion. */
   async close(): Promise<void> {
     this.lifetime.abort()
@@ -344,22 +365,28 @@ export class BalanceEngine {
     const target = this.lifetime.signal.aborted
       ? undefined
       : this.options.identify(client, false).catch(() => undefined)
-    const operation = this.tail.then(async () => this.remove(await target, request, expectedHistory)).then((result) => {
-      const projected = snapshotSamples(result.samples, this.options.displayLimit, view)
+    const operation = this.tail.then(async () => this.remove(await target, request, expectedHistory, view)).then((result) => {
+      const stored = this.options.history !== undefined && result.historyTag !== undefined && result.account !== null
+        ? this.historyViews.get(result.historyTag)
+        : undefined
+      const projected = stored ?? snapshotSamples(result.samples, this.options.displayLimit, view)
       return {
         ...result,
-        sampleCount: result.samples.length,
+        sampleCount: stored?.sampleCount ?? result.samples.length,
         samples: projected.samples,
         ...(projected.windowSampleCount === undefined
           ? {}
           : { windowSampleCount: projected.windowSampleCount }),
+        ...(stored === undefined
+          ? {}
+          : { historyRevision: stored.historyRevision }),
       }
     })
     this.tail = operation.then(() => undefined, () => undefined)
     return operation
   }
 
-  private async remove(identity: BalanceIdentity | null | undefined, request: BalanceCleanupRequest, expectedHistory?: BalanceHistoryTag): Promise<Omit<BalanceCleanupSnapshot, 'sampleCount'>> {
+  private async remove(identity: BalanceIdentity | null | undefined, request: BalanceCleanupRequest, expectedHistory?: BalanceHistoryTag, view?: 'history' | BalanceSidebarRange): Promise<Omit<BalanceCleanupSnapshot, 'sampleCount'>> {
     if (identity === undefined) {
       return {
         status: 'unavailable',
@@ -396,10 +423,18 @@ export class BalanceEngine {
           error: 'changed',
         }
       }
-      const samples = this.options.read(identity.key) ?? []
-      const next = cleanSamples(samples, request, this.options.now())
       this.lifetime.signal.throwIfAborted()
-      await this.options.write(identity.key, next)
+      let next: readonly BalanceSample[]
+      if (this.options.history !== undefined) {
+        this.options.history.clear(identity.key, request, this.options.now())
+        const stored = this.options.history.snapshot(identity.key, view, this.options.displayLimit)
+        this.historyViews.set(this.historyTag(identity), stored)
+        next = stored.samples
+      }
+      else {
+        next = cleanSamples(this.options.read(identity.key) ?? [], request, this.options.now())
+        await this.options.write(identity.key, next)
+      }
       return {
         ...await this.snapshot(identity, 'local', next.length === 0
           ? 'empty'

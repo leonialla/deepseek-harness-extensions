@@ -47,12 +47,14 @@
         "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-subagent",
         "@dsh-extensions/ui-compat",
-        "@dsh-extensions/client-ui-model-source"
+        "@dsh-extensions/client-ui-model-source",
+        "@dsh-extensions/client-rpc"
       ],
       "platform": "web",
       "external": [
         "@dsh-extensions/ui-compat/client",
-        "@dsh-extensions/client-ui-model-source/client"
+        "@dsh-extensions/client-ui-model-source/client",
+        "@dsh-extensions/client-rpc/client"
       ]
     }
   },
@@ -90,6 +92,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@dsh-extensions/client-rpc": "workspace:*",
     "@dsh-extensions/client-ui-model-source": "workspace:*",
     "@dsh-extensions/core": "workspace:*",
     "@dsh-extensions/ui-compat": "workspace:*",

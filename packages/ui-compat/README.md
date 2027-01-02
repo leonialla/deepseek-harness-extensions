@@ -6,7 +6,7 @@
 
 Select 使用 13px 界面字号和 20px 行高，不继承周围正文的字号。
 
-内部运行依赖：[core](../core/README.md)。
+内部运行依赖：无。
 
 SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和检查命令见[根 README](../../README.md)。
 

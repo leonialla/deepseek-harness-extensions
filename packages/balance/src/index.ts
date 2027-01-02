@@ -5,18 +5,24 @@ import type { AccountClientMetadata } from '@deepseek-ai/dsh-deepseek-account/ty
 import type {} from '@deepseek-ai/dsh-settings'
 import type { BalanceIdentity } from './engine.ts'
 import type { BalanceAutoCleanup, BalanceCleanupRequest, BalanceCleanupSnapshot, BalanceHistoryTag, BalanceSample, BalanceSidebarRange, BalanceSnapshot } from './types.ts'
+import { join } from 'node:path'
 import { isVolatile } from '@deepseek-ai/cosmokit'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
+import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import { principalOf, Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import schema from '@deepseek-ai/schemastery'
 import { z } from 'zod'
 import { balanceAmount, BalanceEngine, balanceSample, balanceStorageKey, platformBalanceKey } from './engine.ts'
+
+import { BalanceHistoryStore } from './history-store.ts'
 
 export type * from './types.ts'
 
 /** Deployment and live user preferences for balance queries. */
 export interface Config {
+  /** Independent append-only history; empty uses the DSH data directory. */
+  path?: string
   /** Whether authenticated queries and local sampling are enabled. */
   enabled: Volatile<boolean>
   /** Display the current balance in the sidebar independently of sampling. */
@@ -50,6 +56,7 @@ const HISTORY_CAPACITY = 30 * 24 * 3600 / 3 + 1
 /** Validated sampling preferences and bounded provider requests. */
 // eslint-disable-next-line ts/no-redeclare -- Cordis requires a public Config schema alongside its TypeScript interface.
 export const Config = schema.object({
+  path: schema.string().default(''),
   enabled: schema.boolean().default(true).volatile(),
   showInSidebar: schema.boolean().default(true).volatile(),
   sidebarDays: schema.union(['0.5', '1', '7', '15', '30'] as const).default('7').volatile(),
@@ -152,6 +159,27 @@ export class BalanceRemote extends TypertRemoteService {
   }
 }
 
+/** Local history ranges have their own explicit, strict client contract. */
+export class BalanceHistoryRemote extends TypertRemoteService {
+  constructor(ctx: Context, private readonly options: { engine: BalanceEngine, config: Config }) {
+    super(ctx, 'uncensoredBalanceHistory', { namespace: 'balanceHistory' })
+  }
+
+  @Remote
+  async query(client: AccountClientMetadata, from: number, to: number): Promise<import('./types.ts').BalanceRangeSnapshot> {
+    if (principalOf(this.ctx.invocation) !== undefined)
+      throw new RemoteError('gateway/internal', 'Only the application owner may read balance history.', {})
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 0 || to <= from)
+      throw new RemoteError('gateway/internal', 'Invalid balance history range.', {})
+    const enabled = isVolatile(this.options.config.enabled)
+      ? this.options.config.enabled.get()
+      : this.options.config.enabled
+    return enabled
+      ? this.options.engine.range(client, from, to)
+      : { samples: [], sampleCount: 0, historyRevision: 0 }
+  }
+}
+
 /**
  * Mount the shared balance provider and close it before its storage domain.
  * @param ctx - Host capabilities supplied by the shipped application.
@@ -164,8 +192,24 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   }
   const ref = credentialRef(config.apiKeyRef)
   ctx.settings.configure({ auto: false }, ctx.fiber)
-  const domain = await ctx.storage.domain.open(domainSpec)
-  const table = domain.table('samples')
+  const history = await BalanceHistoryStore.open(config.path !== undefined && config.path !== ''
+    ? config.path
+    : join(resolveDshHome(), 'extensions', 'balance.sqlite'))
+  try {
+    if (!history.migrated) {
+      const legacy = await ctx.storage.domain.open(domainSpec)
+      try {
+        history.importLegacy(legacy.table('samples').entries())
+      }
+      finally {
+        await legacy.close()
+      }
+    }
+  }
+  catch (error) {
+    history.close()
+    throw error
+  }
   const identify = async (client: AccountClientMetadata, refreshIdentity: boolean): Promise<BalanceIdentity | null> => {
     let platform = await ctx.deepseekAccount.getPlatformSession()
     if (platform !== null) {
@@ -216,8 +260,9 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   }
   const engine = new BalanceEngine({
     identify,
-    read: key => table.get(key),
-    write: async (key, samples) => table.put(key, samples),
+    history,
+    read: () => undefined,
+    write: async () => { throw new Error('balance: legacy writes are disabled after migration') },
     limit: config.historyLimit,
     displayLimit: config.displayLimit,
     timeoutMs: config.timeoutMs,
@@ -235,21 +280,24 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     }),
   })
   const service = ctx.plugin(BalanceRemote, { engine, config })
+  const rangeService = ctx.plugin(BalanceHistoryRemote, { engine, config })
   ctx.effect(() => async () => {
     await engine.close()
     try {
       await service.dispose()
+      await rangeService.dispose()
     }
     finally {
-      await domain.close()
+      history.close()
     }
   }, 'balance: queries and history')
   try {
     await service.await()
+    await rangeService.await()
   }
   catch (error) {
     await engine.close()
-    await domain.close()
+    history.close()
     throw error
   }
 }

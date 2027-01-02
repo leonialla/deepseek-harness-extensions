@@ -201,6 +201,37 @@ export const spendFacts = {
   apply: applyUsage,
 }
 
+function priceFact({ usage: original, ...row }: Fact, rates: readonly SpendRate[], auxiliary: ReadonlyMap<number, AuxiliaryUsage>): SpendRequest {
+  const receipt = row.kind === 'title' || row.kind === 'search'
+    ? auxiliary.get(row.seq)
+    : undefined
+  const usage = receipt?.usage ?? original
+  const rate = rates.find(value => row.provider !== null && value.providers.includes(row.provider)
+    && row.model !== null && value.models.includes(row.model))
+  const parts = rate && usage
+    ? usageParts(rate, usage, receipt?.searches)
+    : null
+  return {
+    ...row,
+    durationMs: receipt?.durationMs ?? row.durationMs,
+    input: usage?.inputTokens ?? null,
+    output: usage?.outputTokens ?? null,
+    cacheRead: usage
+      ? usage.cacheReadTokens ?? 0
+      : null,
+    cacheWrite: usage
+      ? usage.cacheWriteTokens ?? 0
+      : null,
+    searches: row.kind === 'search'
+      ? receipt?.searches ?? null
+      : 0,
+    parts,
+    cost: parts === null
+      ? null
+      : parts.input + parts.cacheRead + parts.cacheWrite + parts.output + parts.search,
+  }
+}
+
 /**
  * Price a projection without retaining prompts or response blocks.
  * @param state - Session data's immutable fold.
@@ -211,35 +242,8 @@ export const spendFacts = {
 export function spendRows(state: UsageState, rates: readonly SpendRate[], auxiliary: ReadonlyMap<number, AuxiliaryUsage> = new Map()): SpendRequest[] {
   const rows: SpendRequest[] = []
   const superseded = new Set<number>()
-  const price = ({ usage: original, ...row }: Fact): void => {
-    const receipt = row.kind === 'title' || row.kind === 'search'
-      ? auxiliary.get(row.seq)
-      : undefined
-    const usage = receipt?.usage ?? original
-    const rate = rates.find(value => row.provider !== null && value.providers.includes(row.provider)
-      && row.model !== null && value.models.includes(row.model))
-    const parts = rate && usage
-      ? usageParts(rate, usage, receipt?.searches)
-      : null
-    rows.push({
-      ...row,
-      durationMs: receipt?.durationMs ?? row.durationMs,
-      input: usage?.inputTokens ?? null,
-      output: usage?.outputTokens ?? null,
-      cacheRead: usage
-        ? usage.cacheReadTokens ?? 0
-        : null,
-      cacheWrite: usage
-        ? usage.cacheWriteTokens ?? 0
-        : null,
-      searches: row.kind === 'search'
-        ? receipt?.searches ?? null
-        : 0,
-      parts,
-      cost: parts === null
-        ? null
-        : parts.input + parts.cacheRead + parts.cacheWrite + parts.output + parts.search,
-    })
+  const price = (row: Fact): void => {
+    rows.push(priceFact(row, rates, auxiliary))
   }
   for (let head = state.head; head; head = head.previous) {
     if (head.replaces !== undefined)
@@ -249,6 +253,44 @@ export function spendRows(state: UsageState, rates: readonly SpendRate[], auxili
   }
   for (const pending of state.pending.values()) price(pending)
   return rows.sort((a, b) => a.time - b.time || a.seq - b.seq)
+}
+
+/** Price only the new receipt suffix. All caches can be rebuilt from logged facts and auxiliary receipts. */
+export function spendChanges(state: UsageState, previous: UsageState | undefined, rates: readonly SpendRate[], auxiliary: ReadonlyMap<number, AuxiliaryUsage>): { rows: SpendRequest[], removed: number[], reset: boolean } {
+  if (previous === undefined) {
+    return {
+      rows: spendRows(state, rates, auxiliary),
+      removed: [],
+      reset: true,
+    }
+  }
+  const added: Receipt[] = []
+  let head = state.head
+  while (head !== undefined && head !== previous.head) {
+    added.push(head)
+    head = head.previous
+  }
+  if (head !== previous.head) {
+    return {
+      rows: spendRows(state, rates, auxiliary),
+      removed: [],
+      reset: true,
+    }
+  }
+  const removed = new Set([
+    ...previous.pending.values(),
+  ].map(row => row.seq))
+  for (const row of added) {
+    if (row.replaces !== undefined)
+      removed.add(row.replaces)
+  }
+  const rows = added.filter(row => !removed.has(row.fact.seq)).map(row => priceFact(row.fact, rates, auxiliary))
+  for (const row of state.pending.values()) rows.push(priceFact(row, rates, auxiliary))
+  return {
+    rows,
+    removed: [...removed],
+    reset: false,
+  }
 }
 
 /**

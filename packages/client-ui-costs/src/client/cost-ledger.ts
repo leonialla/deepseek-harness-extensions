@@ -683,7 +683,7 @@ export class CostLedgerStore {
   needsHistory(change: SpendChange): boolean {
     const known = this.state.historyRevision
     const revision = change.snapshot.historyRevision
-    return known !== undefined && revision !== undefined && revision !== known && change.sessions.length === 0
+    return (change.historyChanged === true && change.sessions.length === 0) || (change.historyChanged !== false && known !== undefined && revision !== undefined && revision !== known && change.sessions.length === 0)
   }
 
   /**

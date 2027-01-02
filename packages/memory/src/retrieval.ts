@@ -1,6 +1,7 @@
 import type {
   MemoryCandidate,
   MemoryConflict,
+  MemoryDocument,
   MemoryId,
   MemoryLimits,
   MemoryRecord,
@@ -20,6 +21,30 @@ import type {
 
 import { Buffer } from 'node:buffer'
 import { normalizeText, relevanceOf, tokenize } from './tokenize.ts'
+
+/** Immutable KV values keep cache ownership exact; replaced/deleted values are garbage collectable. */
+export class MemoryDocuments {
+  private readonly values = new WeakMap<MemoryRecord, MemoryDocument>()
+
+  readonly read = (record: MemoryRecord): MemoryDocument => {
+    let value = this.values.get(record)
+    if (value === undefined) {
+      value = {
+        tokens: tokenize([record.title, record.topic, record.content].filter(part => part !== undefined).join('\n')),
+        content: normalizeText(record.content),
+      }
+      this.values.set(record, value)
+    }
+    return value
+  }
+}
+
+function documentOf(record: MemoryRecord): MemoryDocument {
+  return {
+    tokens: tokenize([record.title, record.topic, record.content].filter(part => part !== undefined).join('\n')),
+    content: normalizeText(record.content),
+  }
+}
 
 /** Weight of a record shared across every workspace and mode. */
 const GLOBAL_SCOPE_WEIGHT = 0.7
@@ -111,6 +136,7 @@ function relevantCandidates(
   request: MemoryRetrieveRequest,
   limits: MemoryLimits,
   now: number,
+  documentFor: (record: MemoryRecord) => MemoryDocument,
 ): MemoryCandidate[] {
   const query = tokenize(request.query)
   if (query.size === 0)
@@ -119,19 +145,17 @@ function relevantCandidates(
   const normalizedQuery = normalizeText(request.query)
   const candidates: MemoryCandidate[] = []
   for (const record of records) {
-    if (record.status !== 'enabled' || excluded.has(record.id))
+    if (record.status !== 'enabled' || excluded.has(record.id) || request.excludeVersions?.[record.id]?.includes(record.version))
       continue
     if (!scopeCovers(record.scope, request.scope))
       continue
-    const document = tokenize([record.title, record.topic, record.content]
-      .filter((part): part is string => part !== undefined)
-      .join('\n'))
+    const document = documentFor(record)
     // A query contained verbatim in the record is a strong match even when the
     // tokenizer spreads it over many short CJK terms.
-    const verbatim = normalizedQuery.length >= 2 && normalizeText(record.content).includes(normalizedQuery)
+    const verbatim = normalizedQuery.length >= 2 && document.content.includes(normalizedQuery)
       ? 1
       : 0
-    const relevance = Math.max(verbatim, relevanceOf(query, document))
+    const relevance = Math.max(verbatim, relevanceOf(query, document.tokens))
     if (relevance < limits.minRelevance)
       continue
     candidates.push({
@@ -322,8 +346,9 @@ export function retrieveMemories(
   request: MemoryRetrieveRequest,
   limits: MemoryLimits,
   now: number,
+  documentFor: (record: MemoryRecord) => MemoryDocument = documentOf,
 ): RetrievalOutcome {
-  const ranked = relevantCandidates(records, request, limits, now)
+  const ranked = relevantCandidates(records, request, limits, now, documentFor)
     .sort(byRank)
   const unique = deduplicate(ranked)
   const { retained, conflicts } = resolveConflicts(unique)
@@ -344,6 +369,7 @@ export function searchMemories(
   request: MemorySearchRequest,
   limit: number,
   now: number,
+  documentFor: (record: MemoryRecord) => MemoryDocument = documentOf,
 ): MemorySearchResult {
   const query = tokenize(request.query)
   const normalizedQuery = normalizeText(request.query)
@@ -351,14 +377,12 @@ export function searchMemories(
   for (const record of records) {
     if (request.scope !== undefined && !scopeCovers(record.scope, request.scope))
       continue
-    const document = tokenize([record.title, record.topic, record.content]
-      .filter((part): part is string => part !== undefined)
-      .join('\n'))
+    const document = documentFor(record)
     const relevance = query.size === 0
       ? 0
-      : Math.max(normalizedQuery.length >= 2 && normalizeText(record.content).includes(normalizedQuery)
+      : Math.max(normalizedQuery.length >= 2 && document.content.includes(normalizedQuery)
           ? 1
-          : 0, relevanceOf(query, document))
+          : 0, relevanceOf(query, document.tokens))
     candidates.push({
       record,
       relevance,

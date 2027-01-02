@@ -17,9 +17,9 @@ import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
  * Every reader samples one window of one shared ledger. The Host change stream feeds that ledger; a full history
  * read stands in while that stream is unavailable.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { between } from './cost-ledger.ts'
-import { balances, payerOf, reconcile } from './cost-report.ts'
+import { balances, payerOf, reconcile, sum } from './cost-report.ts'
 import { resolveCostWindow, resolveTier, tierWindow } from './cost-window.ts'
 import { CostGrid } from './CostGrid.tsx'
 import css from './Costs.module.css'
@@ -30,6 +30,8 @@ import { CostWidget, CostWidgetScope } from './CostWidgets.tsx'
 type Wallet = ReturnType<typeof registerBalance>
 /** Cost views share one access grant and the existing balance and limit controllers. */
 export interface CostInjected {
+  /** Isolate account and bill/range readers without retaining closed reports. */
+  ledgerFor?: (address: string) => CostLedgerStore
   hooks: { spending: SnapshotStore<SpendingState>, wallet: Wallet['history'], costsOpen: SnapshotStore<boolean>, ledger: CostLedgerStore, layout: CostLayoutController }
   /** Layout writes of the cost panel. */
   layoutWrites: {
@@ -75,13 +77,22 @@ function digestRevisions(entries: readonly string[]): string {
   return `${entries.length}-${(hash >>> 0).toString(36)}`
 }
 
-function Report({ id, revision, running = false, useSessions, useResource, t, useWallet, useSpending, useLayout, useLedger, ledgerIndex, ledgerRows, feedLedger, inspectHistory, layoutWrites, refreshLimits, showSession, saveCsv }: ReportProps): import('react').ReactNode {
+function Report({ id, revision, running = false, useSessions, useResource, t, useWallet, useSpending, useLayout, useLedger, ledgerFor, ledgerIndex, ledgerRows, feedLedger, inspectHistory, layoutWrites, refreshLimits, showSession, saveCsv }: ReportProps): import('react').ReactNode {
   const [tick, update] = useState(0)
   const [clock, setNow] = useState(Date.now)
   const [period, choosePeriod] = useState<SpendPeriod>('1d')
   const layoutState = useLayout(state => state)
   const range = layoutState.layout.range
   const session = id !== undefined
+  const openingWindow = useMemo(() => tierWindow(resolveTier(range.tier, session), Date.now(), 0), [range.tier, session])
+  const streamAddress = `${COST_STREAM_ADDRESS}?from=${openingWindow.from}${id === undefined
+    ? ''
+    : `&bill=${encodeURIComponent(id)}`}`
+  const localLedger = useMemo(() => ledgerFor?.(streamAddress), [ledgerFor, streamAddress])
+  const subscribeLocal = useCallback((notify: () => void) => localLedger?.subscribe(notify) ?? (() => {}), [localLedger])
+  const readLocal = useCallback(() => localLedger?.getSnapshot(), [localLedger])
+  const localState = useSyncExternalStore(subscribeLocal, readLocal)
+
   // Session rows change on every streamed event. The report depends only on their titles and billing.
   const metadata = useSessions(list => JSON.stringify(Object.values(list.byId)
     .map(entry => [
@@ -161,10 +172,12 @@ function Report({ id, revision, running = false, useSessions, useResource, t, us
 
   const activeScope = immediate ? scopeVersion : fetched.scope
   // The Host stream owns the ledger; a full history read stands in only while that stream is unavailable.
-  const stream = useResource<'cost-stream'>(COST_STREAM_ADDRESS)
+  const stream = useResource<'cost-stream'>(streamAddress)
   const fallback = stream.status === 'none' || stream.status === 'failed'
   const result = useResource<'cost-history'>(fallback
-    ? `dsh-resource://cost-history/all?t=${tick}&scope=${activeScope}`
+    ? `dsh-resource://cost-history/all?t=${tick}&scope=${activeScope}&from=${openingWindow.from}${id === undefined
+      ? ''
+      : `&bill=${encodeURIComponent(id)}`}`
     : '')
   const data = result.status === 'live'
     ? result.value
@@ -175,7 +188,8 @@ function Report({ id, revision, running = false, useSessions, useResource, t, us
     ? inspectHistory()
     : undefined, [bound, inspectHistory])
   const limits = useSpending(state => state)
-  const ledgerState = useLedger(state => state)
+  const globalState = useLedger(state => state)
+  const ledgerState = localState ?? globalState
   const snapshot = fallback
     ? limits.data
     : ledgerState.snapshot ?? limits.data
@@ -199,10 +213,17 @@ function Report({ id, revision, running = false, useSessions, useResource, t, us
   useEffect(() => {
     if (!fallback || data === undefined)
       return
-    feedLedger(data.series, data.unavailable)
-  }, [fallback, data, feedLedger])
+    if (localLedger !== undefined)
+      localLedger.replaceAll(data.series, data.unavailable)
+    else feedLedger(data.series, data.unavailable)
+  }, [
+    fallback,
+    data,
+    feedLedger,
+    localLedger,
+  ])
   // One window drives every widget, the stream and the export; the handles narrow it inside the tier.
-  const allRows = useMemo(() => ledgerRows(), [ledgerRows, ledgerState.sessions])
+  const allRows = useMemo(() => localLedger?.rows() ?? ledgerRows(), [localLedger, ledgerRows, ledgerState.sessions])
   const billed = useMemo(() => {
     const owners = new Map(payers)
     for (const [key, items] of ledgerState.sessions) {
@@ -231,7 +252,7 @@ function Report({ id, revision, running = false, useSessions, useResource, t, us
         key: `bill:${id}`,
         accept: row => row.billingId === id,
       }, [id])
-  const index = ledgerIndex(sampling, scope)
+  const index = localLedger?.index(sampling, scope) ?? ledgerIndex(sampling, scope)
   const windowRows = useMemo(() => between(allRows, sampling.from, sampling.to), [allRows, sampling.from, sampling.to])
   const rows = useMemo(() => id === undefined
     ? windowRows
@@ -239,8 +260,48 @@ function Report({ id, revision, running = false, useSessions, useResource, t, us
   const sampleEnd = sampling.to > lastSample
     ? Infinity
     : sampling.to
-  const samples = useMemo(() => balances(wallet?.data?.samples ?? [], { from: start, to: sampleEnd }), [wallet?.data, start, sampleEnd])
-  const audit = useMemo(() => reconcile(windowRows, samples), [windowRows, samples])
+  const balanceEnd = Math.min(sampling.to, lastSample + 1)
+  const rangeResult = useResource<'balance-range'>(wallet?.data?.historyRevision !== undefined && balanceEnd > start
+    ? `dsh-resource://balance-range/history?from=${start}&to=${balanceEnd}&v=${wallet.data.historyRevision}`
+    : '')
+  const exactRange = rangeResult.status === 'live' && rangeResult.value?.samples !== undefined
+    ? rangeResult.value
+    : undefined
+  const samples = useMemo(() => balances(exactRange?.samples ?? wallet?.data?.samples ?? [], { from: start, to: sampleEnd }), [
+    exactRange,
+    wallet?.data,
+    start,
+    sampleEnd,
+  ])
+  const accountAudit = useResource<'cost-audit'>(id !== undefined && exactRange?.audit !== undefined && layoutState.layout.widgets.some(widget => widget.id === 'balance-reconcile')
+    ? `dsh-resource://cost-audit/account?from=${exactRange.audit.start + 1}&to=${exactRange.audit.end + 1}&v=${activeScope}&t=${tick}`
+    : '')
+  const audit = useMemo(() => {
+    if (exactRange?.audit !== undefined) {
+      const { start, end, debits, unit } = exactRange.audit
+      if (id !== undefined && (accountAudit.status !== 'live' || accountAudit.value?.complete !== true))
+        return undefined
+      const known = id !== undefined
+        ? accountAudit.value!.total
+        : sum(windowRows.filter(row => row.time > start && row.time <= end))
+      return {
+        start,
+        end,
+        debits,
+        unit,
+        known,
+        difference: debits - known,
+      }
+    }
+    return wallet?.data?.historyRevision === undefined
+      ? reconcile(windowRows, samples)
+      : undefined
+  }, [
+    exactRange,
+    wallet?.data?.historyRevision,
+    windowRows,
+    samples,
+  ])
   const live = useMemo(() => inFlight.filter(item => item.time >= sampling.from && item.time < sampling.to), [inFlight, sampling.from, sampling.to])
   const unavailable = ledgerState.complete
     ? ledgerState.unavailable

@@ -1,0 +1,3 @@
+Part of DeepSeek Harness Extensions, GPL-3.0-or-later.
+Uses the public DeepSeek Harness Remote descriptor API (MIT) and Zod (MIT).
+Their source packages and license notices remain included in the release dependency closure.

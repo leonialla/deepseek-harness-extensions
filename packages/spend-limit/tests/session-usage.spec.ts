@@ -17,7 +17,7 @@ import { expect, it } from 'vitest'
 import { forkMemorySession, publishMemorySession } from '../../../tooling/test-support/memory-session.ts'
 import * as spending from '../src/index.ts'
 import { DEFAULT_RATES } from '../src/pricing.ts'
-import { sessionSpendUsage, spendFacts, spendRows } from '../src/session-usage.ts'
+import { sessionSpendUsage, spendChanges, spendFacts, spendRows } from '../src/session-usage.ts'
 import { sideIdentity } from '../src/side-identity.ts'
 
 function header(seq: number, model = 'deepseek-flash'): SessionEvent<'request/header'> {
@@ -54,6 +54,35 @@ function attempt(seq: number, step = 1, input = 100): SessionEvent<'assistant/at
     },
   }
 }
+
+it('keeps incremental request updates equal to full replay across replacements and routes', () => {
+  let state = spendFacts.init({}, SessionLogOffset(0))
+  const indexed = new Map<number, ReturnType<typeof spendRows>[number]>()
+  const events = [
+    header(0),
+    attempt(1),
+    attempt(2, 1, 150),
+    attempt(3, 2),
+    header(4, 'deepseek-pro'),
+    attempt(5, 3),
+  ]
+  for (const event of events) {
+    const previous = state
+    state = spendFacts.apply(state, event)
+    const delta = spendChanges(state, previous, DEFAULT_RATES, new Map())
+    expect(delta.reset).toBe(false)
+    for (const seq of delta.removed) indexed.delete(seq)
+    for (const row of delta.rows) indexed.set(row.seq, row)
+    expect([
+      ...indexed.values(),
+    ].sort((a, b) => a.time - b.time || a.seq - b.seq)).toEqual(spendRows(state, DEFAULT_RATES))
+  }
+  const unrelated = spendFacts.apply(spendFacts.init({}, SessionLogOffset(0)), attempt(8))
+  expect(spendChanges(unrelated, state, DEFAULT_RATES, new Map())).toMatchObject({
+    reset: true,
+    rows: spendRows(unrelated, DEFAULT_RATES),
+  })
+})
 
 it('prices a prediction on its recorded route while another assistant settlement is pending', () => {
   const requestId = brandString<NonNullable<PredictionFixtureEvent['data']['requestId']>>('prediction-1')
@@ -354,6 +383,20 @@ it('bills side generations and quick questions to their parent and preserves the
     for (const { id } of [lookalike, orphan, fork]) {
       expect(page.series.find(s => s.sessionId === id)).toMatchObject({ billingId: id, origin: 'main' })
     }
+    const cursor = {
+      sessionId: brandString<typeof root.id>(''),
+      offset: 0,
+      billingId: root.id,
+      from: 0,
+    }
+    const scoped = await ctx.spendLimit.costPage(cursor)
+    expect(scoped.next).toBeNull()
+    expect(scoped.series).toHaveLength(5)
+    expect(scoped.series.every(series => series.billingId === root.id)).toBe(true)
+    const audit = await ctx.spendLimit.costPage({ ...cursor, aggregateOnly: true })
+    expect(audit.series).toEqual([])
+    expect(audit.unavailable).toEqual([])
+    expect(audit.accountTotal).toBe(page.series.flatMap(series => series.requests).reduce((total, row) => total + (row.cost ?? 0), 0))
     expect(page.series.find(s => s.billingId === fork.id)?.requests).toMatchObject([
       { cost: 360, step: 1, turn: 1 },
     ])

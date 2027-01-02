@@ -24,13 +24,17 @@ DSH 是宿主，DSHU 是移植功能的主要来源。本项目由社区独立�
 | 模式       | 渗透测试、逆向工程和写作模式，各自的资料与设置，以及会话列表和选择菜单中的模式颜色 |
 | 模型与费用 | 模型来源标记、模型与推理控制、Agent 团队设置、余额历史、费用报表及可选额度限制     |
 | 工具       | 可选的会话代理接入、RTK 输出压缩、REA 分析集成和离线参考资料                       |
-| 界面 | 主题与字体、终端字体、Catppuccin 图标、最大化视图中的对话/工作区标签，合并到通用设置顶部的账号信息与紧凑的设置列表 |
+| 界面 | 主题与字体、终端字体、居中命令面板、Catppuccin 图标、最大化视图中的对话/工作区标签，合并到通用设置顶部的账号信息与紧凑的设置列表 |
 
 记忆与代理默认关闭，RTK 输出压缩与终端界面包含在主插件合集中。各插件的职责和依赖见[插件清单](docs/plugins.md)。
 
 标准模式保留原版编码与工具指导和简短的工作区保护规则。专业模式按任务使用自己的指令；旧 Armor 与拒绝重试默认关闭。主 Agent 仅在团队协作开启时接收协作身份说明。模式边界和兼容行为见[提示词组合](docs/prompt-composition.md)。
 
 默认启用的内置模型指令统一使用英文，与界面语言和回复语言独立。自定义提示词与引用资料保留原文；历史 `prompt-appends` 配置中的 `language: zh` 兼容使用英文预设。
+
+[命令面板](docs/command-palette.md) 将侧栏搜索改为居中面板，支持会话、正文、工作区和操作，沿用已配置的搜索快捷键，并适配八种界面语言。
+
+费用统计采用增量请求索引与共享状态订阅；余额历史本地追加存储，图表有界读取，对账保持精确。迁移与验证说明见[性能与数据说明](docs/performance.md)。
 
 ## 开始使用
 
@@ -40,7 +44,7 @@ pnpm 版本。
 将预构建的 Release 包直接安装到 DSH profile：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.12/dsh-extensions-0.1.12.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.13/dsh-extensions-0.1.13.tgz --ignore-scripts
 ```
 
 安装包包含全部内部插件，包括 RTK 输出压缩与终端界面，无需克隆源码或构建。`--ignore-scripts` 不执行 Frida 等第三方原生依赖的安装脚本，这些可选能力可按需单独授权安装，普通第三方运行依赖会正常安装；RTK 命令需位于 PATH 中，

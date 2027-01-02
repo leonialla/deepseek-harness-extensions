@@ -835,6 +835,7 @@ catalog:
   '@deepseek-ai/dsh-client-connection': 0.4.0-rc.2
   '@deepseek-ai/dsh-client-input-trigger': 0.4.0-rc.2
   '@deepseek-ai/dsh-client-locale': 0.4.0-rc.2
+  '@deepseek-ai/dsh-client-modules': 0.4.0-rc.2
   '@deepseek-ai/dsh-client-product-analytics': 0.4.0-rc.2
   '@deepseek-ai/dsh-client-remote-connection': ^0.0.0
   '@deepseek-ai/dsh-client-resources': 0.4.0-rc.2

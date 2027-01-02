@@ -8,7 +8,7 @@
 
 这是一种由 DSH 托管的真实工作区，并非 `workspaceId` 为空的会话。原版输入框、附件、命令、模型选择及工具权限继续生效；实际执行目录在会话环境中可见。本插件的新建入口每次创建独立会话，不复用旧的共享空白会话；已有文件不会覆盖或清除。卸载插件恢复原版新建入口，目录与会话数据保留。
 
-内部运行依赖：[core](../core/README.md)。
+内部运行依赖：[client-rpc](../client-rpc/README.md)、[core](../core/README.md)。
 
 SDK peer 与第三方依赖以 [package.json](package.json) 为准。安装和检查命令见[根 README](../../README.md)。
 

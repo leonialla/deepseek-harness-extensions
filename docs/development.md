@@ -117,7 +117,7 @@ An older profile installed with the legacy `pnpm install:local` workflow may con
 
 ```sh
 dsh plugin --profile desktop remove deepseek-harness-extensions @dsh-extensions/bundle-all
-dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.12/dsh-extensions-0.1.12.tgz --ignore-scripts
+dsh plugin --profile desktop add https://github.com/leonialla/deepseek-harness-extensions/releases/download/v0.1.13/dsh-extensions-0.1.13.tgz --ignore-scripts
 ```
 
 Remove only entries actually present in the profile. Use the same procedure with `--profile web` if that profile was linked too. `--ignore-scripts` applies to `add`; the plugin manager's `remove` command does not accept it. Replacing the dependency specifier alone can leave an existing pnpm source symlink in place, so verify that `node_modules/@dsh-extensions/bundle-all/package.json` resolves inside the installed profile and reports the collection's Release version.

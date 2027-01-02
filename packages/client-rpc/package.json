@@ -1,0 +1,49 @@
+{
+  "name": "@dsh-extensions/client-rpc",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "共享客户端远程调用描述器与严格结构解码。",
+  "license": "GPL-3.0-or-later",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "development": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "lib",
+    "src"
+  ],
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [],
+      "external": []
+    }
+  },
+  "scripts": {
+    "build": "tsdown --config-loader native"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-typert-protocol": "0.4.0-rc.2"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@dsh-extensions/build-config": "workspace:*",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev"
+  }
+}

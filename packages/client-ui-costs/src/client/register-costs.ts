@@ -7,6 +7,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-file-actions/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { BalanceRangeSnapshot } from '@dsh-extensions/balance/types'
 import type { registerBalance } from '@dsh-extensions/client-ui-balance/client'
 import type { SpendingController } from '@dsh-extensions/client-ui-spend-limit/client'
 import type { CostLayout } from '@dsh-extensions/costs/types'
@@ -24,6 +26,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface ResourceProtocolMap {
     'cost-history': Omit<SpendReport, 'next'>
     'window-history': SpendWindowPoint[]
+    'balance-range': BalanceRangeSnapshot
+    'cost-audit': { total: number, complete: boolean }
   }
 }
 
@@ -36,11 +40,37 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
  */
 export function registerCosts(ctx: Context, controller: SpendingController, open: SnapshotStore<boolean>, balance: ReturnType<typeof registerBalance>): void {
   ctx.remoteAccess.whenAccess('spending/costPage', function* () {
+    const stores = new Map<string, WeakRef<CostLedgerStore>>()
+    const ledgerFor = (key: string): CostLedgerStore => {
+      const existing = stores.get(key)?.deref()
+      if (existing !== undefined)
+        return existing
+      for (const [id, store] of stores) {
+        if (store.deref() === undefined)
+          stores.delete(id)
+      }
+      const ledger = new CostLedgerStore()
+      stores.set(key, new WeakRef(ledger))
+      return ledger
+    }
+    const initialCursor = (address: string): SpendCursor => {
+      const url = new URL(address)
+      const bill = url.searchParams.get('bill')
+      const from = Number(url.searchParams.get('from') ?? 0)
+      return {
+        sessionId: '' as SessionId,
+        offset: 0,
+        from,
+        ...(bill === null
+          ? {}
+          : { billingId: bill as SessionId }),
+      }
+    }
     const provider: ResourceProvider<'cost-history'> = {
       protocol: 'cost-history',
-      async* open(_address, { signal }) {
+      async* open(address, { signal }) {
         const data: Omit<SpendReport, 'next'> = { series: [], unavailable: [] }
-        let cursor: SpendCursor | undefined
+        let cursor: SpendCursor | undefined = initialCursor(address)
         try {
           do {
             const result = await ctx.remote.spending.costPage(cursor)
@@ -62,24 +92,88 @@ export function registerCosts(ctx: Context, controller: SpendingController, open
         }
       },
     }
+    const balanceRanges: ResourceProvider<'balance-range'> = {
+      protocol: 'balance-range',
+      async* open(address, { signal }) {
+        const url = new URL(address)
+        try {
+          const value = await balance.range(Number(url.searchParams.get('from')), Number(url.searchParams.get('to')))
+          if (!signal.aborted)
+            yield { ok: true, value }
+        }
+        catch (error) {
+          if (!signal.aborted)
+            yield { ok: false, error: remoteErrorOf(error) ?? new RemoteError('gateway/internal', 'Balance range unavailable.', {}) }
+        }
+      },
+    }
+    yield ctx.resources.register(balanceRanges)
     const ledger = new CostLedgerStore()
     const layout = new CostLayoutController(ctx.configForms.get<CostLayout>('costs'))
-    const stream = costStreamProvider(ledger, {
-      page: async cursor => ctx.remote.spending.costPage(cursor),
-      session: async id => ctx.remote.spending.sessionCost(id),
-      stream: () => ctx.remote.$stream<SpendChange>({
-        name: 'cost ledger changes',
-        open: signal => ctx.remote.spending.watch(signal),
-        ended: () => new Error('cost ledger stream ended'),
-        carrierFailed: (error) => {
-          ctx.logger.warn('account: cost ledger carrier lost', error)
-        },
-      }),
-      warn: (message, error) => {
-        ctx.logger.warn(message, error)
+    const stream: ResourceProvider<'cost-stream'> = {
+      protocol: 'cost-stream',
+      open(address, options) {
+        const cursor = initialCursor(address)
+        const scoped = ledgerFor(address)
+        return costStreamProvider(scoped, {
+          page: async next => ctx.remote.spending.costPage(next ?? cursor),
+          session: async (id) => {
+            const result = await ctx.remote.spending.sessionCost(id)
+            if (!result.ok || result.value === null)
+              return result
+            const value = result.value
+            return {
+              ok: true,
+              value: cursor.billingId !== undefined && value.billingId !== cursor.billingId
+                ? null
+                : {
+                    ...value,
+                    requests: value.requests.filter(row => row.time >= (cursor.from ?? 0)),
+                  },
+            }
+          },
+          stream: () => controller.changes() ?? ctx.remote.$stream<SpendChange>({
+            name: 'cost ledger changes',
+            open: signal => ctx.remote.spending.watch(signal),
+            ended: () => new Error('cost ledger stream ended'),
+            carrierFailed: (error) => { ctx.logger.warn('account: cost ledger carrier lost', error) },
+          }),
+          warn: (message, error) => { ctx.logger.warn(message, error) },
+        }).open(address, options)
       },
-    })
+    }
+    const audit: ResourceProvider<'cost-audit'> = {
+      protocol: 'cost-audit',
+      async* open(address, { signal }) {
+        const url = new URL(address)
+        try {
+          const result = await ctx.remote.spending.costPage({
+            sessionId: '' as SessionId,
+            offset: 0,
+            from: Number(url.searchParams.get('from')),
+            to: Number(url.searchParams.get('to')),
+            aggregateOnly: true,
+          })
+          if (signal.aborted)
+            return
+          if (!result.ok) {
+            yield result
+            return
+          }
+          yield {
+            ok: true,
+            value: { total: result.value.accountTotal ?? 0, complete: result.value.accountTotal !== undefined && result.value.unavailable.length === 0 },
+          }
+        }
+        catch (error) {
+          if (!signal.aborted)
+            yield { ok: false, error: remoteErrorOf(error) ?? new RemoteError('gateway/internal', 'Account reconciliation unavailable.', {}) }
+        }
+      },
+    }
+    yield ctx.resources.register(audit)
     const inject = (): CostInjected => ({
+      ledgerFor,
       hooks: {
         spending: controller.state,
         wallet: balance.history,

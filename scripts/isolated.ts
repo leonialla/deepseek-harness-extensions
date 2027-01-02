@@ -24,6 +24,7 @@ const tests = [
   'test:native',
   'test:artifacts',
   'test:e2e',
+  'test:performance',
 ]
 const commands: Record<string, string[]> = {
   'build': [
@@ -90,6 +91,7 @@ const commands: Record<string, string[]> = {
   ],
 }
 const scripts: Record<string, string[]> = {
+  'test:performance': ['--import', 'tsx', 'scripts/performance.ts'],
   'typecheck': ['scripts/typecheck.ts'],
   'check': ['scripts/quality-gate.ts'],
   'check:full': ['scripts/quality-gate.ts', '--integration'],

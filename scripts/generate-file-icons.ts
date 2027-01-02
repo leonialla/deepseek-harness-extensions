@@ -70,37 +70,37 @@ export function parseIconManifest(value: unknown): Manifest {
   return result
 }
 
-function fileSelectors(scope: string, operator: '=' | '$=', value: string): string[] {
-  const match = `${operator}${JSON.stringify(value)} i`
+function fileSelectors(scope: string, operator: '=' | '$=', values: readonly string[]): string[] {
+  const match = (attribute: string): string => values.map(value => `[${attribute}${operator}${JSON.stringify(value)} i]`).join(',')
   return [
-    `${scope} [data-files-entry="file"][data-files-path${match}]${action}`,
-    `${scope} [data-presented-file] > button[title${match}] + span`,
-    `${scope} [data-catppuccin-file-path${match}]`,
+    `${scope} [data-files-entry="file"]:is(${match('data-files-path')})${action}`,
+    `${scope} [data-presented-file] > button:is(${match('title')}) + span`,
+    `${scope} :is(${match('data-catppuccin-file-path')})`,
   ]
 }
 
-function basenameSelectors(scope: string, kind: 'file' | 'directory', name: string, expanded = false): string[] {
+function basenameSelectors(scope: string, kind: 'file' | 'directory', names: readonly string[], expanded = false): string[] {
   if (kind === 'file') {
     return [
-      ...fileSelectors(scope, '=', name),
-      ...fileSelectors(scope, '$=', `/${name}`),
-      ...fileSelectors(scope, '$=', `\\${name}`),
+      ...fileSelectors(scope, '=', names),
+      ...fileSelectors(scope, '$=', names.flatMap(name => [`/${name}`, `\\${name}`])),
     ]
   }
-  return [
-    `${scope} [data-files-entry="directory"][data-files-path=${JSON.stringify(name)} i]`,
-    `${scope} [data-files-entry="directory"][data-files-path$=${JSON.stringify(`/${name}`)} i]`,
-  ].map(selector => `${selector}${action}${expanded ? '[aria-expanded="true"]' : ''}`)
+  const paths = names.flatMap(name => [
+    `[data-files-path=${JSON.stringify(name)} i]`,
+    `[data-files-path$=${JSON.stringify(`/${name}`)} i]`,
+  ])
+  return [`${scope} [data-files-entry="directory"]:is(${paths.join(',')})${action}${expanded ? '[aria-expanded="true"]' : ''}`]
 }
 
-function groupedRules(entries: readonly [string, string][], selectors: (name: string) => string[], images: ReadonlyMap<string, string>): string {
+function groupedRules(entries: readonly [string, string][], selectors: (names: readonly string[]) => string[], images: ReadonlyMap<string, string>): string {
   const groups = new Map<string, string[]>()
   for (const [name, icon] of entries) {
     const group = groups.get(icon) ?? []
-    group.push(...selectors(name).map(selector => `${selector}::after`))
+    group.push(name)
     groups.set(icon, group)
   }
-  return [...groups].map(([icon, rules]) => `${rules.join(',\n')} { background-image: ${images.get(icon)!}; }`).join('\n')
+  return [...groups].map(([icon, names]) => `${selectors(names).map(selector => `${selector}::after`).join(',\n')} { background-image: ${images.get(icon)!}; }`).join('\n')
 }
 
 /**
@@ -139,10 +139,10 @@ ${scope} :is([data-row-key^="workspace:"], [data-composer-seat]) svg[data-icon^=
     ].sort((a, b) => a - b)
     for (const tier of tiers) {
       output.push(`@layer dsh-file-extensions.suffix-${tier} {`)
-      output.push(groupedRules(extensions.filter(([name]) => name.split('.').length === tier), name => fileSelectors(scope, '$=', `.${name}`), images))
+      output.push(groupedRules(extensions.filter(([name]) => name.split('.').length === tier), names => fileSelectors(scope, '$=', names.map(name => `.${name}`)), images))
       output.push('}')
     }
-    output.push('@layer dsh-file-names {', groupedRules(Object.entries(data.fileNames), name => basenameSelectors(scope, 'file', name), images), '}', '@layer dsh-file-folders {', groupedRules(Object.entries(data.folderNames), name => basenameSelectors(scope, 'directory', name), images), groupedRules(Object.entries(data.folderNamesExpanded), name => basenameSelectors(scope, 'directory', name, true), images), '}')
+    output.push('@layer dsh-file-names {', groupedRules(Object.entries(data.fileNames), names => basenameSelectors(scope, 'file', names), images), '}', '@layer dsh-file-folders {', groupedRules(Object.entries(data.folderNames), names => basenameSelectors(scope, 'directory', names), images), groupedRules(Object.entries(data.folderNamesExpanded), names => basenameSelectors(scope, 'directory', names, true), images), '}')
   }
   return `${output.join('\n')}\n`
 }

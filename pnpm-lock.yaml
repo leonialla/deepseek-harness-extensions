@@ -871,6 +871,9 @@ importers:
       '@deepseek-ai/dsh-client-locale':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-modules':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@deepseek-ai/dsh-client-product-analytics':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
@@ -1198,6 +1201,9 @@ importers:
       '@dsh-extensions/bundle-all':
         specifier: workspace:*
         version: link:packages/bundle-all
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:packages/client-rpc
       '@dsh-extensions/client-ui-agent-preset':
         specifier: workspace:*
         version: link:packages/client-ui-agent-preset
@@ -1635,6 +1641,9 @@ importers:
       '@deepseek-ai/dsh-deepseek-account':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-authorization@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-credentials@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-launch-environment@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-brand@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))(@deepseek-ai/dsh-credentials@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-launch-environment@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-host-webserver@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))(@deepseek-ai/dsh-typert-protocol@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-util-values@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
+      '@deepseek-ai/dsh-home-paths':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
       '@deepseek-ai/dsh-settings':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(b475d367a8b00d5b68776193d7fb7324)
@@ -1650,6 +1659,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: 3.20.1 || 3.21.0
         version: 3.21.0
+      big.js:
+        specifier: 'catalog:'
+        version: 7.0.1
       zod:
         specifier: 'catalog:'
         version: 4.6.6
@@ -1681,12 +1693,18 @@ importers:
       '@dsh-extensions/balance':
         specifier: workspace:*
         version: link:../balance
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/client-ui-agent-preset':
         specifier: workspace:*
         version: link:../client-ui-agent-preset
       '@dsh-extensions/client-ui-balance':
         specifier: workspace:*
         version: link:../client-ui-balance
+      '@dsh-extensions/client-ui-command-palette':
+        specifier: workspace:*
+        version: link:../client-ui-command-palette
       '@dsh-extensions/client-ui-costs':
         specifier: workspace:*
         version: link:../client-ui-costs
@@ -1833,6 +1851,25 @@ importers:
         specifier: catalog:dev
         version: 6.0.3
 
+  packages/client-rpc:
+    dependencies:
+      '@deepseek-ai/dsh-typert-protocol':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.6
+    devDependencies:
+      '@dsh-extensions/build-config':
+        specifier: workspace:*
+        version: link:../../tooling/build-config
+      tsdown:
+        specifier: catalog:dev
+        version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
+      typescript:
+        specifier: catalog:dev
+        version: 6.0.3
+
   packages/client-ui-agent-preset:
     dependencies:
       '@deepseek-ai/cordis':
@@ -1910,6 +1947,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: 3.21.0
         version: 3.21.0
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/core':
         specifier: workspace:*
         version: link:../core
@@ -1990,6 +2030,76 @@ importers:
       tsdown:
         specifier: catalog:dev
         version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
+
+  packages/client-ui-command-palette:
+    dependencies:
+      '@deepseek-ai/cordis':
+        specifier: 4.3.0
+        version: 4.3.0(@deepseek-ai/cordis-plugin-include@1.3.0)(@deepseek-ai/cordis-plugin-loader@1.3.0)
+      '@deepseek-ai/cordis-plugin-loader':
+        specifier: 1.3.0
+        version: 1.3.0(@deepseek-ai/cordis@4.3.0)(node-addon-require-builtin@0.1.10)
+      '@deepseek-ai/dsh-api-session-controller':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(7d045fd551a24d753444688e4df4931d)
+      '@deepseek-ai/dsh-api-workspace-controller':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(f628e051c154e57e4da0f6e360493a1e)
+      '@deepseek-ai/dsh-client-config':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-locale':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-modules':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-shortcuts':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-store':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-ui-layout':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-ui-primitives':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-ui-renderer':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-ui-sidebar':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-ui-slots':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-client-ui-workspace':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)
+      '@deepseek-ai/dsh-session':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))
+      '@deepseek-ai/dsh-workspace':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))(@deepseek-ai/dsh-session-persistence@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-session@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))))(@deepseek-ai/dsh-timeout@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-session@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))))(@deepseek-ai/dsh-storage-domain@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-storage@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))(@deepseek-ai/dsh-storage@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))(@deepseek-ai/dsh-typert-protocol@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@dsh-extensions/build-config':
+        specifier: workspace:*
+        version: link:../../tooling/build-config
+      tsdown:
+        specifier: catalog:dev
+        version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
+      typescript:
+        specifier: catalog:dev
+        version: 6.0.3
 
   packages/client-ui-costs:
     dependencies:
@@ -2187,6 +2297,9 @@ importers:
       '@dsh-extensions/balance':
         specifier: workspace:*
         version: link:../balance
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/client-ui-balance':
         specifier: workspace:*
         version: link:../client-ui-balance
@@ -2433,6 +2546,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: 3.21.0
         version: 3.21.0
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/core':
         specifier: workspace:*
         version: link:../core
@@ -2509,6 +2625,9 @@ importers:
       '@dsh-extensions/api-mode-dossiers':
         specifier: workspace:*
         version: link:../api-mode-dossiers
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/client-ui-agent-preset':
         specifier: workspace:*
         version: link:../client-ui-agent-preset
@@ -2615,6 +2734,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: 3.21.0
         version: 3.21.0
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/client-ui-model-source':
         specifier: workspace:*
         version: link:../client-ui-model-source
@@ -2713,6 +2835,9 @@ importers:
       '@deepseek-ai/dsh-typert-protocol':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/client-ui-agent-preset':
         specifier: workspace:*
         version: link:../client-ui-agent-preset
@@ -2804,6 +2929,9 @@ importers:
       '@deepseek-ai/dsh-working-directory':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(32c865b928c41a5478d2ed2c468a7316)
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/client-ui-managed-workspace':
         specifier: workspace:*
         version: link:../client-ui-managed-workspace
@@ -2862,6 +2990,9 @@ importers:
       '@dsh-extensions/api-memory-controller':
         specifier: workspace:*
         version: link:../api-memory-controller
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/core':
         specifier: workspace:*
         version: link:../core
@@ -3406,6 +3537,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: 3.20.1 || 3.21.0
         version: 3.21.0
+      '@dsh-extensions/client-rpc':
+        specifier: workspace:*
+        version: link:../client-rpc
       '@dsh-extensions/core':
         specifier: workspace:*
         version: link:../core
@@ -4165,6 +4299,9 @@ importers:
       '@deepseek-ai/dsh-session':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)))
+      '@deepseek-ai/dsh-session-data':
+        specifier: 0.4.0-rc.2
+        version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-session@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))))
       '@deepseek-ai/dsh-session-persistence':
         specifier: 0.4.0-rc.2
         version: 0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-session@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-llm@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0)(@deepseek-ai/dsh-error@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))))(@deepseek-ai/dsh-timeout@0.4.0-rc.2(@deepseek-ai/cordis@4.3.0))

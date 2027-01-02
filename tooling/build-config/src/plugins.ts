@@ -22,7 +22,7 @@ export function pluginConfig(entry: Record<string, string>, client: boolean): Us
   host.clean = false
   if (!client)
     return [host]
-  const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as { name: string }
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as { name: string, dependencies?: Record<string, string> }
   const styles: Record<string, { text: () => string }> = {}
   const shared = (id: string): boolean => id === '@deepseek-ai/cordis'
     || id === 'react' || id.startsWith('react/') || id === 'react-dom' || id.startsWith('react-dom/')
@@ -40,6 +40,7 @@ export function pluginConfig(entry: Record<string, string>, client: boolean): Us
     dts: false,
     clean: false,
     sourcemap: true,
+    minify: true,
     outExtensions: () => ({ js: '.js' }),
     define: {
       'process.env.NODE_ENV': JSON.stringify('production'),
@@ -91,10 +92,24 @@ export function pluginConfig(entry: Record<string, string>, client: boolean): Us
       },
     ],
   }
+  // Host/client declaration builds need CSS handling, but must preserve their original SDK imports.
   host.plugins = [
     decoratorPlugin(),
     browser.plugins,
   ]
+  if (manifest.dependencies?.['@dsh-extensions/client-rpc'] !== undefined) {
+    browser.plugins = [
+      {
+        name: 'shared-client-rpc-codecs',
+        resolveId(id) {
+          return id === 'zod' || id === '@deepseek-ai/dsh-typert-protocol/remote-info'
+            ? { id: '@dsh-extensions/client-rpc/client', external: true }
+            : null
+        },
+      },
+      browser.plugins,
+    ]
+  }
   const clientTypes = {
     ...host,
     tsconfig: 'tsconfig.client.json',

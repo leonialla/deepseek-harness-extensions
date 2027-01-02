@@ -2,7 +2,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session'
 /** SQLite estimates are a cache keyed by session revision and rates. Auxiliary counters are independent receipts. */
 import type { DatabaseSync } from 'node:sqlite'
 import type { AuxiliaryUsage } from './session-usage.ts'
-import type { SpendRequest } from './types.ts'
+import type { SessionSpendUsage, SpendRequest } from './types.ts'
 import { z } from 'zod'
 
 const count = z.number().int().nonnegative()
@@ -70,7 +70,19 @@ export class UsageIndex {
       PRIMARY KEY(session_id, created, seq)) STRICT;
       CREATE TABLE IF NOT EXISTS usage_cache (
       session_id TEXT PRIMARY KEY, created INTEGER NOT NULL, revision TEXT NOT NULL, prices TEXT NOT NULL,
-      total INTEGER NOT NULL, unpriced INTEGER NOT NULL, rows TEXT NOT NULL) STRICT`)
+      total INTEGER NOT NULL, unpriced INTEGER NOT NULL, rows TEXT NOT NULL) STRICT;
+      CREATE TABLE IF NOT EXISTS usage_views (
+      session_id TEXT PRIMARY KEY, created INTEGER NOT NULL, revision TEXT NOT NULL, prices TEXT NOT NULL,
+      total INTEGER NOT NULL, unpriced INTEGER NOT NULL, count INTEGER NOT NULL) STRICT;
+      CREATE TABLE IF NOT EXISTS usage_rows (
+      session_id TEXT NOT NULL, seq INTEGER NOT NULL, time INTEGER NOT NULL, cost INTEGER, value TEXT NOT NULL,
+      PRIMARY KEY(session_id, seq)) STRICT;
+      CREATE INDEX IF NOT EXISTS usage_rows_order ON usage_rows(session_id, time, seq);
+      CREATE TABLE IF NOT EXISTS usage_receipt_revisions (
+      session_id TEXT NOT NULL, created INTEGER NOT NULL, revision INTEGER NOT NULL,
+      PRIMARY KEY(session_id, created)) STRICT`)
+    // The old blob cache is disposable; provider receipts remain authoritative.
+    this.db.exec('DELETE FROM usage_cache')
   }
 
   /**
@@ -79,10 +91,21 @@ export class UsageIndex {
    * @param value - Provider-reported counters and observed elapsed time.
    */
   record(address: UsageAddress, value: AuxiliaryUsage): void {
-    const data = receipt.parse(value)
-    this.db.prepare('INSERT OR REPLACE INTO usage_receipts VALUES (?, ?, ?, ?)')
-      .run(address.id, address.created, address.seq, JSON.stringify(data))
-    this.db.prepare('DELETE FROM usage_cache WHERE session_id = ?').run(address.id)
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      const data = receipt.parse(value)
+      this.db.prepare('INSERT OR REPLACE INTO usage_receipts VALUES (?, ?, ?, ?)')
+        .run(address.id, address.created, address.seq, JSON.stringify(data))
+      this.db.prepare(`INSERT INTO usage_receipt_revisions VALUES (?, ?, 1)
+      ON CONFLICT(session_id, created) DO UPDATE SET revision = revision + 1`).run(address.id, address.created)
+      this.db.prepare('DELETE FROM usage_views WHERE session_id = ?').run(address.id)
+      this.db.exec('COMMIT')
+    }
+    catch (error) {
+      if (this.db.isTransaction)
+        this.db.exec('ROLLBACK')
+      throw error
+    }
   }
 
   /**
@@ -108,11 +131,34 @@ export class UsageIndex {
    * @returns Stored charges or undefined when a new fold is needed.
    */
   lookup(id: SessionId, created: number, revision: string, prices: string): SpendRequest[] | undefined {
-    const value = this.db.prepare('SELECT rows FROM usage_cache WHERE session_id = ? AND created = ? AND revision = ? AND prices = ?')
-      .get(id, created, revision, prices)
-    if (!value)
-      return undefined
-    return z.array(request).parse(JSON.parse(z.string().parse(value.rows)))
+    return this.matches(id, created, revision, prices)
+      ? this.page(id)
+      : undefined
+  }
+
+  /** A receipt can change without advancing the Session log. */
+  receiptRevision(id: SessionId, created: number): number {
+    return Number(this.db.prepare('SELECT revision FROM usage_receipt_revisions WHERE session_id = ? AND created = ?').get(id, created)?.revision ?? 0)
+  }
+
+  /** Check only the small view header; paged readers never decode an entire session. */
+  matches(id: SessionId, created: number, revision: string, prices: string): boolean {
+    return this.db.prepare('SELECT 1 FROM usage_views WHERE session_id = ? AND created = ? AND revision = ? AND prices = ?')
+      .get(id, created, revision, prices) !== undefined
+  }
+
+  count(id: SessionId): number {
+    return Number(this.db.prepare('SELECT count FROM usage_views WHERE session_id = ?').get(id)?.count ?? 0)
+  }
+
+  /** Decode only the requested slice. The keyset cursor avoids growing OFFSET scans. */
+  page(id: SessionId, offset = 0, limit = -1, after?: { time: number, seq: number }, range?: { from: number, to: number }): SpendRequest[] {
+    const from = range?.from ?? 0
+    const to = range?.to ?? Number.MAX_SAFE_INTEGER
+    const rows = after === undefined
+      ? this.db.prepare('SELECT value FROM usage_rows WHERE session_id = ? AND time >= ? AND time < ? ORDER BY time, seq LIMIT ? OFFSET ?').all(id, from, to, limit, offset)
+      : this.db.prepare('SELECT value FROM usage_rows WHERE session_id = ? AND time >= ? AND time < ? AND (time, seq) > (?, ?) ORDER BY time, seq LIMIT ?').all(id, from, to, after.time, after.seq, limit)
+    return rows.map(row => request.parse(JSON.parse(z.string().parse(row.value))))
   }
 
   /**
@@ -124,9 +170,91 @@ export class UsageIndex {
    * @param rows - Distinct request charges after dropping inherited events.
    */
   save(id: SessionId, created: number, revision: string, prices: string, rows: readonly SpendRequest[]): void {
-    const total = rows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
-    this.db.prepare('INSERT OR REPLACE INTO usage_cache VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(id, created, revision, prices, total, rows.filter(row => row.cost === null).length, JSON.stringify(rows))
+    this.update(id, created, revision, prices, rows, [], true)
+  }
+
+  /** Atomically publish new request facts and their bounded header; reservations are untouched. */
+  update(id: SessionId, created: number, revision: string, prices: string, rows: readonly SpendRequest[], removed: readonly number[], reset: boolean, expectedRevision?: string): boolean {
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      const previous = this.db.prepare('SELECT created, revision, prices, total, unpriced, count FROM usage_views WHERE session_id = ?').get(id)
+      if (!reset && (previous === undefined || previous.revision !== expectedRevision || previous.created !== created || previous.prices !== prices)) {
+        this.db.exec('ROLLBACK')
+        return false
+      }
+      let total = reset
+        ? 0
+        : Number(previous?.total ?? 0)
+      let unpriced = reset
+        ? 0
+        : Number(previous?.unpriced ?? 0)
+      let count = reset
+        ? 0
+        : Number(previous?.count ?? 0)
+      if (reset)
+        this.db.prepare('DELETE FROM usage_rows WHERE session_id = ?').run(id)
+      const remove = this.db.prepare('DELETE FROM usage_rows WHERE session_id = ? AND seq = ? RETURNING cost')
+      for (const seq of new Set([
+        ...removed,
+        ...rows.map(row => row.seq),
+      ])) {
+        const old = remove.get(id, seq)
+        if (old !== undefined) {
+          total -= Number(old.cost ?? 0)
+          unpriced -= Number(old.cost === null)
+          count--
+        }
+      }
+      const insert = this.db.prepare('INSERT INTO usage_rows VALUES (?, ?, ?, ?, ?)')
+      for (const row of rows) {
+        insert.run(id, row.seq, row.time, row.cost, JSON.stringify(row))
+        total += row.cost ?? 0
+        unpriced += Number(row.cost === null)
+        count++
+      }
+      this.db.prepare('INSERT OR REPLACE INTO usage_views VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .run(id, created, revision, prices, total, unpriced, count)
+      this.db.exec('COMMIT')
+      return true
+    }
+    catch (error) {
+      if (this.db.isTransaction)
+        this.db.exec('ROLLBACK')
+      throw error
+    }
+  }
+
+  /** Scalar account reconciliation keeps unrelated request rows on the Host. */
+  rangeTotal(ids: readonly SessionId[], from: number, to: number): number {
+    const query = this.db.prepare('SELECT COALESCE(SUM(cost), 0) AS total FROM usage_rows WHERE session_id = ? AND time >= ? AND time < ?')
+    return ids.reduce((total, id) => total + Number(query.get(id, from, to)?.total ?? 0), 0)
+  }
+
+  /** Exact totals and at most 240 cumulative points, computed on the indexed rows. */
+  summary(ids: readonly SessionId[]): SessionSpendUsage {
+    if (!ids.length) {
+      return {
+        total: 0,
+        requests: 0,
+        unpricedRequests: 0,
+        points: [],
+      }
+    }
+    const slots = ids.map(() => '?').join(',')
+    const totals = this.db.prepare(`SELECT COALESCE(SUM(total), 0) AS total, COALESCE(SUM(count), 0) AS count,
+      COALESCE(SUM(unpriced), 0) AS unpriced FROM usage_views WHERE session_id IN (${slots})`).get(...ids)!
+    const points = this.db.prepare(`WITH ordered AS (
+      SELECT time, SUM(COALESCE(cost, 0)) OVER (ORDER BY time, session_id, seq) AS total,
+      ROW_NUMBER() OVER (ORDER BY time, session_id, seq) - 1 AS position, COUNT(*) OVER () AS count
+      FROM usage_rows WHERE session_id IN (${slots}))
+      SELECT time, total FROM ordered WHERE count <= 240 OR position = ROUND(ROUND(position * 239.0 / (count - 1)) * (count - 1) / 239.0)
+      ORDER BY position`).all(...ids) as { time: number, total: number }[]
+    return {
+      total: Number(totals.total) / 1_000_000,
+      requests: Number(totals.count),
+      unpricedRequests: Number(totals.unpriced),
+      points: points.map(point => ({ time: point.time, total: point.total / 1_000_000 })),
+    }
   }
 
   /**
@@ -136,5 +264,8 @@ export class UsageIndex {
   forget(id: SessionId): void {
     this.db.prepare('DELETE FROM usage_receipts WHERE session_id = ?').run(id)
     this.db.prepare('DELETE FROM usage_cache WHERE session_id = ?').run(id)
+    this.db.prepare('DELETE FROM usage_rows WHERE session_id = ?').run(id)
+    this.db.prepare('DELETE FROM usage_views WHERE session_id = ?').run(id)
+    this.db.prepare('DELETE FROM usage_receipt_revisions WHERE session_id = ?').run(id)
   }
 }
